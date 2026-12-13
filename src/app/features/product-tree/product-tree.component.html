@@ -1,0 +1,133 @@
+<div class="page-head">
+  <div>
+    <h2>درختواره کالا</h2>
+    <p>پنج سطح کدینگ با بارگذاری تنبل؛ فقط با باز شدن هر نود، فرزندان از سرویس خوانده می‌شوند.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="startCreate(null)">افزودن گروه اصلی</button>
+</div>
+
+<div class="workspace">
+  <section class="card tree-pane">
+    @if (loadingRoots) {
+      <div class="pane-loading"><span class="spinner"></span> در حال بارگذاری…</div>
+    } @else if (roots.length === 0) {
+      <div class="empty">
+        <strong>درختی ساخته نشده</strong>
+        از دکمه بالا یک گروه اصلی اضافه کنید.
+      </div>
+    } @else {
+      @for (node of roots; track node.code) {
+        <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: node, depth: 0 }" />
+      }
+    }
+  </section>
+
+  <section class="card detail-pane">
+    @if (panel === 'create' || panel === 'edit') {
+      <app-item-form
+        [level]="formLevel"
+        [parentCode]="formParent"
+        [item]="panel === 'edit' ? selected?.data ?? null : null"
+        (saved)="onSaved()"
+        (cancelled)="panel = 'idle'"
+      />
+    } @else if (selected) {
+      <div class="detail">
+        <div class="detail-kicker">{{ labelOf(selected.level) }}</div>
+        <h3>{{ selected.name }}</h3>
+        <p class="mono">{{ selected.code }}</p>
+
+        @if (amountOf(selected); as amount) {
+          <dl class="metrics">
+            <div><dt>حداقل</dt><dd>{{ amount.min }}</dd></div>
+            <div><dt>حداکثر</dt><dd>{{ amount.max }}</dd></div>
+            <div><dt>اولیه</dt><dd>{{ amount.initial }}</dd></div>
+            <div><dt>واحد</dt><dd>{{ amount.unit }}</dd></div>
+          </dl>
+        }
+
+        <div class="detail-actions">
+          <button class="btn btn-ghost" type="button" (click)="startEdit(selected)">ویرایش</button>
+          @if (canAddChild(selected)) {
+            <button class="btn btn-primary" type="button" (click)="startCreate(selected)">
+              افزودن {{ childLabelOf(selected.level) }}
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="empty">
+        <strong>نودی انتخاب نشده</strong>
+        یک آیتم را از درخت انتخاب کنید یا گروه اصلی جدید بسازید.
+      </div>
+    }
+  </section>
+</div>
+
+<ng-template #nodeTpl let-node let-depth="depth">
+  <div class="tree-node" [style.paddingRight.px]="12 + depth * 18">
+    <div
+      class="row"
+      [class.active]="selected?.code === node.code && selected?.level === node.level"
+      (click)="select(node)"
+    >
+      <button
+        class="chevron"
+        type="button"
+        [class.open]="node.expanded"
+        [disabled]="!canAddChild(node)"
+        (click)="toggle(node, $event)"
+        [attr.aria-label]="'باز و بسته کردن'"
+      >
+        @if (node.loading) {
+          <span class="spinner"></span>
+        } @else if (canAddChild(node)) {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        }
+      </button>
+
+      <span class="dot" [attr.data-level]="node.level"></span>
+      <span class="code">{{ node.code }}</span>
+      <span class="name">{{ node.name }}</span>
+      <span class="level-tag">{{ labelOf(node.level) }}</span>
+
+      <span class="row-actions">
+        @if (canAddChild(node)) {
+          <button type="button" class="icon-btn" title="افزودن فرزند" (click)="startCreate(node); $event.stopPropagation()">+</button>
+        }
+        <button type="button" class="icon-btn" title="ویرایش" (click)="startEdit(node); $event.stopPropagation()">✎</button>
+        <button type="button" class="icon-btn danger" title="حذف" (click)="askDelete(node, $event)">×</button>
+      </span>
+    </div>
+
+    @if (node.expanded) {
+      <div class="children">
+        @if (!node.loading && node.childrenLoaded && node.children.length === 0) {
+          <div class="leaf-empty" [style.paddingRight.px]="40">در این سطح موردی نیست.</div>
+        }
+        @for (child of node.children; track child.code) {
+          <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: child, depth: depth + 1 }" />
+        }
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (pendingDelete) {
+  <div class="overlay" (click)="pendingDelete = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>حذف «{{ pendingDelete.name }}»</h3>
+      <p class="hint">این آیتم و تمام فرزندانش حذف می‌شوند. این عمل قابل بازگشت نیست.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="pendingDelete = null">انصراف</button>
+        <button class="btn btn-danger" type="button" [disabled]="busy" (click)="confirmDelete()">حذف</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast) {
+  <div class="toast">{{ toast }}</div>
+}

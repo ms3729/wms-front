@@ -1,0 +1,8 @@
+.angular
+dist
+node_modules
+.idea
+*.iml
+.vscode
+*.log
+.DS_Store

@@ -1,0 +1,30 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">WMS</div>
+      <div>
+        <h1>انبارداری بارکدی</h1>
+        <p>اطلاعات پایه کالا</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/product-tree" routerLinkActive="active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 3v12M6 9h8a3 3 0 0 1 3 3v6M6 15h5a3 3 0 0 1 3 3" stroke-linecap="round" />
+        </svg>
+        درختواره کالا
+      </a>
+      <a routerLink="/measurement-units" routerLinkActive="active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 20V8m5 12V4m5 16v-7m5 7V10" stroke-linecap="round" />
+        </svg>
+        واحدهای شمارش
+      </a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,83 @@
+<div class="page-head">
+  <div>
+    <h2>واحدهای شمارش</h2>
+    <p>اطلاعات پایه واحد اندازه‌گیری برای مشخصات فنی و شماره توالی.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="openCreate()">واحد جدید</button>
+</div>
+
+<section class="card table-card">
+  @if (loading) {
+    <div class="empty"><span class="spinner"></span></div>
+  } @else if (units.length === 0) {
+    <div class="empty">
+      <strong>واحدی تعریف نشده</strong>
+      اولین واحد شمارش را اضافه کنید.
+    </div>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>نام</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (unit of units; track unit.code) {
+          <tr>
+            <td class="mono">{{ unit.code }}</td>
+            <td>{{ unit.name }}</td>
+            <td class="actions">
+              <button class="btn btn-ghost" type="button" (click)="openEdit(unit)">ویرایش</button>
+              <button class="btn btn-danger" type="button" (click)="pendingDelete = unit">حذف</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+@if (editorOpen) {
+  <div class="overlay" (click)="editorOpen = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>{{ editing ? 'ویرایش واحد' : 'واحد جدید' }}</h3>
+      <p class="hint">کد یکتاست و پس از ثبت قابل تغییر نیست.</p>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="field">
+          <label for="unit-code">کد</label>
+          <input id="unit-code" formControlName="code" autocomplete="off" />
+        </div>
+        <div class="field" style="margin-top: 12px">
+          <label for="unit-name">نام</label>
+          <input id="unit-name" formControlName="name" autocomplete="off" />
+        </div>
+        @if (form.errors?.['server']) {
+          <p class="error">{{ form.errors?.['server'] }}</p>
+        }
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" (click)="editorOpen = false">انصراف</button>
+          <button class="btn btn-primary" type="submit" [disabled]="saving">ذخیره</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (pendingDelete) {
+  <div class="overlay" (click)="pendingDelete = null">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>حذف «{{ pendingDelete.name }}»</h3>
+      <p class="hint">اگر این واحد در درختواره استفاده شده باشد، حذف انجام نمی‌شود.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" (click)="pendingDelete = null">انصراف</button>
+        <button class="btn btn-danger" type="button" [disabled]="saving" (click)="confirmDelete()">حذف</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast) {
+  <div class="toast">{{ toast }}</div>
+}

@@ -1,0 +1,75 @@
+<form class="item-form" [formGroup]="form" (ngSubmit)="submit()">
+  <header>
+    <h3>{{ title }}</h3>
+    @if (parentCode) {
+      <p>والد: <span>{{ parentCode }}</span></p>
+    }
+  </header>
+
+  <div class="field">
+    <label for="item-name">نام</label>
+    <input id="item-name" formControlName="name" autocomplete="off" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <span class="error">نام الزامی است.</span>
+    }
+  </div>
+
+  <div class="field">
+    <label for="item-code">کد</label>
+    <input id="item-code" formControlName="code" autocomplete="off" />
+    @if (!isEdit) {
+      <label class="switch">
+        <input type="checkbox" formControlName="autoCode" />
+        کدگذاری خودکار
+      </label>
+    }
+    @if (form.controls.code.touched && form.controls.code.invalid) {
+      <span class="error">کد الزامی است (حداکثر ۱۶ کاراکتر).</span>
+    }
+  </div>
+
+  @if (needsAmounts) {
+    <div class="grid-3">
+      <div class="field">
+        <label for="min-amount">حداقل مقدار</label>
+        <input id="min-amount" type="number" formControlName="minAmount" />
+      </div>
+      <div class="field">
+        <label for="max-amount">حداکثر مقدار</label>
+        <input id="max-amount" type="number" formControlName="maxAmount" />
+      </div>
+      <div class="field">
+        <label for="initial-amount">مقدار اولیه</label>
+        <input id="initial-amount" type="number" formControlName="initialAmount" />
+      </div>
+    </div>
+
+    @if (form.errors?.['minGreaterThanMax']) {
+      <span class="error">حداقل مقدار از حداکثر بیشتر است.</span>
+    }
+    @if (form.errors?.['initialOutOfRange']) {
+      <span class="error">مقدار اولیه باید بین حداقل و حداکثر باشد.</span>
+    }
+
+    <div class="field">
+      <label for="unit">واحد شمارش</label>
+      <select id="unit" formControlName="measurementUnitCode">
+        <option value="">انتخاب کنید</option>
+        @for (unit of units$ | async; track unit.code) {
+          <option [value]="unit.code">{{ unit.name }} ({{ unit.code }})</option>
+        }
+      </select>
+    </div>
+  }
+
+  @if (form.errors?.['server']) {
+    <span class="error">{{ form.errors?.['server'] }}</span>
+  }
+
+  <footer>
+    <button type="button" class="btn btn-ghost" (click)="cancelled.emit()">انصراف</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving">
+      {{ isEdit ? 'ذخیره تغییرات' : 'ثبت' }}
+    </button>
+  </footer>
+</form>
