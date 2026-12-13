@@ -17,13 +17,14 @@ header p {
 
 header span {
   font-family: ui-monospace, monospace;
-  color: var(--teal);
+  color: #a5b4fc;
   font-weight: 600;
 }
 
+/* Responsive field grid — collapses automatically on small screens */
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: 10px;
 }
 
@@ -32,10 +33,15 @@ footer {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
+  flex-wrap: wrap;
 }
 
-@media (max-width: 720px) {
-  .grid-3 {
-    grid-template-columns: 1fr;
+footer .btn {
+  min-width: 96px;
+}
+
+@media (max-width: 480px) {
+  footer .btn {
+    flex: 1;
   }
 }
