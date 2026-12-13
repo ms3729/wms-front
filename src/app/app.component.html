@@ -1,4 +1,12 @@
-<div class="app-shell">
+<div class="app-shell" [class.nav-open]="navOpen">
+  <button class="menu-toggle" type="button" aria-label="باز کردن منو" (click)="toggleNav()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <div class="backdrop" (click)="closeNav()"></div>
+
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark">WMS</div>
@@ -22,6 +30,14 @@
         واحدهای شمارش
       </a>
     </nav>
+
+    <div class="sidebar-footer">
+      <span class="avatar">ADM</span>
+      <div>
+        <div style="color: var(--ink); font-weight: 600">مدیر سیستم</div>
+        <div>نسخه ۰٫۰٫۱</div>
+      </div>
+    </div>
   </aside>
 
   <main class="content">

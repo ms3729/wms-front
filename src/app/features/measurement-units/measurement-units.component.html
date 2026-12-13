@@ -15,27 +15,29 @@
       اولین واحد شمارش را اضافه کنید.
     </div>
   } @else {
-    <table>
-      <thead>
-        <tr>
-          <th>کد</th>
-          <th>نام</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (unit of units; track unit.code) {
+    <div class="table-scroll">
+      <table>
+        <thead>
           <tr>
-            <td class="mono">{{ unit.code }}</td>
-            <td>{{ unit.name }}</td>
-            <td class="actions">
-              <button class="btn btn-ghost" type="button" (click)="openEdit(unit)">ویرایش</button>
-              <button class="btn btn-danger" type="button" (click)="pendingDelete = unit">حذف</button>
-            </td>
+            <th>کد</th>
+            <th>نام</th>
+            <th></th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (unit of units; track unit.code) {
+            <tr>
+              <td class="mono" data-label="کد">{{ unit.code }}</td>
+              <td data-label="نام">{{ unit.name }}</td>
+              <td class="actions" data-label="عملیات">
+                <button class="btn btn-ghost" type="button" (click)="openEdit(unit)">ویرایش</button>
+                <button class="btn btn-danger" type="button" (click)="pendingDelete = unit">حذف</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>
 
@@ -44,12 +46,12 @@
     <div class="modal" (click)="$event.stopPropagation()">
       <h3>{{ editing ? 'ویرایش واحد' : 'واحد جدید' }}</h3>
       <p class="hint">کد یکتاست و پس از ثبت قابل تغییر نیست.</p>
-      <form [formGroup]="form" (ngSubmit)="save()">
+      <form class="unit-form" [formGroup]="form" (ngSubmit)="save()">
         <div class="field">
           <label for="unit-code">کد</label>
           <input id="unit-code" formControlName="code" autocomplete="off" />
         </div>
-        <div class="field" style="margin-top: 12px">
+        <div class="field">
           <label for="unit-name">نام</label>
           <input id="unit-name" formControlName="name" autocomplete="off" />
         </div>
