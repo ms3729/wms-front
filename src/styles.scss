@@ -1,31 +1,31 @@
 /* ============================================================
-   WMS — Modern Theme (dark-first, glass surfaces, indigo accents)
+   WMS — Modern Theme (light-first, soft surfaces, indigo accents)
    ============================================================ */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Palette */
-  --bg: #0b1220;
-  --bg-deep: #070d18;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-solid: #121a2b;
-  --surface-2: rgba(255, 255, 255, 0.06);
-  --surface-3: rgba(255, 255, 255, 0.09);
-  --ink: #eef2ff;
-  --ink-soft: #9aa7c7;
-  --line: rgba(148, 163, 184, 0.16);
-  --line-strong: rgba(148, 163, 184, 0.32);
+  --bg: #f5f7fc;
+  --bg-deep: #eef1f8;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-2: #f1f4fa;
+  --surface-3: #e7ecf6;
+  --ink: #1c2434;
+  --ink-soft: #5b6b85;
+  --line: rgba(100, 116, 139, 0.18);
+  --line-strong: rgba(100, 116, 139, 0.34);
 
   --accent: #6366f1;
   --accent-hover: #4f46e5;
-  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-soft: rgba(99, 102, 241, 0.12);
   --accent-glow: rgba(99, 102, 241, 0.35);
-  --cyan: #22d3ee;
-  --emerald: #34d399;
-  --amber: #fbbf24;
-  --rose: #fb7185;
-  --rose-soft: rgba(251, 113, 133, 0.14);
+  --cyan: #0891b2;
+  --emerald: #059669;
+  --amber: #d97706;
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.08);
 
   --gradient-accent: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #22d3ee 130%);
 
@@ -33,9 +33,9 @@
   --radius: 18px;
   --radius-sm: 12px;
   --radius-xs: 9px;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset,
-    0 20px 50px -20px rgba(2, 6, 23, 0.7);
-  --shadow-sm: 0 8px 24px -12px rgba(2, 6, 23, 0.6);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04),
+    0 12px 32px -12px rgba(16, 24, 40, 0.12);
+  --shadow-sm: 0 6px 18px -8px rgba(16, 24, 40, 0.14);
   --font: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
   --sidebar: 260px;
 }
@@ -55,8 +55,8 @@ body {
 body {
   font-family: var(--font);
   background:
-    radial-gradient(1100px 520px at 88% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
-    radial-gradient(900px 480px at 5% 105%, rgba(34, 211, 238, 0.1), transparent 55%),
+    radial-gradient(1100px 520px at 88% -10%, rgba(99, 102, 241, 0.08), transparent 60%),
+    radial-gradient(900px 480px at 5% 105%, rgba(34, 211, 238, 0.07), transparent 55%),
     var(--bg);
   background-attachment: fixed;
   color: var(--ink);
@@ -82,7 +82,7 @@ a {
 
 ::selection {
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-hover);
 }
 
 /* Scrollbars */
@@ -115,9 +115,7 @@ a {
 .sidebar {
   width: var(--sidebar);
   flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface);
   border-left: 1px solid var(--line);
   padding: 24px 18px;
   display: flex;
@@ -190,8 +188,8 @@ a {
 
 .nav a.active {
   background: var(--accent-soft);
-  border-color: rgba(99, 102, 241, 0.35);
-  color: #c7d2fe;
+  border-color: rgba(99, 102, 241, 0.3);
+  color: var(--accent-hover);
 }
 
 .nav a.active svg {
@@ -304,7 +302,7 @@ a {
 }
 
 .btn-primary:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.05);
   box-shadow: 0 12px 28px -10px var(--accent-glow);
 }
 
@@ -321,12 +319,12 @@ a {
 
 .btn-danger {
   background: var(--rose-soft);
-  border-color: rgba(251, 113, 133, 0.35);
+  border-color: rgba(225, 29, 72, 0.3);
   color: var(--rose);
 }
 
 .btn-danger:hover {
-  background: rgba(251, 113, 133, 0.24);
+  background: rgba(225, 29, 72, 0.14);
 }
 
 .btn:disabled {
@@ -340,9 +338,7 @@ a {
    ============================================================ */
 
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.025));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -374,7 +370,7 @@ a {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-xs);
   padding: 10px 12px;
-  background: rgba(2, 6, 23, 0.45);
+  background: var(--surface);
   color: var(--ink);
   font-size: 13.5px;
   outline: none;
@@ -383,7 +379,7 @@ a {
 
 .field select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa7c7' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b6b85' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: left 12px center;
   padding-left: 32px;
@@ -391,7 +387,7 @@ a {
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: rgba(154, 167, 199, 0.55);
+  color: rgba(91, 107, 133, 0.55);
 }
 
 .field input:focus,
@@ -399,7 +395,7 @@ a {
 .field textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
-  background: rgba(2, 6, 23, 0.6);
+  background: var(--surface);
 }
 
 .field input:disabled,
@@ -439,7 +435,7 @@ a {
   right: auto;
   max-width: min(360px, calc(100vw - 48px));
   background: var(--surface-solid);
-  border: 1px solid rgba(52, 211, 153, 0.4);
+  border: 1px solid rgba(5, 150, 105, 0.35);
   color: var(--ink);
   padding: 12px 16px;
   border-radius: var(--radius-sm);
@@ -467,9 +463,9 @@ a {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.66);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
   z-index: 40;
@@ -482,7 +478,7 @@ a {
   max-height: calc(100vh - 40px);
   overflow-y: auto;
   background: var(--surface-solid);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 22px;
   box-shadow: var(--shadow);
@@ -571,7 +567,7 @@ a {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.6);
+    background: rgba(15, 23, 42, 0.4);
     z-index: 54;
   }
 

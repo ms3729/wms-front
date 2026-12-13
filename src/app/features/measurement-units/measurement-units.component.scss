@@ -50,7 +50,7 @@ tr:last-child td {
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 600;
-  color: #a5b4fc;
+  color: var(--accent);
 }
 
 .actions {

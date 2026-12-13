@@ -13,6 +13,17 @@ import {
 import { ProductTreeMockService } from '../../../core/services/product-tree.mock.service';
 import { MeasurementUnitMockService } from '../../../core/services/measurement-unit.mock.service';
 
+/** Exact-length pattern validator (e.g. 2 chars for segment/group/commodity). */
+function exactLength(length: number): ReturnType<typeof Validators.pattern> {
+  return Validators.pattern(new RegExp(`^[0-9]{${length}}$`));
+}
+
+/** Code length per level: segment/group/commodity => 2, attribute/sequence => 3. */
+export function codeValidatorsForLevel(level: CodingLevel) {
+  const len = level === 'attribute' || level === 'sequence' ? 3 : 2;
+  return [Validators.required, exactLength(len)];
+}
+
 function amountRangeValidator(group: AbstractControl): ValidationErrors | null {
   const min = group.get('minAmount')?.value;
   const max = group.get('maxAmount')?.value;
@@ -49,7 +60,7 @@ export class ItemFormComponent implements OnInit, OnChanges {
   readonly form = this.fb.nonNullable.group(
     {
       name: ['', [Validators.required, Validators.maxLength(255)]],
-      code: ['', [Validators.required, Validators.maxLength(16)]],
+      code: ['', codeValidatorsForLevel(this.level)],
       autoCode: [true],
       minAmount: [null as number | null],
       maxAmount: [null as number | null],
@@ -63,6 +74,11 @@ export class ItemFormComponent implements OnInit, OnChanges {
     return !!this.item;
   }
 
+  /** Max code length for the current level (2 or 3) — used by the template. */
+  get codeLength(): number {
+    return this.level === 'attribute' || this.level === 'sequence' ? 3 : 2;
+  }
+
   get title(): string {
     const label = LEVEL_LABELS[this.level];
     return this.isEdit ? `ویرایش ${label}` : `افزودن ${label}`;
@@ -73,6 +89,9 @@ export class ItemFormComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.form.controls.code.addValidators(codeValidatorsForLevel(this.level));
+    this.form.controls.code.updateValueAndValidity({ emitEvent: false });
+
     this.form.controls.autoCode.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((enabled) => {
       if (this.item) return;
       if (enabled) {
@@ -86,6 +105,15 @@ export class ItemFormComponent implements OnInit, OnChanges {
 
   ngOnChanges(): void {
     this.patchForm();
+  }
+
+  /** Keep only digits (Latin or Persian) and cap to the exact code length. */
+  onCodeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/[^\d۰-۹]/g, '').slice(0, this.codeLength);
+    if (digits !== input.value) {
+      this.form.controls.code.setValue(digits);
+    }
   }
 
   submit(): void {
