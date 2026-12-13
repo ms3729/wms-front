@@ -17,8 +17,9 @@ table {
 th,
 td {
   text-align: right;
-  padding: 14px 18px;
-  font-size: 13.5px;
+  padding: 6px 14px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 thead th {
@@ -58,6 +59,13 @@ tr:last-child td {
   white-space: nowrap;
 }
 
+/* Compact buttons inside rows to keep them thin */
+td .btn {
+  padding: 3px 10px;
+  font-size: 12px;
+  gap: 5px;
+}
+
 .unit-form {
   display: flex;
   flex-direction: column;
@@ -89,7 +97,7 @@ tr:last-child td {
   }
 
   tr {
-    padding: 10px 4px;
+    padding: 6px 4px;
     border-bottom: 1px solid var(--line);
   }
 
@@ -99,7 +107,7 @@ tr:last-child td {
 
   td {
     border-bottom: 0;
-    padding: 5px 14px;
+    padding: 2px 14px;
     text-align: right;
   }
 
