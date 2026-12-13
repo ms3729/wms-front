@@ -63,7 +63,8 @@ export class ProductTreeStore {
       const num = Number.parseInt(suffix, 10);
       return Number.isFinite(num) ? Math.max(acc, num) : acc;
     }, 0);
-    const next = String(max + 1).padStart(2, '0');
+    const width = level === 'attribute' || level === 'sequence' ? 3 : 2;
+    const next = String(max + 1).padStart(width, '0');
     return parentCode ? `${parentCode}${next}` : next;
   }
 

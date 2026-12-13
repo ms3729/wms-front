@@ -16,15 +16,24 @@
 
   <div class="field">
     <label for="item-code">کد</label>
-    <input id="item-code" formControlName="code" autocomplete="off" />
+    <input
+      id="item-code"
+      formControlName="code"
+      autocomplete="off"
+      inputmode="numeric"
+      [attr.maxlength]="codeLength"
+      (input)="onCodeInput($event)"
+    />
     @if (!isEdit) {
       <label class="switch">
         <input type="checkbox" formControlName="autoCode" />
         کدگذاری خودکار
       </label>
     }
-    @if (form.controls.code.touched && form.controls.code.invalid) {
-      <span class="error">کد الزامی است (حداکثر ۱۶ کاراکتر).</span>
+    @if (form.controls.code.touched && form.controls.code.hasError('pattern')) {
+      <span class="error">کد باید دقیقاً {{ codeLength }} رقم باشد (مانند {{ codeLength === 2 ? '01' : '001' }}).</span>
+    } @else if (form.controls.code.touched && form.controls.code.invalid) {
+      <span class="error">کد الزامی است ({{ codeLength }} رقم).</span>
     }
   </div>
 
