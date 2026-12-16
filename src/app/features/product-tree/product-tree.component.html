@@ -8,6 +8,29 @@
 
 <div class="workspace">
   <section class="card tree-pane">
+    <div class="tree-search">
+      <input
+        type="search"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchInput()"
+        (keyup.enter)="runSearch()"
+        placeholder="جستجوی کد یا نام کالا…"
+      />
+      @if (searching || locating) {
+        <span class="spinner"></span>
+      }
+    </div>
+    @if (searchHits.length > 1) {
+      <div class="search-hits">
+        @for (hit of searchHits; track hit.level + hit.item.code) {
+          <button type="button" class="hit" (click)="goToHit(hit)">
+            <span class="code">{{ hit.item.code }}</span>
+            <span class="hit-name">{{ hit.item.name }}</span>
+            <span class="level-tag">{{ labelOf(hit.level) }}</span>
+          </button>
+        }
+      </div>
+    }
     @if (loadingRoots) {
       <div class="pane-loading"><span class="spinner"></span> در حال بارگذاری…</div>
     } @else if (roots.length === 0) {
@@ -68,6 +91,7 @@
   <div class="tree-node" [style.paddingRight.px]="12 + depth * 18">
     <div
       class="row"
+      [attr.data-code]="node.code"
       [class.active]="selected?.code === node.code && selected?.level === node.level"
       (click)="select(node)"
     >

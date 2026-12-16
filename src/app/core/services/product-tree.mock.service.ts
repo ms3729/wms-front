@@ -4,6 +4,8 @@ import {
   Attribute,
   CodingItem,
   CodingLevel,
+  CodingPathStep,
+  CodingSearchHit,
   Commodity,
   Group,
   ItemFormValue,
@@ -54,6 +56,14 @@ export class ProductTreeMockService {
 
   generateCode(level: CodingLevel, parentCode: string | null = null): string {
     return this.store.generateCode(level, parentCode);
+  }
+
+  search(query: string): Observable<CodingSearchHit[]> {
+    return of(this.store.search(query));
+  }
+
+  pathTo(level: CodingLevel, code: string): Observable<CodingPathStep[]> {
+    return of(this.store.pathTo(level, code));
   }
 
   create(level: CodingLevel, parentCode: string | null, value: ItemFormValue): Observable<CodingItem> {

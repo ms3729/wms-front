@@ -1,0 +1,180 @@
+<div class="page-head">
+  <div>
+    <h2>سفارش خرید</h2>
+    <p>ثبت سفارش خرید با کد کالا. لیست سفارش‌ها تا زمان تأیید قابل ویرایش است.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="openNewOrder()">سفارش جدید</button>
+</div>
+
+<div class="workspace">
+  @if (formOpen) {
+    <div class="overlay" (click)="closeForm()">
+      <section class="modal modal-md order-modal" (click)="$event.stopPropagation()">
+        <header class="form-header">
+          <div>
+            <h3>{{ currentOrder ? 'ویرایش سفارش ' + currentOrder.orderNumber : 'ثبت سفارش خرید جدید' }}</h3>
+            <p class="order-info">
+              شماره: {{ orderForm.get('orderNumber')?.value || currentOrder?.orderNumber || 'جدید' }}
+              |
+              تاریخ: {{ orderForm.get('orderDate')?.value || currentOrder?.orderDate }}
+            </p>
+          </div>
+          <button class="icon-btn" type="button" (click)="closeForm()" title="بستن">×</button>
+        </header>
+
+        <form [formGroup]="orderForm" (ngSubmit)="registerOrder()" class="form-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="onum">شماره سفارش</label>
+          <input id="onum" formControlName="orderNumber" placeholder="PO-1403-003" />
+        </div>
+        <div class="field">
+          <label for="odate">تاریخ سفارش</label>
+          <input id="odate" formControlName="orderDate" placeholder="1403/09/25" />
+        </div>
+      </div>
+
+      <div class="add-item-section">
+        <div class="field">
+          <label for="item-code">کد کالا برای افزودن به لیست</label>
+          <div class="add-row">
+            <div class="code-search">
+              <input
+                id="item-code"
+                [(ngModel)]="newItemCode"
+                [ngModelOptions]="{standalone: true}"
+                placeholder="جستجوی کد کالا…"
+                autocomplete="off"
+                (ngModelChange)="onCodeInput()"
+                (keyup.enter)="addItem()"
+              />
+              @if (searchingCode) {
+                <span class="spinner search-spinner"></span>
+              }
+              @if (codeHits.length > 0) {
+                <div class="code-hits">
+                  @for (hit of codeHits; track hit.level + hit.item.code) {
+                    <button type="button" class="code-hit" (mousedown)="pickProduct(hit)">
+                      <span class="mono">{{ hit.item.code }}</span>
+                      <span>{{ hit.item.name }}</span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            <button type="button" class="btn btn-primary" (click)="addItem()">افزودن به لیست</button>
+          </div>
+        </div>
+      </div>
+
+      @if (currentItems.length > 0) {
+        <div class="items-table-wrap">
+          <h4>اقلام سفارش ({{ currentItems.length }})</h4>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ردیف</th>
+                  <th>کد کالا</th>
+                  <th>نام</th>
+                  <th>تعداد</th>
+                  <th>تاریخ نیاز</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of currentItems; track item.productCode; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td class="mono">{{ item.productCode }}</td>
+                    <td>{{ item.productName }}</td>
+                    <td><input type="number" min="1" [(ngModel)]="item.quantity" [ngModelOptions]="{standalone: true}" class="inline-input" /></td>
+                    <td><input type="text" [(ngModel)]="item.requiredDate" [ngModelOptions]="{standalone: true}" class="inline-input" /></td>
+                    <td><button type="button" class="icon-btn danger" (click)="removeItem(i)" title="حذف">×</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-items">برای افزودن کالا، کد آن را وارد کرده و دکمه افزودن را بزنید.</div>
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" (click)="closeForm()">انصراف</button>
+        <button type="submit" class="btn btn-primary" [disabled]="orderForm.invalid || currentItems.length === 0">
+          {{ currentOrder ? 'به‌روزرسانی سفارش' : 'ثبت سفارش خرید' }}
+        </button>
+      </div>
+    </form>
+      </section>
+    </div>
+  }
+
+  <section class="card list-card">
+    <div class="list-header">
+      <div class="list-header-left">
+        <h3>لیست سفارشات خرید و درخواست‌های کالا</h3>
+        <span class="count">{{ filteredOrders.length }} سفارش</span>
+      </div>
+      <div class="search-box">
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          [ngModelOptions]="{standalone: true}"
+          placeholder="جستجو بر اساس شماره، تاریخ یا نام کالا"
+          class="search-input"
+        />
+      </div>
+    </div>
+
+    @if (filteredOrders.length === 0) {
+      <div class="empty">هیچ سفارشی مطابق جستجو یافت نشد.</div>
+    } @else {
+      <div class="orders-grid" role="table">
+        <div class="grid-head" role="row">
+          <span>ردیف</span>
+          <span>شماره سفارش</span>
+          <span>تاریخ</span>
+          <span>تعداد کالا</span>
+          <span>وضعیت</span>
+          <span>اقلام</span>
+          <span>اقدامات</span>
+        </div>
+        @for (order of filteredOrders; track order.id; let i = $index) {
+          <div class="grid-row" role="row" [class.active-row]="currentOrder?.id === order.id">
+            <span class="row-num" data-label="ردیف">{{ i + 1 }}</span>
+            <span class="mono order-num" data-label="شماره سفارش">{{ order.orderNumber }}</span>
+            <span data-label="تاریخ">{{ order.orderDate }}</span>
+            <span data-label="تعداد کالا">{{ order.items.length }}</span>
+            <span data-label="وضعیت">
+              <span class="status-badge" [class.pending]="order.status === 'pending'" [class.confirmed]="order.status === 'confirmed'">
+                {{ order.status === 'pending' ? 'در انتظار تأیید' : 'تأیید شده' }}
+              </span>
+            </span>
+            <span class="items-cell" data-label="اقلام">
+              @for (item of order.items.slice(0, 2); track item.productCode) {
+                <span class="chip">{{ item.productName }} ({{ item.quantity }})</span>
+              }
+              @if (order.items.length > 2) {
+                <span class="more">+{{ order.items.length - 2 }}</span>
+              }
+            </span>
+            <span class="card-actions" data-label="اقدامات">
+              @if (order.status === 'pending') {
+                <button type="button" class="btn btn-ghost small" (click)="editOrder(order)">ویرایش</button>
+                <button type="button" class="btn btn-primary small" (click)="confirmOrder(order)">تأیید</button>
+              }
+              <button type="button" class="icon-btn danger" (click)="deleteOrder(order.id)" title="حذف">×</button>
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+@if (toast) {
+  <div class="toast">{{ toast }}</div>
+}

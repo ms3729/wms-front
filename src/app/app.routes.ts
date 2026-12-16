@@ -16,5 +16,12 @@ export const routes: Routes = [
         (m) => m.MeasurementUnitsComponent,
       ),
   },
+  {
+    path: 'purchase-order',
+    loadComponent: () =>
+      import('./features/purchase-order/purchase-order.component').then(
+        (m) => m.PurchaseOrderComponent,
+      ),
+  },
   { path: '**', redirectTo: 'product-tree' },
 ];

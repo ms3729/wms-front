@@ -11,6 +11,74 @@
   padding: 10px;
 }
 
+.tree-pane {
+  overflow: auto;
+  max-height: calc(100vh - 150px);
+}
+
+.tree-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 10px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+.tree-search input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  background: var(--surface);
+}
+
+.tree-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-hits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 0 6px 10px;
+}
+
+.hit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: right;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: inherit;
+}
+
+.hit:hover {
+  border-color: rgba(99, 102, 241, 0.35);
+  background: var(--accent-soft);
+}
+
+.hit-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
 .detail-pane {
   padding: 22px;
   position: sticky;
@@ -224,9 +292,21 @@
   .tree-pane,
   .detail-pane {
     padding: 8px;
+    min-height: 0;
   }
 
   .detail-pane {
     padding: 16px 14px;
+  }
+
+  .code {
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .detail-actions .btn {
+    min-width: 0;
+    width: 100%;
   }
 }

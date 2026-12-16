@@ -65,6 +65,25 @@ export const CHILD_LEVEL: Record<CodingLevel, CodingLevel | null> = {
   sequence: null,
 };
 
+export const PARENT_LEVEL: Record<CodingLevel, CodingLevel | null> = {
+  segment: null,
+  group: 'segment',
+  commodity: 'group',
+  attribute: 'commodity',
+  sequence: 'attribute',
+};
+
+export interface CodingSearchHit {
+  item: CodingItem;
+  level: CodingLevel;
+  parentCode: string | null;
+}
+
+export interface CodingPathStep {
+  level: CodingLevel;
+  code: string;
+}
+
 export const CHILD_LABELS: Record<CodingLevel, string | null> = {
   segment: 'گروه',
   group: 'کالا',

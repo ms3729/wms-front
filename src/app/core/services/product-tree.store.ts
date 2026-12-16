@@ -2,9 +2,12 @@ import {
   Attribute,
   CodingItem,
   CodingLevel,
+  CodingPathStep,
+  CodingSearchHit,
   Commodity,
   Group,
   ItemFormValue,
+  PARENT_LEVEL,
   Segment,
   Sequence,
 } from '../models/coding.models';
@@ -47,6 +50,35 @@ export class ProductTreeStore {
 
   find(level: CodingLevel, code: string): CodingItem | undefined {
     return this.all(level).find((item) => item.code === code);
+  }
+
+  search(query: string): CodingSearchHit[] {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const levels: CodingLevel[] = ['segment', 'group', 'commodity', 'attribute', 'sequence'];
+    const hits: CodingSearchHit[] = [];
+    for (const level of levels) {
+      for (const item of this.all(level)) {
+        if (item.code.toLowerCase().includes(q) || item.name.toLowerCase().includes(q)) {
+          hits.push({ item, level, parentCode: this.parentOf(level, item) });
+        }
+      }
+    }
+    return hits;
+  }
+
+  pathTo(level: CodingLevel, code: string): CodingPathStep[] {
+    const path: CodingPathStep[] = [];
+    let currentLevel: CodingLevel | null = level;
+    let currentCode: string | null = code;
+    while (currentLevel && currentCode) {
+      const item = this.find(currentLevel, currentCode);
+      if (!item) break;
+      path.unshift({ level: currentLevel, code: currentCode });
+      currentCode = this.parentOf(currentLevel, item);
+      currentLevel = PARENT_LEVEL[currentLevel];
+    }
+    return path;
   }
 
   parentOf(level: CodingLevel, item: CodingItem): string | null {
