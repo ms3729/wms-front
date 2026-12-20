@@ -1,0 +1,115 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.pdp {
+  position: relative;
+  width: 100%;
+}
+
+.pdp-trigger {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+.pdp-trigger:disabled {
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.pdp.open .pdp-trigger,
+.pdp-trigger:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.placeholder {
+  color: rgba(91, 107, 133, 0.55);
+}
+
+.pdp-pop {
+  position: fixed;
+  z-index: 80;
+  width: 276px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+.pdp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pdp-head strong {
+  font-size: 13px;
+}
+
+.pdp-nav {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekdays span {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  padding: 4px 0;
+}
+
+.day {
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.day:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.day.selected {
+  background: var(--accent);
+  color: #fff;
+}
+
+.day.today {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.day.empty,
+.day:disabled {
+  background: transparent;
+  cursor: default;
+}

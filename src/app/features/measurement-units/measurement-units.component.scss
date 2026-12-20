@@ -23,7 +23,7 @@
 .list-header h3 {
   margin: 0;
   font-size: 14px;
-  color: var(--accent-hover);
+  color: var(--ink);
 }
 
 .count {
@@ -36,12 +36,10 @@
 
 .units-grid {
   display: grid;
-  gap: 8px;
-  margin: 16px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  gap: 0;
+  margin: 0;
+  padding: 4px 8px 10px;
+  background: transparent;
 }
 
 .grid-head,
@@ -50,26 +48,25 @@
   grid-template-columns: minmax(120px, 0.8fr) minmax(180px, 1.6fr) 88px;
   column-gap: 14px;
   align-items: center;
-  padding: 8px 12px;
+  padding: 11px 16px;
 }
 
 .grid-head {
   background: transparent;
   color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 600;
-  padding-bottom: 4px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
 }
 
 .grid-row {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
 
 .grid-row:hover {
-  background: var(--accent-soft);
+  background: var(--surface-2);
 }
 
 .mono {

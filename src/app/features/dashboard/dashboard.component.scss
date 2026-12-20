@@ -24,21 +24,23 @@
   gap: 6px;
   position: relative;
   overflow: hidden;
+  box-shadow: none;
 }
 
-.kpi::after {
+.kpi::before {
   content: '';
   position: absolute;
-  inset-inline-end: -18px;
-  top: -18px;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: var(--accent-soft);
+  inset-inline-start: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent);
 }
 
-.kpi-warn::after { background: rgba(217, 119, 6, 0.12); }
-.kpi-crit::after { background: rgba(225, 29, 72, 0.12); }
+.kpi-warn::before { background: var(--amber); }
+.kpi-crit::before { background: var(--rose); }
+.kpi-accent::before { background: var(--accent); }
 
 .kpi-label {
   font-size: 12px;
@@ -69,7 +71,7 @@
   align-items: start;
 }
 
-.panel { padding: 18px; }
+.panel { padding: 18px 20px 16px; }
 
 .panel-head {
   display: flex;
@@ -98,7 +100,7 @@
 .chip:hover,
 .chip.active {
   background: var(--accent-soft);
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: rgba(37, 99, 235, 0.35);
   color: var(--accent-hover);
 }
 
@@ -118,7 +120,7 @@
 
 .reorder-row {
   border: 1px solid var(--line);
-  background: var(--surface-2);
+  background: var(--surface);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
 }
@@ -363,14 +365,14 @@
 
 .pager-btn:hover:not(:disabled) {
   background: var(--accent-soft);
-  border-color: rgba(99, 102, 241, 0.35);
+  border-color: rgba(37, 99, 235, 0.35);
   color: var(--accent-hover);
 }
 
 .pager-btn.active {
-  background: var(--accent-soft);
-  border-color: rgba(99, 102, 241, 0.35);
-  color: var(--accent-hover);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 .pager-btn:disabled {

@@ -31,25 +31,14 @@ export class GoodsExitRequestComponent {
   private codeTimer: ReturnType<typeof setTimeout> | null = null;
 
   requests: GoodsExitRequest[] = [
-    {
-      id: 1,
-      requester: 'علی رضایی',
-      deliverer: 'محمد احمدی',
-      approver: 'حسین کریمی',
-      items: [
-        { productCode: '0101010101', productName: 'بچ ۱۴۰۳-۰۱', quantity: 25 },
-      ],
-    },
-    {
-      id: 2,
-      requester: 'زهرا موسوی',
-      deliverer: 'رضا نوری',
-      approver: 'سعید محمدی',
-      items: [
-        { productCode: '02010101', productName: 'فیلتر اصلی', quantity: 8 },
-        { productCode: '03010101', productName: 'گرانروی ۱۰W-40', quantity: 12 },
-      ],
-    },
+    { id: 1, requester: 'علی رضایی', deliverer: 'محمد احمدی', approver: 'حسین کریمی', items: [{ productCode: '0101010101', productName: 'بچ ۱۴۰۳-۰۱', quantity: 25 }] },
+    { id: 2, requester: 'زهرا موسوی', deliverer: 'رضا نوری', approver: 'سعید محمدی', items: [{ productCode: '02010101', productName: 'فیلتر اصلی', quantity: 8 }, { productCode: '03010101', productName: 'گرانروی ۱۰W-40', quantity: 12 }] },
+    { id: 3, requester: 'حسین کریمی', deliverer: 'نادر صالحی', approver: 'علی رضایی', items: [{ productCode: '02010101', productName: 'فیلتر اصلی', quantity: 4 }] },
+    { id: 4, requester: 'مریم کاظمی', deliverer: 'کامران یوسفی', approver: 'زهرا موسوی', items: [{ productCode: '03010101', productName: 'گرانروی ۱۰W-40', quantity: 6 }] },
+    { id: 5, requester: 'امیر حسینی', deliverer: 'جواد مرادی', approver: 'سعید محمدی', items: [{ productCode: '0101010101', productName: 'بچ ۱۴۰۳-۰۱', quantity: 40 }, { productCode: '02010101', productName: 'فیلتر اصلی', quantity: 15 }] },
+    { id: 6, requester: 'لیلا احمدی', deliverer: 'مهدی شریفی', approver: 'حسین کریمی', items: [{ productCode: '02010101', productName: 'فیلتر اصلی', quantity: 20 }] },
+    { id: 7, requester: 'پارسا نوری', deliverer: 'بهرام کاظمی', approver: 'علی رضایی', items: [{ productCode: '03010101', productName: 'گرانروی ۱۰W-40', quantity: 18 }] },
+    { id: 8, requester: 'سارا فتحی', deliverer: 'رضا نوری', approver: 'مریم کاظمی', items: [{ productCode: '0101010101', productName: 'بچ ۱۴۰۳-۰۱', quantity: 10 }] },
   ];
 
   currentRequest: GoodsExitRequest | null = null;
@@ -57,11 +46,15 @@ export class GoodsExitRequestComponent {
   currentItems: ExitItem[] = [];
   newItemCode = '';
   toast: string | null = null;
-  nextId = 3;
+  nextId = 9;
   searchTerm = '';
   formOpen = false;
   codeHits: CodingSearchHit[] = [];
   searchingCode = false;
+  listPage = 1;
+  itemsPage = 1;
+  readonly listPageSize = 5;
+  readonly itemsPageSize = 5;
 
   readonly requestForm: FormGroup = this.fb.group({
     requester: ['', Validators.required],
@@ -82,6 +75,70 @@ export class GoodsExitRequestComponent {
           item.productName.toLowerCase().includes(term),
       ),
     );
+  }
+
+  get listTotalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredRequests.length / this.listPageSize));
+  }
+
+  get listPageNumbers(): number[] {
+    return Array.from({ length: this.listTotalPages }, (_, index) => index + 1);
+  }
+
+  get pagedRequests(): GoodsExitRequest[] {
+    const start = (this.listPage - 1) * this.listPageSize;
+    return this.filteredRequests.slice(start, start + this.listPageSize);
+  }
+
+  get listRangeStart(): number {
+    return this.filteredRequests.length === 0 ? 0 : (this.listPage - 1) * this.listPageSize + 1;
+  }
+
+  get listRangeEnd(): number {
+    return Math.min(this.listPage * this.listPageSize, this.filteredRequests.length);
+  }
+
+  get itemsTotalPages(): number {
+    return Math.max(1, Math.ceil(this.currentItems.length / this.itemsPageSize));
+  }
+
+  get itemsPageNumbers(): number[] {
+    return Array.from({ length: this.itemsTotalPages }, (_, index) => index + 1);
+  }
+
+  get pagedItems(): ExitItem[] {
+    const start = (this.itemsPage - 1) * this.itemsPageSize;
+    return this.currentItems.slice(start, start + this.itemsPageSize);
+  }
+
+  get itemsRangeStart(): number {
+    return this.currentItems.length === 0 ? 0 : (this.itemsPage - 1) * this.itemsPageSize + 1;
+  }
+
+  get itemsRangeEnd(): number {
+    return Math.min(this.itemsPage * this.itemsPageSize, this.currentItems.length);
+  }
+
+  onSearchChange(): void {
+    this.listPage = 1;
+  }
+
+  goToListPage(page: number): void {
+    if (page < 1 || page > this.listTotalPages) return;
+    this.listPage = page;
+  }
+
+  goToItemsPage(page: number): void {
+    if (page < 1 || page > this.itemsTotalPages) return;
+    this.itemsPage = page;
+  }
+
+  rowNumber(index: number): number {
+    return (this.listPage - 1) * this.listPageSize + index + 1;
+  }
+
+  itemRowNumber(index: number): number {
+    return (this.itemsPage - 1) * this.itemsPageSize + index + 1;
   }
 
   onCodeInput(): void {
@@ -145,11 +202,14 @@ export class GoodsExitRequestComponent {
     this.currentItems.push({ productCode: code, productName: name, quantity: 1 });
     this.newItemCode = '';
     this.codeHits = [];
+    this.itemsPage = Math.ceil(this.currentItems.length / this.itemsPageSize);
     this.notify(`کالا ${name} به لیست اضافه شد.`);
   }
 
-  removeItem(index: number): void {
+  removeItem(indexOnPage: number): void {
+    const index = (this.itemsPage - 1) * this.itemsPageSize + indexOnPage;
     this.currentItems.splice(index, 1);
+    this.itemsPage = Math.min(this.itemsPage, this.itemsTotalPages);
   }
 
   openNewRequest(): void {
@@ -186,12 +246,14 @@ export class GoodsExitRequestComponent {
       approver: request.approver,
     });
     this.currentItems = request.items.map((item) => ({ ...item }));
+    this.itemsPage = 1;
     this.formOpen = true;
   }
 
   saveRequest(): void {
-    if (this.requestForm.invalid || this.currentItems.length === 0) {
-      this.notify('لطفاً مسئولان درخواست و حداقل یک کالا را وارد کنید.');
+    const invalidQuantity = this.currentItems.some((item) => !item.quantity || Number(item.quantity) < 1);
+    if (this.requestForm.invalid || this.currentItems.length === 0 || invalidQuantity) {
+      this.notify('لطفاً مسئولان درخواست، حداقل یک کالا و تعداد معتبر را وارد کنید.');
       this.requestForm.markAllAsTouched();
       return;
     }
@@ -210,6 +272,7 @@ export class GoodsExitRequestComponent {
       this.notify('درخواست خروج کالا به‌روزرسانی شد.');
     } else {
       this.requests = [{ id: this.nextId++, ...payload }, ...this.requests];
+      this.listPage = 1;
       this.notify('درخواست خروج کالا ثبت شد.');
     }
 
@@ -219,6 +282,7 @@ export class GoodsExitRequestComponent {
   deleteRequest(id: number): void {
     if (!confirm('آیا از حذف این درخواست مطمئن هستید؟')) return;
     this.requests = this.requests.filter((request) => request.id !== id);
+    this.listPage = Math.min(this.listPage, this.listTotalPages);
     if (this.currentRequest?.id === id) this.closeForm();
     this.notify('درخواست حذف شد.');
   }
@@ -229,6 +293,7 @@ export class GoodsExitRequestComponent {
     this.newItemCode = '';
     this.codeHits = [];
     this.searchingCode = false;
+    this.itemsPage = 1;
     this.requestForm.reset({
       requester: '',
       deliverer: '',

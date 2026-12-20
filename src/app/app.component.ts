@@ -13,12 +13,32 @@ import { filter } from 'rxjs';
 export class AppComponent {
   private readonly router = inject(Router);
   navOpen = false;
-  warehouseExpanded = true;
+  pageTitle = 'داشبورد انبار';
+  pageGroup = 'نمای کلی';
+
+  private readonly pages = [
+    { prefix: '/dashboard', group: 'نمای کلی', title: 'داشبورد انبار' },
+    { prefix: '/product-tree', group: 'اطلاعات پایه', title: 'درختواره کالا' },
+    { prefix: '/purchase-order', group: 'تامین کنندگان و انبار', title: 'سفارش خرید' },
+    { prefix: '/goods-exit-request', group: 'تامین کنندگان و انبار', title: 'درخواست خروج کالا' },
+    { prefix: '/goods-warehouse-request', group: 'تامین کنندگان و انبار', title: 'درخواست کالا از انبار' },
+    { prefix: '/warehouse-receipt', group: 'تامین کنندگان و انبار', title: 'رسید انبار' },
+    { prefix: '/measurement-units', group: 'اطلاعات پایه', title: 'واحدهای شمارش' },
+  ];
 
   constructor() {
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
       this.navOpen = false;
+      this.syncPage((event as NavigationEnd).urlAfterRedirects);
     });
+    this.syncPage(this.router.url);
+  }
+
+  private syncPage(url: string): void {
+    const path = url.split('?')[0];
+    const match = this.pages.find((item) => path === item.prefix || path.startsWith(`${item.prefix}/`));
+    this.pageTitle = match?.title ?? 'سامانه انبار';
+    this.pageGroup = match?.group ?? '';
   }
 
   toggleNav(): void {
@@ -27,10 +47,6 @@ export class AppComponent {
 
   closeNav(): void {
     this.navOpen = false;
-  }
-
-  toggleWarehouse(): void {
-    this.warehouseExpanded = !this.warehouseExpanded;
   }
 
   @HostListener('document:keydown.escape')

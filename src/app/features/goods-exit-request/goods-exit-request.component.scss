@@ -15,33 +15,33 @@
 }
 
 .form-header {
-  padding: 10px 16px;
+  padding: 14px 18px;
   min-height: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--gradient-accent);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
   border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .form-header h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
-  color: #fff;
+  color: var(--ink);
   line-height: 1.3;
 }
 
 .form-header .icon-btn {
-  color: #fff;
+  color: var(--ink-soft);
 }
 
 .request-info {
   margin: 2px 0 0;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--ink-soft);
   font-size: 12px;
 }
 
@@ -125,28 +125,18 @@
   margin: 0 0 10px;
 }
 
-.table-scroll {
-  overflow-x: auto;
+.items-grid {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
 }
 
-.data-table {
-  width: 100%;
-  min-width: 480px;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.data-table th,
-.data-table td {
-  padding: 10px 8px;
-  text-align: right;
-  border-bottom: 1px solid var(--line);
-}
-
-.data-table th {
-  background: var(--surface-2);
-  color: var(--ink-soft);
-  font-size: 12px;
+.items-head,
+.items-row {
+  grid-template-columns: 48px minmax(110px, 1fr) minmax(140px, 1.6fr) 110px 56px;
 }
 
 .mono {
@@ -154,13 +144,21 @@
   font-size: 12.5px;
 }
 
-.inline-input {
+.inline-input,
+.qty-input {
   width: 100%;
   min-width: 72px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   padding: 6px 8px;
   font-size: 13px;
+}
+
+.qty-input {
+  font-weight: 700;
+  text-align: center;
+  border-color: rgba(37, 99, 235, 0.45);
+  background: var(--accent-soft);
 }
 
 .form-actions {
@@ -194,7 +192,7 @@
 .list-header h3 {
   margin: 0;
   font-size: 14px;
-  color: var(--accent-hover);
+  color: var(--ink);
 }
 
 .count {
@@ -228,12 +226,10 @@
 
 .requests-grid {
   display: grid;
-  gap: 8px;
-  margin: 16px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  gap: 0;
+  margin: 0;
+  padding: 4px 8px 10px;
+  background: transparent;
 }
 
 .grid-head,
@@ -242,27 +238,26 @@
   grid-template-columns: 48px minmax(110px, 1fr) minmax(110px, 1fr) minmax(110px, 1fr) 88px minmax(160px, 1.6fr) 120px;
   column-gap: 12px;
   align-items: center;
-  padding: 8px 12px;
+  padding: 11px 16px;
 }
 
 .grid-head {
   background: transparent;
   color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 600;
-  padding-bottom: 4px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
 }
 
 .grid-row {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
 
 .grid-row:hover,
 .grid-row.active-row {
-  background: var(--accent-soft);
+  background: var(--surface-2);
 }
 
 .row-num {
@@ -305,6 +300,63 @@
   padding: 28px 16px;
   text-align: center;
   color: var(--ink-soft);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.list-pager {
+  margin: 0 16px 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pager-info {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.pager-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pager-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pager-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: var(--accent-hover);
+}
+
+.pager-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.pager-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 @media (max-width: 1100px) {
@@ -351,7 +403,8 @@
   }
 
   .add-row,
-  .form-actions {
+  .form-actions,
+  .pager {
     flex-direction: column;
   }
 

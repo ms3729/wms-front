@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  { path: '', pathMatch: 'full', redirectTo: '/dashboard' },
   {
     path: 'dashboard',
     loadComponent: () =>
@@ -35,5 +35,19 @@ export const routes: Routes = [
         (m) => m.GoodsExitRequestComponent,
       ),
   },
-  { path: '**', redirectTo: 'dashboard' },
+  {
+    path: 'goods-warehouse-request',
+    loadComponent: () =>
+      import('./features/goods-warehouse-request/goods-warehouse-request.component').then(
+        (m) => m.GoodsWarehouseRequestComponent,
+      ),
+  },
+  {
+    path: 'warehouse-receipt',
+    loadComponent: () =>
+      import('./features/warehouse-receipt/warehouse-receipt.component').then(
+        (m) => m.WarehouseReceiptComponent,
+      ),
+  },
+  { path: '**', redirectTo: '/dashboard' },
 ];

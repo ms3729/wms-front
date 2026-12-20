@@ -12,7 +12,7 @@ import { DASHBOARD_INVENTORY, USAGE_MONTH, USAGE_WEEK } from './dashboard.seed';
 
 const LATENCY_MS = 280;
 const NEAR_FACTOR = 1.2;
-const USAGE_COLORS = ['#6366f1', '#8b5cf6', '#0891b2', '#059669', '#d97706', '#e11d48', '#64748b'];
+const USAGE_COLORS = ['#2563eb', '#0ea5e9', '#0891b2', '#059669', '#d97706', '#e11d48', '#64748b'];
 
 @Injectable({ providedIn: 'root' })
 export class DashboardMockService {

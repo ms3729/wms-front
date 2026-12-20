@@ -70,41 +70,47 @@
           @if (currentItems.length > 0) {
             <div class="items-table-wrap">
               <h4>اقلام درخواست ({{ currentItems.length }})</h4>
-              <div class="table-scroll">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>ردیف</th>
-                      <th>کد کالا</th>
-                      <th>نام کالا</th>
-                      <th>تعداد</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of currentItems; track item.productCode; let i = $index) {
-                      <tr>
-                        <td>{{ i + 1 }}</td>
-                        <td class="mono">{{ item.productCode }}</td>
-                        <td>{{ item.productName }}</td>
-                        <td>
-                          <input type="number" min="1" [(ngModel)]="item.quantity" [ngModelOptions]="{standalone: true}" class="inline-input" />
-                        </td>
-                        <td>
-                          <button type="button" class="icon-btn danger" (click)="removeItem(i)" title="حذف">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                              <polyline points="3 6 5 6 21 6" />
-                              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                              <path d="M10 11v6M14 11v6" />
-                              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
+              <div class="items-grid" role="table">
+                <div class="grid-head items-head" role="row">
+                  <span>ردیف</span>
+                  <span>کد کالا</span>
+                  <span>نام کالا</span>
+                  <span>تعداد</span>
+                  <span></span>
+                </div>
+                @for (item of pagedItems; track item.productCode; let i = $index) {
+                  <div class="grid-row items-row" role="row">
+                    <span class="row-num" data-label="ردیف">{{ itemRowNumber(i) }}</span>
+                    <span class="mono" data-label="کد کالا">{{ item.productCode }}</span>
+                    <span data-label="نام کالا">{{ item.productName }}</span>
+                    <span data-label="تعداد">
+                      <input type="number" min="1" [(ngModel)]="item.quantity" [ngModelOptions]="{standalone: true}" class="inline-input qty-input" />
+                    </span>
+                    <span class="card-actions" data-label="اقدامات">
+                      <button type="button" class="icon-btn danger" (click)="removeItem(i)" title="حذف">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6M14 11v6" />
+                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        </svg>
+                      </button>
+                    </span>
+                  </div>
+                }
               </div>
+              @if (currentItems.length > itemsPageSize) {
+                <footer class="pager">
+                  <span class="pager-info">نمایش {{ itemsRangeStart }} تا {{ itemsRangeEnd }} از {{ currentItems.length }} قلم</span>
+                  <div class="pager-nav">
+                    <button type="button" class="pager-btn" [disabled]="itemsPage <= 1" (click)="goToItemsPage(itemsPage - 1)">قبلی</button>
+                    @for (num of itemsPageNumbers; track num) {
+                      <button type="button" class="pager-btn" [class.active]="itemsPage === num" (click)="goToItemsPage(num)">{{ num }}</button>
+                    }
+                    <button type="button" class="pager-btn" [disabled]="itemsPage >= itemsTotalPages" (click)="goToItemsPage(itemsPage + 1)">بعدی</button>
+                  </div>
+                </footer>
+              }
             </div>
           } @else {
             <div class="empty-items">برای افزودن کالا، کد آن را وارد کرده و دکمه افزودن را بزنید.</div>
@@ -132,6 +138,7 @@
           type="search"
           [(ngModel)]="searchTerm"
           [ngModelOptions]="{standalone: true}"
+          (ngModelChange)="onSearchChange()"
           placeholder="جستجو بر اساس کالا یا افراد"
           class="search-input"
         />
@@ -151,9 +158,9 @@
           <span>اقلام</span>
           <span>اقدامات</span>
         </div>
-        @for (request of filteredRequests; track request.id; let i = $index) {
+        @for (request of pagedRequests; track request.id; let i = $index) {
           <div class="grid-row" role="row" [class.active-row]="currentRequest?.id === request.id">
-            <span class="row-num" data-label="ردیف">{{ i + 1 }}</span>
+            <span class="row-num" data-label="ردیف">{{ rowNumber(i) }}</span>
             <span data-label="درخواست کننده">{{ request.requester }}</span>
             <span data-label="تحویل دهنده">{{ request.deliverer }}</span>
             <span data-label="تائید کننده">{{ request.approver }}</span>
@@ -191,6 +198,16 @@
           </div>
         }
       </div>
+      <footer class="pager list-pager">
+        <span class="pager-info">نمایش {{ listRangeStart }} تا {{ listRangeEnd }} از {{ filteredRequests.length }} درخواست</span>
+        <div class="pager-nav">
+          <button type="button" class="pager-btn" [disabled]="listPage <= 1" (click)="goToListPage(listPage - 1)">قبلی</button>
+          @for (num of listPageNumbers; track num) {
+            <button type="button" class="pager-btn" [class.active]="listPage === num" (click)="goToListPage(num)">{{ num }}</button>
+          }
+          <button type="button" class="pager-btn" [disabled]="listPage >= listTotalPages" (click)="goToListPage(listPage + 1)">بعدی</button>
+        </div>
+      </footer>
     }
   </section>
 </div>

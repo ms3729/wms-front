@@ -1,0 +1,45 @@
+<div class="pdp" [class.open]="open">
+  <button class="pdp-trigger" type="button" [disabled]="disabled" (click)="toggle()">
+    <span [class.placeholder]="!value">{{ value || 'انتخاب تاریخ' }}</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M8 3v4M16 3v4M3 11h18" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  @if (open) {
+    <div
+      #popup
+      class="pdp-pop"
+      [style.top.px]="popupTop"
+      [style.left.px]="popupLeft"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="pdp-head">
+        <button type="button" class="pdp-nav" (click)="prevMonth()" aria-label="ماه قبل">‹</button>
+        <strong>{{ monthLabel }}</strong>
+        <button type="button" class="pdp-nav" (click)="nextMonth()" aria-label="ماه بعد">›</button>
+      </div>
+      <div class="weekdays">
+        @for (day of weekdays; track day) {
+          <span>{{ day }}</span>
+        }
+      </div>
+      <div class="days">
+        @for (cell of days; track $index) {
+          <button
+            type="button"
+            class="day"
+            [class.empty]="!cell.day"
+            [class.selected]="cell.selected"
+            [class.today]="cell.today && !cell.selected"
+            [disabled]="!cell.day"
+            (click)="pick(cell.day)"
+          >
+            {{ cell.day || '' }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</div>
