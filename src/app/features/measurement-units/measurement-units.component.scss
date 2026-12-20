@@ -1,51 +1,75 @@
-.table-card {
+.list-card {
   overflow: hidden;
 }
 
-.table-scroll {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+.list-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-2);
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 480px;
+.list-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-th,
-td {
-  text-align: right;
-  padding: 6px 14px;
-  font-size: 13px;
-  line-height: 1.4;
+.list-header h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--accent-hover);
 }
 
-thead th {
+.count {
+  background: var(--surface);
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.units-grid {
+  display: grid;
+  gap: 8px;
+  margin: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.grid-head,
+.grid-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(180px, 1.6fr) 88px;
+  column-gap: 14px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.grid-head {
+  background: transparent;
+  color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-soft);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
+  padding-bottom: 4px;
 }
 
-td {
-  border-bottom: 1px solid var(--line);
-}
-
-tbody tr {
-  transition: background 0.15s;
-}
-
-tbody tr:hover {
+.grid-row {
   background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
 }
 
-tr:last-child td {
-  border-bottom: 0;
+.grid-row:hover {
+  background: var(--accent-soft);
 }
 
 .mono {
@@ -54,16 +78,10 @@ tr:last-child td {
   color: var(--accent);
 }
 
-.actions {
-  text-align: left;
-  white-space: nowrap;
-}
-
-/* Compact buttons inside rows to keep them thin */
-td .btn {
-  padding: 3px 10px;
-  font-size: 12px;
-  gap: 5px;
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .unit-form {
@@ -78,54 +96,33 @@ td .btn {
   margin: 0;
 }
 
-/* Stack the table into cards on small screens */
 @media (max-width: 640px) {
-  table {
-    min-width: 0;
-    display: block;
-  }
-
-  thead {
+  .grid-head {
     display: none;
   }
 
-  tbody,
-  tr,
-  td {
-    display: block;
-    width: 100%;
+  .units-grid {
+    margin: 12px;
+    padding: 10px;
   }
 
-  tr {
-    padding: 6px 4px;
-    border-bottom: 1px solid var(--line);
+  .grid-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 12px;
   }
 
-  tr:last-child {
-    border-bottom: 0;
+  .grid-row > span {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
   }
 
-  td {
-    border-bottom: 0;
-    padding: 2px 14px;
-    text-align: right;
-  }
-
-  td::before {
+  .grid-row > span::before {
     content: attr(data-label);
-    float: right;
-    font-size: 11.5px;
-    font-weight: 600;
     color: var(--ink-soft);
-    margin-inline-end: 10px;
-  }
-
-  td.actions {
-    text-align: right;
-    padding-top: 8px;
-  }
-
-  td.actions .btn {
-    min-width: 84px;
+    font-size: 12px;
+    font-weight: 600;
   }
 }

@@ -6,7 +6,14 @@
   <button class="btn btn-primary" type="button" (click)="openCreate()">واحد جدید</button>
 </div>
 
-<section class="card table-card">
+<section class="card list-card">
+  <div class="list-header">
+    <div class="list-header-left">
+      <h3>لیست واحدهای شمارش</h3>
+      <span class="count">{{ units.length }} واحد</span>
+    </div>
+  </div>
+
   @if (loading) {
     <div class="empty"><span class="spinner"></span></div>
   } @else if (units.length === 0) {
@@ -15,28 +22,34 @@
       اولین واحد شمارش را اضافه کنید.
     </div>
   } @else {
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>کد</th>
-            <th>نام</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (unit of units; track unit.code) {
-            <tr>
-              <td class="mono" data-label="کد">{{ unit.code }}</td>
-              <td data-label="نام">{{ unit.name }}</td>
-              <td class="actions" data-label="عملیات">
-                <button class="btn btn-ghost" type="button" (click)="openEdit(unit)">ویرایش</button>
-                <button class="btn btn-danger" type="button" (click)="pendingDelete = unit">حذف</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="units-grid" role="table">
+      <div class="grid-head" role="row">
+        <span>کد</span>
+        <span>نام</span>
+        <span>اقدامات</span>
+      </div>
+      @for (unit of units; track unit.code) {
+        <div class="grid-row" role="row">
+          <span class="mono" data-label="کد">{{ unit.code }}</span>
+          <span data-label="نام">{{ unit.name }}</span>
+          <span class="card-actions" data-label="اقدامات">
+            <button class="icon-btn" type="button" (click)="openEdit(unit)" title="ویرایش">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 20h9" stroke-linecap="round" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="icon-btn danger" type="button" (click)="pendingDelete = unit" title="حذف">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6M14 11v6" />
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+              </svg>
+            </button>
+          </span>
+        </div>
+      }
     </div>
   }
 </section>

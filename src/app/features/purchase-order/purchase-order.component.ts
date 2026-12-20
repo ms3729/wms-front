@@ -54,6 +54,7 @@ export class PurchaseOrderComponent {
   ];
 
   currentOrder: PurchaseOrder | null = null;
+  viewingOrder: PurchaseOrder | null = null;
   currentItems: PurchaseItem[] = [];
   newItemCode = '';
   toast: string | null = null;
@@ -194,6 +195,18 @@ export class PurchaseOrderComponent {
   closeForm(): void {
     this.formOpen = false;
     this.resetForm();
+  }
+
+  viewOrder(order: PurchaseOrder): void {
+    this.viewingOrder = order;
+  }
+
+  closeView(): void {
+    this.viewingOrder = null;
+  }
+
+  totalQuantity(items: PurchaseItem[]): number {
+    return items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   }
 
   editOrder(order: PurchaseOrder): void {

@@ -1,0 +1,161 @@
+<div class="page-head">
+  <div>
+    <h2>داشبورد انبار</h2>
+    <p>وضعیت موجودی نسبت به نقطه سفارش و پرمصرف‌ترین کالاها.</p>
+  </div>
+  <button class="btn btn-ghost" type="button" (click)="reload()" [disabled]="loading">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <polyline points="23 4 23 10 17 10" />
+      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+    </svg>
+    به‌روزرسانی
+  </button>
+</div>
+
+@if (loading && !data) {
+  <div class="card empty dash-loading"><span class="spinner"></span> در حال بارگذاری داشبورد…</div>
+} @else if (data) {
+  <section class="kpi-grid">
+    <article class="card kpi kpi-warn">
+      <span class="kpi-label">نزدیک نقطه سفارش</span>
+      <strong>{{ data.kpis.nearReorder }}</strong>
+      <span class="kpi-hint">کالا نیازمند تأمین</span>
+    </article>
+    <article class="card kpi kpi-crit">
+      <span class="kpi-label">وضعیت بحرانی</span>
+      <strong>{{ data.kpis.critical }}</strong>
+      <span class="kpi-hint">موجودی برابر یا کمتر از نقطه سفارش</span>
+    </article>
+    <article class="card kpi">
+      <span class="kpi-label">اقلام موجود در انبار</span>
+      <strong>{{ data.kpis.inStockCount | number }}</strong>
+      <span class="kpi-hint">از {{ data.kpis.trackedItems | number }} کالای تعریف‌شده</span>
+    </article>
+    <article class="card kpi kpi-accent">
+      <span class="kpi-label">مصرف ۳۰ روز</span>
+      <strong>{{ data.kpis.monthlyUsage | number }}</strong>
+      <span class="kpi-hint">مجموع خروج ثبت‌شده</span>
+    </article>
+  </section>
+
+  <div class="dash-grid">
+    <section class="card panel">
+      <header class="panel-head">
+        <div>
+          <h3>کالاهای نزدیک نقطه سفارش</h3>
+          <p>مرتب از بحرانی‌ترین. خط عمودی روی نوار، نقطه سفارش است.</p>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" [class.active]="filter === 'all'" (click)="setFilter('all')">
+            همه ({{ data.reorderItems.length }})
+          </button>
+          <button type="button" class="chip chip-crit" [class.active]="filter === 'critical'" (click)="setFilter('critical')">
+            بحرانی ({{ data.kpis.critical }})
+          </button>
+          <button type="button" class="chip chip-warn" [class.active]="filter === 'warning'" (click)="setFilter('warning')">
+            هشدار ({{ data.kpis.nearReorder - data.kpis.critical }})
+          </button>
+        </div>
+      </header>
+      @if (filteredItems.length === 0) {
+        <div class="empty"><strong>موردی در این فیلتر نیست</strong></div>
+      } @else {
+        <div class="reorder-list">
+          @for (item of pagedItems; track item.code) {
+            <article class="reorder-row" [class.critical]="item.severity === 'critical'">
+              <div class="reorder-top">
+                <div class="item-id">
+                  <strong>{{ item.name }}</strong>
+                  <span class="meta"><span class="mono">{{ item.code }}</span> · {{ item.category }}</span>
+                </div>
+                <span class="badge" [class.crit]="item.severity === 'critical'">{{ severityLabel(item.severity) }}</span>
+              </div>
+              <div class="stock-bar" [style.--marker]="item.reorderMarkerPercent + '%'">
+                <div class="stock-fill" [class.crit]="item.severity === 'critical'" [style.width.%]="item.fillPercent"></div>
+              </div>
+              <div class="reorder-meta">
+                <span>موجودی <b>{{ item.currentStock | number }}</b> {{ item.unitName }}</span>
+                <span>نقطه سفارش <b>{{ item.reorderPoint | number }}</b></span>
+                <span>سقف <b>{{ item.maxStock | number }}</b></span>
+                @if (item.deficit > 0) {
+                  <span class="deficit">کسری {{ item.deficit | number }}</span>
+                }
+                <a class="order-link" routerLink="/purchase-order">سفارش خرید</a>
+              </div>
+            </article>
+          }
+        </div>
+        <footer class="pager">
+          <span class="pager-info">
+            نمایش {{ rangeStart }} تا {{ rangeEnd }} از {{ filteredItems.length }} قلم
+          </span>
+          <div class="pager-nav">
+            <button type="button" class="pager-btn" [disabled]="page <= 1" (click)="goToPage(page - 1)">قبلی</button>
+            @for (num of pageNumbers; track num) {
+              <button type="button" class="pager-btn" [class.active]="page === num" (click)="goToPage(num)">{{ num }}</button>
+            }
+            <button type="button" class="pager-btn" [disabled]="page >= totalPages" (click)="goToPage(page + 1)">بعدی</button>
+          </div>
+        </footer>
+      }
+    </section>
+
+    <section class="card panel">
+      <header class="panel-head">
+        <div>
+          <h3>بیشترین کالاهای مورد استفاده</h3>
+          <p>رتبه‌بندی مصرف در {{ periodLabel() }} بر اساس خروج کالا.</p>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip" [class.active]="period === 'month'" (click)="setPeriod('month')">۳۰ روز</button>
+          <button type="button" class="chip" [class.active]="period === 'week'" (click)="setPeriod('week')">۷ روز</button>
+        </div>
+      </header>
+
+      <div class="chart-layout">
+        <div class="donut-wrap">
+          <svg viewBox="0 0 36 36" class="donut" role="img" aria-label="سهم مصرف کالاها">
+            <circle class="donut-track" cx="18" cy="18" r="15.9155"></circle>
+            @for (slice of data.donut; track slice.label) {
+              <circle
+                class="donut-slice"
+                cx="18"
+                cy="18"
+                r="15.9155"
+                [attr.stroke]="slice.color"
+                [attr.stroke-dasharray]="slice.value + ' ' + (100 - slice.value)"
+                [attr.stroke-dashoffset]="slice.offset"
+              ></circle>
+            }
+            <text x="18" y="16.6" class="donut-value">{{ data.usageTotal | number }}</text>
+            <text x="18" y="21.2" class="donut-caption">کل مصرف</text>
+          </svg>
+          <ul class="legend">
+            @for (slice of data.donut; track slice.label) {
+              <li>
+                <i [style.background]="slice.color"></i>
+                <span>{{ slice.label }}</span>
+                <b>{{ slice.value | number: '1.0-0' }}٪</b>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="bars" [class.busy]="loading">
+          @for (item of data.usage; track item.code; let i = $index) {
+            <div class="bar-row">
+              <div class="bar-head">
+                <span class="rank">{{ i + 1 }}</span>
+                <span class="bar-name">{{ item.name }}</span>
+                <span class="bar-qty">{{ item.quantity | number }} {{ item.unitName }}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" [style.width.%]="item.percent" [style.background]="item.color"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+}

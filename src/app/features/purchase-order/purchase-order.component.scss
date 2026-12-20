@@ -243,7 +243,7 @@
 .grid-head,
 .grid-row {
   display: grid;
-  grid-template-columns: 48px minmax(130px, 1.2fr) 100px 88px 130px minmax(160px, 1.6fr) minmax(150px, auto);
+  grid-template-columns: 48px minmax(130px, 1.2fr) 100px 88px 130px minmax(160px, 1.6fr) 148px;
   column-gap: 14px;
   align-items: center;
   padding: 8px 12px;
@@ -306,7 +306,7 @@
 .card-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
@@ -343,18 +343,7 @@
 }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: transparent;
-  color: var(--ink-soft);
   font-size: 18px;
-  border-radius: 6px;
-}
-
-.icon-btn.danger:hover {
-  background: var(--rose-soft);
-  color: var(--rose);
 }
 
 @media (max-width: 980px) {
@@ -390,9 +379,6 @@
     font-weight: 600;
   }
 
-  .card-actions {
-    justify-content: stretch;
-  }
 }
 
 @media (max-width: 720px) {
@@ -412,14 +398,12 @@
   }
 
   .add-row,
-  .form-actions,
-  .card-actions {
+  .form-actions {
     flex-direction: column;
   }
 
   .add-row .btn,
-  .form-actions .btn,
-  .card-actions .btn {
+  .form-actions .btn {
     width: 100%;
   }
 
