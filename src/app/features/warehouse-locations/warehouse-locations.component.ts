@@ -283,7 +283,7 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehousePallet | WarehouseRack | WarehouseSlot, label: string): void {
     const rack = type === 'rack' ? entity as WarehouseRack : undefined;
-    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: entity.goods, rack };
+    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: rack?.slots[0]?.goods ?? entity.goods, rack };
     this.rackCellId = rack?.slots[0]?.id ?? ''; 
     this.productSearch = '';
     this.productResults = [];
@@ -295,6 +295,14 @@ export class WarehouseLocationsComponent implements OnInit {
     this.productSearch = '';
     this.productResults = [];
     this.batchSelectedProducts = [];
+  }
+  selectRackCell(slotId: string): void {
+    this.rackCellId = slotId;
+    const slot = this.goodsTarget?.rack?.slots.find((item) => item.id === slotId);
+    if (slot && this.goodsTarget) this.goodsTarget.goods = slot.goods;
+  }
+  slotLocation(row: WarehouseRow, rack: WarehouseRack, slot: WarehouseSlot): string {
+    return this.activeFloor.name + ' / ' + row.name + ' / ' + rack.name + ' / سطر ' + slot.row + ' / ستون ' + slot.column;
   }
   toggleBatchProduct(product: ProductOption): void {
     const exists = this.batchSelectedProducts.some((item) => item.code === product.code);
