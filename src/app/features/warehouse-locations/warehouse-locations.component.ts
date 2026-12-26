@@ -8,7 +8,7 @@ import { productLocationBarcode } from '../../shared/barcode';
 interface ProductOption { code: string; name: string; }
 interface StoredGoods extends ProductOption { id: string; quantity?: number; unit?: string; batchId?: string; receivedAt?: string; }
 interface WarehouseSlot { id: string; level: number; row: number; column: number; allowedProducts: ProductOption[]; goods: StoredGoods[]; }
-interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; goods: StoredGoods[]; capacityKg: number; fifoEnabled: boolean; }
+interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; goods: StoredGoods[]; capacitySlots: number; fifoEnabled: boolean; }
 interface WarehousePallet { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
 interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; racks: WarehouseRack[]; }
 interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; pallets: WarehousePallet[]; goods: StoredGoods[]; }
@@ -65,7 +65,7 @@ export class WarehouseLocationsComponent implements OnInit {
           racks: row.racks.map((rack) => {
             const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] }));
             if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods);
-            return { ...rack, capacityKg: rack.capacityKg ?? 1000, fifoEnabled: rack.fifoEnabled ?? true, goods: [], slots };
+            return { ...rack, capacitySlots: rack.capacitySlots ?? 12, fifoEnabled: rack.fifoEnabled ?? true, goods: [], slots };
           }),
         })),
       }));
@@ -322,8 +322,9 @@ export class WarehouseLocationsComponent implements OnInit {
   productBarcode(goods: StoredGoods, rack?: WarehouseRack): string {
     return productLocationBarcode(goods.code, rack?.id ?? 'NO-RACK');
   }
+  occupiedRackSlots(rack: WarehouseRack): number { return rack.slots.filter((slot) => slot.goods.length > 0).length; }
   updateRackCapacity(rack: WarehouseRack, value: number): void {
-    rack.capacityKg = Math.max(1, Number(value) || 1);
+    rack.capacitySlots = this.clamp(Math.floor(Number(value) || 1), 1, rack.slots.length);
     this.save();
   }
   slotLocation(row: WarehouseRow, rack: WarehouseRack, slot: WarehouseSlot): string {
@@ -346,6 +347,11 @@ export class WarehouseLocationsComponent implements OnInit {
       ? this.goodsTarget.rack?.slots.find((slot) => slot.id === this.rackCellId)
       : this.goodsTarget;
     if (!destination) { this.notify('ابتدا خانه مقصد در قفسه را انتخاب کنید.'); return; }
+    const rack = this.goodsTarget.rack;
+    if (rack && destination.goods.length === 0 && this.occupiedRackSlots(rack) >= rack.capacitySlots) {
+      this.notify('ظرفیت قفسه تکمیل است؛ ابتدا یک موقعیت را خالی کنید یا ظرفیت را افزایش دهید.');
+      return;
+    }
     for (const product of this.batchSelectedProducts) {
       const current = destination.goods.find((item) => item.code === product.code);
       if (current) { if (quantity) current.quantity = (current.quantity ?? 0) + quantity; }
@@ -401,7 +407,7 @@ export class WarehouseLocationsComponent implements OnInit {
   private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], pallets: [], goods: [] }; }
   private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
     const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
-    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], capacityKg: 1000, fifoEnabled: true, slots: Array.from({ length: 12 }, (_, i) => ({ id: rackId + '-R' + (Math.floor(i / 4) + 1) + '-C' + (i % 4 + 1), level: i + 1, row: Math.floor(i / 4) + 1, column: i % 4 + 1, allowedProducts: [], goods: [] })) };
+    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], capacitySlots: 12, fifoEnabled: true, slots: Array.from({ length: 12 }, (_, i) => ({ id: rackId + '-R' + (Math.floor(i / 4) + 1) + '-C' + (i % 4 + 1), level: i + 1, row: Math.floor(i / 4) + 1, column: i % 4 + 1, allowedProducts: [], goods: [] })) };
   }
   private mapPoint(event: PointerEvent): { x: number; y: number } {
     const target = event.currentTarget as Element;
