@@ -118,18 +118,18 @@
           <div class="rack-side-list">
             @for (rack of row.racks; track rack.id) {
               <article class="rack-side">
-                <div class="rack-side-title"><span><strong>{{ rack.name }}</strong><small>{{ rack.id }}</small></span><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, row.name + ' / ' + rack.name)">＋ کالا</button></div>
-                <div class="rack-front" aria-label="نمای روبه‌روی قفسه با شبکه سطر و ستون">
+                <div class="rack-side-title"><span><strong>{{ rack.name }}</strong><small>{{ rack.id }} · بارکد: {{ 'RACK-' + rack.id }}</small></span><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, row.name + ' / ' + rack.name)">＋ کالا</button></div>
+                <div class="rack-capacity-panel"><label>ظرفیت مجاز (کیلوگرم)<input type="number" min="1" [ngModel]="rack.capacityKg" (ngModelChange)="updateRackCapacity(rack, $event)"></label><label class="fifo-toggle"><input type="checkbox" [(ngModel)]="rack.fifoEnabled" (change)="save()"> گردش موجودی FIFO</label><span>ظرفیت ثبت‌شده: {{ rack.capacityKg | number }} kg</span></div><div class="rack-front" aria-label="نمای روبه‌روی قفسه با شبکه سطر و ستون">
                   <div class="rack-upright left"></div><div class="rack-upright right"></div>
                   <div class="rack-cell-grid">
                     @for (slot of rack.slots; track slot.id) {
                       <div class="rack-cell-wrap">
                         <button type="button" class="rack-cell" [class.has-products]="slot.goods.length > 0"
-                          (click)="openGoodsEditor('slot', slot, slotLocation(row, rack, slot))"
+                          (click)="openGoodsEditor('slot', slot, slotLocation(row, rack, slot), rack)"
                           [title]="slotLocation(row, rack, slot)">
                           <span class="cell-coordinate">R{{ slot.row }} · C{{ slot.column }}</span>
-                          @for (goods of slot.goods; track goods.id) {
-                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small></em>
+                          @for (goods of fifoGoods(slot.goods); track goods.id) {
+                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small><small class="goods-barcode">{{ productBarcode(goods, rack) }}</small></em>
                           }
                           @if (!slot.goods.length) { <small>＋ کالا</small> }
                         </button>
@@ -180,7 +180,7 @@
     <div class="modal-backdrop" (click)="closeGoodsEditor()">
       <section class="product-modal goods-modal" role="dialog" aria-modal="true" aria-label="ثبت کالا در موقعیت" (click)="$event.stopPropagation()">
         <div class="modal-head"><div><span>مدیریت موجودی / ثبت گروهی کالا</span><h3>{{ target.label }}</h3></div><button type="button" class="close-button" (click)="closeGoodsEditor()">×</button></div>
-        <div class="goods-location-badge">{{ target.type === 'floor' ? 'کف انبار' : target.type === 'pallet' ? 'پالت' : target.type === 'rack' ? 'قفسه' : 'طبقه قفسه' }} · {{ target.id }}</div>
+        <div class="goods-location-badge">{{ target.type === 'floor' ? 'کف انبار' : target.type === 'pallet' ? 'پالت' : target.type === 'rack' ? 'قفسه' : 'طبقه قفسه' }} · {{ target.id }} @if (target.rack) { · بارکد قفسه: RACK-{{ target.rack.id }} }</div>
         @if (target.type === 'rack' && target.rack) {
           <label class="search-label" for="rack-cell-select">محل دقیق Batch در قفسه</label>
           <select id="rack-cell-select" class="rack-cell-select" [ngModel]="rackCellId" (ngModelChange)="selectRackCell($event)">
@@ -209,8 +209,8 @@
         </div>
         <div class="selected-products">
           <strong>کالاهای مستقر در این موقعیت <span>{{ target.goods.length }}</span></strong>
-          @for (goods of target.goods; track goods.id) {
-            <div class="selected-product"><span><b class="goods-name">{{ goods.name }}</b><small class="goods-code">{{ goods.code }}{{ goods.quantity ? ' · تعداد: ' + goods.quantity + ' ' + (goods.unit ?? '') : ' · تعداد ثبت نشده' }}</small></span><button type="button" (click)="removeStoredGoods(goods.id)">حذف</button></div>
+          @for (goods of fifoGoods(target.goods); track goods.id) {
+            <div class="selected-product"><span><b class="goods-name">{{ goods.name }}</b><small class="goods-code">{{ goods.code }}{{ goods.quantity ? ' · تعداد: ' + goods.quantity + ' ' + (goods.unit ?? '') : ' · تعداد ثبت نشده' }}</small><small class="goods-barcode">بارکد: {{ productBarcode(goods, target.rack) }}</small></span><button type="button" (click)="removeStoredGoods(goods.id)">حذف</button></div>
           } @empty { <p>هنوز کالایی در این موقعیت ثبت نشده است.</p> }
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-primary" (click)="closeGoodsEditor()">تأیید و بستن</button></div>
