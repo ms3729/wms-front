@@ -117,6 +117,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.floors.push(this.createFloor(id));
     this.activeFloorId = id;
     this.selectedRowId = null;
+    this.selectedRackId = null;
     this.selectedSlot = null;
     this.save();
     this.notify('طبقه جدید اضافه شد.');
@@ -179,6 +180,7 @@ export class WarehouseLocationsComponent implements OnInit {
       this.clamp(start.y + ((end.y - start.y) * (index + 0.5)) / 4, 45, 555)));
     this.activeFloor.rows.push({ id: rowId, name: 'ردیف ' + rowNo, x1: start.x, y1: start.y, x2: end.x, y2: end.y, length: 12, width: 2.4, height: 6, racks });
     this.selectedRowId = rowId;
+    this.selectedRackId = null;
     this.drawMode = false;
     this.save();
     this.notify('ردیف و چهار قفسه اولیه ایجاد شد. قفسه‌ها را می‌توانید جابه‌جا کنید.');
