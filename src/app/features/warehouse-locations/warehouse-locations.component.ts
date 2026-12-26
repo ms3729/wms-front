@@ -448,7 +448,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.save();
   }
   slotLocation(row: WarehouseRow, rack: WarehouseRack, slot: WarehouseSlot): string {
-    return this.activeFloor.name + ' / ' + row.name + ' / ' + rack.name + ' / سطر ' + slot.row + ' / ستون ' + slot.column;
+    return this.warehouseName + ' / ' + this.activeFloor.name + ' / ' + row.name + ' / ' + rack.name + ' / سطر ' + slot.row + ' / ستون ' + slot.column;
   }
   toggleBatchProduct(product: ProductOption): void {
     const exists = this.batchSelectedProducts.some((item) => item.code === product.code);
@@ -540,7 +540,8 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], pallets: [], goods: [] }; }
   private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
-    const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
+    const warehousePrefix = this.activeWarehouseId ? this.activeWarehouseId.slice(-6) + '-' : '';
+    const rackId = warehousePrefix + 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
     return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], capacitySlots: 12, fifoEnabled: true, slots: Array.from({ length: 12 }, (_, i) => this.createRackSlot(rackId, i)) };
   }
   private createRackSlot(rackId: string, index: number): WarehouseSlot {
