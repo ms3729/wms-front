@@ -159,6 +159,13 @@ export class WarehouseKardexComponent {
     return match ? { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) } : null;
   }
 
+  displayPersianDate(value: string): string {
+    const parts = this.parseDate(value);
+    return parts
+      ? `${this.persianNumberFormatter.format(parts.year)}/${this.persianNumberFormatter.format(parts.month).padStart(2, '۰')}/${this.persianNumberFormatter.format(parts.day).padStart(2, '۰')}`
+      : '';
+  }
+
   private formatDate(year: number, month: number, day: number): string {
     return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
   }
