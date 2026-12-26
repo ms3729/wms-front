@@ -39,6 +39,7 @@ export class WarehouseLocationsComponent implements OnInit {
   productResults: ProductOption[] = [];
   goodsTarget: GoodsTarget | null = null;
   batchSelectedProducts: ProductOption[] = [];
+  goodsQuantity: number | null = null;
   goodsWeight: number | null = null;
   goodsPackagingType = '';
   rackCellId = '';
@@ -320,6 +321,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.productSearch = '';
     this.productResults = [];
     this.batchSelectedProducts = [];
+    this.goodsQuantity = null;
     this.goodsWeight = null;
     this.goodsPackagingType = '';
   }
@@ -398,6 +400,7 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   addBatchGoods(): void {
     if (!this.goodsTarget || !this.batchSelectedProducts.length) return;
+    const quantity = this.goodsTarget.type !== 'slot' && this.goodsQuantity && this.goodsQuantity > 0 ? this.goodsQuantity : undefined;
     const weight = this.goodsWeight !== null && Number(this.goodsWeight) > 0 ? Number(this.goodsWeight) : undefined;
     const packagingType = this.goodsPackagingType.trim() || undefined;
     const batchId = this.makeId('BATCH');
@@ -413,6 +416,7 @@ export class WarehouseLocationsComponent implements OnInit {
     for (const product of this.batchSelectedProducts) {
       const current = destination.goods.find((item) => item.code === product.code);
       if (current) {
+        if (quantity) current.quantity = (current.quantity ?? 0) + quantity;
         if (weight !== undefined) current.weight = weight;
         if (packagingType) current.packagingType = packagingType;
       } else destination.goods.push({ ...product, id: this.makeId('GOOD'), receivedAt: new Date().toISOString(), ...(weight !== undefined ? { weight } : {}), ...(packagingType ? { packagingType } : {}), batchId });
