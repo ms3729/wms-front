@@ -59,6 +59,14 @@
             <pattern id="warehouse-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 32" fill="none" stroke="#e8eeeb" stroke-width="1"/></pattern>
           </defs>
           <rect x="0" y="0" width="1000" height="600" rx="16" fill="url(#warehouse-grid)"/>
+          @if (drawMode && drawingBox; as box) {
+            <g class="drawing-preview" pointer-events="none">
+              <rect [attr.x]="box.x" [attr.y]="box.y" [attr.width]="box.width" [attr.height]="box.height" rx="8" class="drawing-selection-box"/>
+              <line [attr.x1]="pointerStart?.x" [attr.y1]="pointerStart?.y" [attr.x2]="drawingCurrent?.x" [attr.y2]="drawingCurrent?.y" class="drawing-selection-line"/>
+              <circle [attr.cx]="pointerStart?.x" [attr.cy]="pointerStart?.y" r="7" class="drawing-anchor"/>
+              <circle [attr.cx]="drawingCurrent?.x" [attr.cy]="drawingCurrent?.y" r="7" class="drawing-anchor"/>
+            </g>
+          }
           @for (row of activeFloor.rows; track row.id) {
             <g class="row-shape" (click)="selectRow(row)">
               <line [attr.x1]="row.x1" [attr.y1]="row.y1" [attr.x2]="row.x2" [attr.y2]="row.y2"
@@ -87,7 +95,7 @@
 
       <aside class="row-inspector">
         @if (selectedRow; as row) {
-          <div class="inspector-head"><div><span>نمای کناری قفسه‌ها</span><strong>{{ row.name }}</strong></div><span class="count">{{ row.racks.length }} قفسه</span></div>
+          <div class="inspector-head"><div><span>نمای کناری قفسه‌ها</span><strong>{{ row.name }}</strong></div><div class="inspector-actions"><span class="count">{{ row.racks.length }} قفسه</span><button type="button" class="delete-row-btn" (click)="deleteRow(row)">حذف ردیف</button></div></div>
           <p class="inspector-help">برای جابه‌جایی، قفسه‌ها را در نقشه بکشید. برای تعریف کالا روی طبقه موردنظر کلیک کنید.</p>
           <div class="rack-side-list">
             @for (rack of row.racks; track rack.id) {

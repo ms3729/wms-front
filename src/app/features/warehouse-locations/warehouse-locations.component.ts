@@ -33,6 +33,7 @@ export class WarehouseLocationsComponent implements OnInit {
   productSearch = '';
   productResults: ProductOption[] = [];
   private pointerStart: { x: number; y: number } | null = null;
+  drawingCurrent: { x: number; y: number } | null = null;
   private movingRack: { rowId: string; rackId: string } | null = null;
   private rackDragOffset = { x: 0, y: 0 };
 
@@ -49,6 +50,15 @@ export class WarehouseLocationsComponent implements OnInit {
 
   get activeFloor(): WarehouseFloor {
     return this.floors.find((floor) => floor.id === this.activeFloorId) ?? this.floors[0];
+  }
+  get drawingBox(): { x: number; y: number; width: number; height: number } | null {
+    if (!this.pointerStart || !this.drawingCurrent) return null;
+    return {
+      x: Math.min(this.pointerStart.x, this.drawingCurrent.x),
+      y: Math.min(this.pointerStart.y, this.drawingCurrent.y),
+      width: Math.abs(this.drawingCurrent.x - this.pointerStart.x),
+      height: Math.abs(this.drawingCurrent.y - this.pointerStart.y),
+    };
   }
   get selectedRow(): WarehouseRow | null {
     return this.activeFloor?.rows.find((row) => row.id === this.selectedRowId) ?? null;
@@ -81,11 +91,13 @@ export class WarehouseLocationsComponent implements OnInit {
   startDrawing(): void {
     this.drawMode = !this.drawMode;
     this.pointerStart = null;
+    this.drawingCurrent = null;
     this.notify(this.drawMode ? 'روی نقشه کلیک کنید و بکشید تا محل ردیف مشخص شود.' : 'حالت رسم ردیف غیرفعال شد.');
   }
   onMapPointerDown(event: PointerEvent): void {
     if (!this.drawMode) return;
     this.pointerStart = this.mapPoint(event);
+    this.drawingCurrent = this.pointerStart;
     (event.currentTarget as SVGSVGElement).setPointerCapture(event.pointerId);
   }
   onMapPointerUp(event: PointerEvent): void {
@@ -93,6 +105,7 @@ export class WarehouseLocationsComponent implements OnInit {
     const end = this.mapPoint(event);
     const start = this.pointerStart;
     this.pointerStart = null;
+    this.drawingCurrent = null;
     if (Math.hypot(end.x - start.x, end.y - start.y) < 70) {
       this.notify('برای رسم ردیف، مسیر را کمی طولانی‌تر بکشید.');
       return;
@@ -117,6 +130,10 @@ export class WarehouseLocationsComponent implements OnInit {
     (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
   }
   moveRack(event: PointerEvent): void {
+    if (this.drawMode && this.pointerStart) {
+      this.drawingCurrent = this.mapPoint(event);
+      return;
+    }
     if (!this.movingRack) return;
     const point = this.mapPoint(event);
     const row = this.activeFloor.rows.find((item) => item.id === this.movingRack?.rowId);
@@ -130,6 +147,17 @@ export class WarehouseLocationsComponent implements OnInit {
     this.movingRack = null;
     this.save();
   }
+  deleteRow(row: WarehouseRow): void {
+    if (!window.confirm('آیا از حذف «' + row.name + '» و تمام قفسه‌ها و کالاهای مجاز آن مطمئن هستید؟')) return;
+    this.activeFloor.rows = this.activeFloor.rows.filter((item) => item.id !== row.id);
+    if (this.selectedRowId === row.id) {
+      this.selectedRowId = null;
+      this.selectedSlot = null;
+    }
+    this.save();
+    this.notify('ردیف و تمام قفسه‌های آن حذف شد.');
+  }
+
   selectRow(row: WarehouseRow): void {
     this.selectedRowId = row.id;
     this.selectedSlot = null;
