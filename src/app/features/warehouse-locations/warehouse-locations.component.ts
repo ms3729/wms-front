@@ -108,7 +108,7 @@ export class WarehouseLocationsComponent implements OnInit {
     return this.locations.filter((location) => location.floor === this.activeFloor);
   }
 
-  getZoneLocations(zoneIndex: number): WarehouseLocation[] {
+  getZoneRestrictedCount(zoneIndex: number): number {\n    return this.getZoneLocations(zoneIndex).filter((location) => location.allowedProducts.length > 0).length;\n  }\n\n  getZoneLocations(zoneIndex: number): WarehouseLocation[] {
     const all = this.getFloorLocations();
     const chunkSize = Math.ceil(all.length / this.zones.length);
     return all.slice(zoneIndex * chunkSize, (zoneIndex + 1) * chunkSize);
