@@ -74,6 +74,14 @@
               <line [attr.x1]="row.x1" [attr.y1]="row.y1" [attr.x2]="row.x2" [attr.y2]="row.y2"
                 stroke="#f8fbf8" stroke-width="3" stroke-dasharray="12 10"/>
               <text [attr.x]="(row.x1 + row.x2) / 2" [attr.y]="(row.y1 + row.y2) / 2 - 48" class="row-label">{{ row.name }}</text>
+              @if (selectedRowId === row.id && !drawMode) {
+                <circle [attr.cx]="row.x1" [attr.cy]="row.y1" r="13" class="row-resize-handle"
+                  (pointerdown)="beginRowResize($event, row, 1)" />
+                <circle [attr.cx]="row.x2" [attr.cy]="row.y2" r="13" class="row-resize-handle"
+                  (pointerdown)="beginRowResize($event, row, 2)" />
+                <circle [attr.cx]="row.x1" [attr.cy]="row.y1" r="4" class="row-resize-center" pointer-events="none"/>
+                <circle [attr.cx]="row.x2" [attr.cy]="row.y2" r="4" class="row-resize-center" pointer-events="none"/>
+              }
             </g>
             @for (rack of row.racks; track rack.id) {
               <g class="rack-object" [class.rack-selected]="selectedRowId === row.id"

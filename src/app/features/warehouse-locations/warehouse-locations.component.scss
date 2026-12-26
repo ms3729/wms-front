@@ -59,3 +59,8 @@
 .row-shape { cursor: grab; touch-action: none; }
 .row-shape:active { cursor: grabbing; }
 .row-shape text { pointer-events: none; user-select: none; }
+
+.row-resize-handle { fill:#fff; stroke:#16816f; stroke-width:4; cursor:nwse-resize; pointer-events:all; }
+.row-resize-handle:hover { fill:#d8f3eb; stroke:#075f52; stroke-width:5; }
+.row-resize-center { fill:#16816f; pointer-events:none; }
+.row-shape { touch-action:none; }
