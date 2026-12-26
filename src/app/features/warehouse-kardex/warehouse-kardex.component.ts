@@ -201,7 +201,7 @@ export class WarehouseKardexComponent {
     const normalized = value.replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
       .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
       .replace(/-/g, '/').trim();
-    const match = normalized.match(/^(\\d{3,4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+    const match = normalized.match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);
     return match ? match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0') : normalized;
   }
 
