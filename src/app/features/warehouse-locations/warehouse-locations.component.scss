@@ -124,3 +124,24 @@
 .case-goods-count { fill:#326b4d; font-family:'Inter','Vazirmatn',sans-serif; font-size:10px; font-weight:700; }
 .case-card-actions { display:flex; flex-direction:column; gap:5px; }
 .case-card-actions .delete-row-btn { padding:5px 7px; font-size:8px; }
+
+/* Pallets on the warehouse floor */
+.pallet-object { cursor:grab; touch-action:none; }
+.pallet-object:active { cursor:grabbing; }
+.pallet-base { fill:#c99b62; stroke:#8b623b; stroke-width:2.5; filter:drop-shadow(1px 3px 3px #34483b30); }
+.pallet-slats { fill:none; stroke:#8c623b; stroke-width:5; stroke-linecap:round; }
+.pallet-label { fill:#fff; stroke:#694a2c; stroke-width:.6px; paint-order:stroke; font-size:12px; font-weight:800; pointer-events:none; }
+.pallet-goods-count { fill:#326b4d; font-size:10px; font-weight:800; pointer-events:none; }
+.rack-front { padding:12px 17px; }
+.rack-cell-grid { position:relative; z-index:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; padding:5px 0; }
+.rack-cell-wrap { min-width:0; display:grid; grid-template-rows:minmax(76px,auto) auto; gap:4px; padding:4px; border:1px solid #d5e0da; border-radius:5px; background:#e9efeb; }
+.rack-cell { min-width:0; min-height:76px; display:flex; flex-direction:column; align-items:stretch; gap:5px; padding:6px 5px; border:1px solid #d3ded7; border-radius:4px; background:linear-gradient(180deg,#fff,#f8faf8); color:#52675d; cursor:pointer; text-align:center; }
+.rack-cell:hover { border-color:#4b9b91; box-shadow:0 0 0 2px #4b9b9118; }
+.rack-cell.has-products { background:#edf8f1; border-color:#8fc5a1; }
+.rack-cell small { margin:auto 0; color:#8d9c94; font-size:8px; }
+.cell-coordinate { color:#39806d; font-family:'Inter','Vazirmatn',sans-serif; font-size:9px; font-weight:800; direction:ltr; }
+.rack-cell .goods-place-label { white-space:normal; overflow-wrap:anywhere; justify-content:center; text-align:center; }
+.rack-cell-select { width:100%; margin-top:5px; padding:10px; border:1px solid #dce7e0; border-radius:9px; background:#fff; color:#40584d; font:inherit; font-size:11px; }
+.case-goods-section { margin-top:15px; padding-top:13px; border-top:1px solid #e8eeea; }
+@media(max-width:760px) { .rack-cell-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:480px) { .rack-cell-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
