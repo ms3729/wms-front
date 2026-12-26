@@ -40,6 +40,7 @@ export class WarehouseLocationsComponent implements OnInit {
   goodsQuantity: number | null = null;
   rackCellId = '';
   private movingPallet: string | null = null;
+  private palletMoved = false;
   private palletDragOffset = { x: 0, y: 0 };
   private pointerStart: { x: number; y: number } | null = null;
   drawingCurrent: { x: number; y: number } | null = null;
@@ -55,7 +56,7 @@ export class WarehouseLocationsComponent implements OnInit {
       this.dimensions = { length: saved.length, width: saved.width, height: saved.height };
       this.floors = saved.floors.map((floor) => ({
         ...floor,
-        pallets: (floor.pallets ?? floor.cases ?? []).map((pallet: any, index: number) => ({ ...pallet, name: String(pallet.name ?? '').replace('باکس', 'پالت') || 'پالت ' + (index + 1) })),
+        pallets: (floor.pallets ?? (floor as any).cases ?? []).map((pallet: any, index: number) => ({ ...pallet, name: String(pallet.name ?? '').replace('باکس', 'پالت') || 'پالت ' + (index + 1) })),
         goods: floor.goods ?? [],
         rows: floor.rows.map((row) => ({
           ...row,
@@ -118,6 +119,10 @@ export class WarehouseLocationsComponent implements OnInit {
     this.save();
     this.notify('پالت جدید به کف انبار اضافه شد.');
   }
+  openPalletEditor(pallet: WarehousePallet): void {
+    if (this.palletMoved) { this.palletMoved = false; return; }
+    this.openGoodsEditor('pallet', pallet, pallet.name);
+  }
   removePallet(pallet: WarehousePallet): void {
     if (!window.confirm('پالت «' + pallet.name + '» و کالاهای آن حذف شود؟')) return;
     this.activeFloor.pallets = this.activeFloor.pallets.filter((item) => item.id !== pallet.id);
@@ -127,6 +132,7 @@ export class WarehouseLocationsComponent implements OnInit {
     event.stopPropagation();
     const point = this.mapPoint(event);
     this.movingPallet = pallet.id;
+    this.palletMoved = false;
     this.palletDragOffset = { x: point.x - pallet.x, y: point.y - pallet.y };
     (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
   }
@@ -198,6 +204,7 @@ export class WarehouseLocationsComponent implements OnInit {
       return;
     }
     if (this.movingPallet) {
+      this.palletMoved = true;
       const point = this.mapPoint(event);
       const pallet = this.activeFloor.pallets.find((item) => item.id === this.movingPallet);
       if (pallet) {
