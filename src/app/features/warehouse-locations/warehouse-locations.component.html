@@ -129,7 +129,7 @@
                           [title]="slotLocation(row, rack, slot)">
                           <span class="cell-coordinate">R{{ slot.row }} · C{{ slot.column }}</span>
                           @for (goods of slot.goods; track goods.id) {
-                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}</em>
+                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small></em>
                           }
                           @if (!slot.goods.length) { <small>＋ کالا</small> }
                         </button>
