@@ -48,7 +48,7 @@
       <span>از تاریخ</span>
       <div class="persian-datepicker">
         <button type="button" class="date-input" (click)="showDatePicker('from')" [attr.aria-expanded]="openDatePicker === 'from'">
-          <span>{{ dateFrom ? dateFrom.replaceAll('/', ' / ') : 'انتخاب تاریخ' }}</span>
+          <span>{{ dateFrom ? displayPersianDate(dateFrom) : 'انتخاب تاریخ' }}</span>
           <span class="calendar-icon">▦</span>
         </button>
         @if (openDatePicker === 'from') {
@@ -75,7 +75,7 @@
       <span>تا تاریخ</span>
       <div class="persian-datepicker">
         <button type="button" class="date-input" (click)="showDatePicker('to')" [attr.aria-expanded]="openDatePicker === 'to'">
-          <span>{{ dateTo ? dateTo.replaceAll('/', ' / ') : 'انتخاب تاریخ' }}</span>
+          <span>{{ dateTo ? displayPersianDate(dateTo) : 'انتخاب تاریخ' }}</span>
           <span class="calendar-icon">▦</span>
         </button>
         @if (openDatePicker === 'to') {
