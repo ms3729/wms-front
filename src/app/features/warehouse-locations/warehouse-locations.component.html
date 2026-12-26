@@ -1,0 +1,162 @@
+<div class="page-head">
+  <div>
+    <h2>لوکیشن انبار</h2>
+    <p>ابعاد انبار را تعریف کنید، چیدمان ردیف‌ها و قفسه‌ها را بسازید و کالاهای مجاز هر موقعیت را مشخص کنید.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="save()">ذخیره تغییرات</button>
+</div>
+
+<section class="card setup-card">
+  <div class="section-title">
+    <div>
+      <h3>مشخصات فیزیکی انبار</h3>
+      <p>ابعاد بر حسب متر وارد می‌شوند.</p>
+    </div>
+    <span class="step-tag">مرحله ۱</span>
+  </div>
+  <div class="setup-grid">
+    <div class="field warehouse-name">
+      <label for="warehouse-name">نام انبار</label>
+      <input id="warehouse-name" [(ngModel)]="warehouseName" placeholder="مثلاً انبار مرکزی" />
+    </div>
+    <div class="field">
+      <label for="warehouse-length">طول (متر)</label>
+      <input id="warehouse-length" type="number" min="1" [(ngModel)]="dimensions.length" />
+    </div>
+    <div class="field">
+      <label for="warehouse-width">عرض (متر)</label>
+      <input id="warehouse-width" type="number" min="1" [(ngModel)]="dimensions.width" />
+    </div>
+    <div class="field">
+      <label for="warehouse-height">ارتفاع (متر)</label>
+      <input id="warehouse-height" type="number" min="1" [(ngModel)]="dimensions.height" />
+    </div>
+  </div>
+</section>
+
+<section class="card setup-card layout-setup">
+  <div class="section-title">
+    <div>
+      <h3>طراحی چیدمان قفسه‌ها</h3>
+      <p>تعداد ردیف‌ها، قفسه‌های هر ردیف و طبقات هر قفسه را تعیین کنید.</p>
+    </div>
+    <span class="step-tag">مرحله ۲</span>
+  </div>
+  <div class="layout-controls">
+    <div class="field">
+      <label for="row-count">تعداد ردیف‌ها</label>
+      <input id="row-count" type="number" min="1" max="30" [(ngModel)]="rowCount" />
+    </div>
+    <div class="field">
+      <label for="rack-count">قفسه در هر ردیف</label>
+      <input id="rack-count" type="number" min="1" max="30" [(ngModel)]="racksPerRow" />
+    </div>
+    <div class="field">
+      <label for="level-count">طبقه در هر قفسه</label>
+      <input id="level-count" type="number" min="1" max="20" [(ngModel)]="levelsPerRack" />
+    </div>
+    <button class="btn btn-primary build-btn" type="button" (click)="applyLayout()">ساخت / به‌روزرسانی چیدمان</button>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><span>مساحت کف</span><strong>{{ dimensions.length * dimensions.width | number:'1.0-2' }} <small>مترمربع</small></strong></div>
+    <div class="stat"><span>تعداد موقعیت‌ها</span><strong>{{ locationCount | number }}</strong></div>
+    <div class="stat"><span>موقعیت دارای محدودیت کالا</span><strong>{{ restrictedCount | number }}</strong></div>
+  </div>
+</section>
+
+<div class="workspace">
+  <section class="card plan-card">
+    <div class="section-title plan-heading">
+      <div>
+        <h3>نمای گرافیکی چیدمان</h3>
+        <p>برای مشاهده و تعیین کالاهای مجاز، روی یک طبقه کلیک کنید.</p>
+      </div>
+      <span class="warehouse-dimensions">{{ dimensions.length }} × {{ dimensions.width }} × {{ dimensions.height }} متر</span>
+    </div>
+    @if (rows.length) {
+      <div class="floor-plan" aria-label="نقشه شماتیک قفسه‌بندی انبار">
+        <div class="plan-wall">
+          <span>ورودی / مسیر دسترسی</span>
+        </div>
+        @for (row of rows; track row.number) {
+          <div class="rack-row">
+            <div class="row-label">ردیف {{ row.number }}</div>
+            <div class="rack-list">
+              @for (rack of [].constructor(row.racks); track $index; let rackIndex = $index) {
+                <div class="rack">
+                  <div class="rack-label">قفسه {{ rackIndex + 1 }}</div>
+                  <div class="levels">
+                    @for (level of [].constructor(levelsPerRack); track $index; let levelIndex = $index) {
+                      @let locId = 'R' + (row.number < 10 ? '0' : '') + row.number + '-S' + (rackIndex + 1 < 10 ? '0' : '') + (rackIndex + 1) + '-L' + (levelIndex + 1 < 10 ? '0' : '') + (levelIndex + 1);
+                      @let location = locations.find(item => item.id === locId);
+                      <button type="button" class="location-cell"
+                        [class.selected]="selectedLocation?.id === locId"
+                        [class.restricted]="(location?.allowedProducts?.length ?? 0) > 0"
+                        (click)="location && selectLocation(location)"
+                        [attr.aria-label]="'موقعیت ' + locId">
+                        <span>{{ levelIndex + 1 }}</span>
+                        @if ((location?.allowedProducts?.length ?? 0) > 0) { <i></i> }
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+        <div class="plan-legend">
+          <span><i class="legend-free"></i> بدون محدودیت کالا</span>
+          <span><i class="legend-restricted"></i> کالای مجاز تعریف شده</span>
+          <span><i class="legend-selected"></i> موقعیت انتخاب‌شده</span>
+        </div>
+      </div>
+    } @else {
+      <div class="empty"><strong>هنوز چیدمانی ساخته نشده است</strong>تعداد ردیف و قفسه را مشخص کنید و ساخت چیدمان را بزنید.</div>
+    }
+  </section>
+
+  <aside class="card location-panel">
+    <div class="section-title">
+      <div>
+        <h3>کالاهای مجاز موقعیت</h3>
+        <p>برای هر طبقه می‌توانید یک یا چند کالا مجاز کنید.</p>
+      </div>
+      <span class="step-tag">مرحله ۳</span>
+    </div>
+    @if (selectedLocation) {
+      <div class="selected-location">
+        <span>موقعیت انتخاب‌شده</span>
+        <strong>{{ selectedLocation.id }}</strong>
+        <small>ردیف {{ selectedLocation.row }} · قفسه {{ selectedLocation.rack }} · طبقه {{ selectedLocation.level }}</small>
+      </div>
+      <div class="field">
+        <label for="allowed-products">کد یا نام کالاهای مجاز</label>
+        <textarea id="allowed-products" rows="5" [(ngModel)]="productInput"
+          placeholder="مثلاً کالا-۱، قطعه یدکی، 100245"></textarea>
+        <small class="field-hint">هر کالا را با ویرگول یا در یک خط جداگانه وارد کنید. خالی گذاشتن یعنی محدودیتی برای نوع کالا ثبت نشده است.</small>
+      </div>
+      <div class="panel-actions">
+        <button class="btn btn-primary" type="button" (click)="saveAllowedProducts()">ثبت کالاهای مجاز</button>
+        <button class="btn btn-ghost" type="button" (click)="removeAllowedProducts()">پاک‌کردن محدودیت</button>
+      </div>
+      @if (selectedLocation.allowedProducts.length) {
+        <div class="allowed-list">
+          <strong>کالاهای ثبت‌شده</strong>
+          @for (product of selectedLocation.allowedProducts; track product) {
+            <span class="product-chip">{{ product }}</span>
+          }
+        </div>
+      }
+    } @else {
+      <div class="select-prompt">
+        <div class="select-icon">⌖</div>
+        <strong>یک موقعیت را انتخاب کنید</strong>
+        <p>با انتخاب هر طبقه از نقشه، می‌توانید فهرست کالاهای مجاز آن را تعریف یا ویرایش کنید.</p>
+      </div>
+    }
+  </aside>
+</div>
+
+@if (toast) {
+  <div class="toast">{{ toast }}</div>
+}
