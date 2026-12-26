@@ -60,11 +60,11 @@ export class WarehouseLocationsComponent implements OnInit {
         goods: floor.goods ?? [],
         rows: floor.rows.map((row) => ({
           ...row,
-          racks: row.racks.map((rack) => ({
-            ...rack,
-            goods: rack.goods ?? [],
-            slots: rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] })),
-          })),
+          racks: row.racks.map((rack) => {
+            const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] }));
+            if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods);
+            return { ...rack, goods: [], slots };
+          }),
         })),
       }));
     } else {
