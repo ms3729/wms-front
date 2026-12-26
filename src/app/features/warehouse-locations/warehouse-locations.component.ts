@@ -5,7 +5,7 @@ import { CodingSearchHit } from '../../core/models/coding.models';
 import { barcodeWidth, code39Bars, productLocationBarcode } from '../../shared/barcode';
 
 interface ProductOption { code: string; name: string; }
-interface StoredGoods extends ProductOption { id: string; quantity?: number; unit?: string; batchId?: string; receivedAt?: string; }
+interface StoredGoods extends ProductOption { id: string; quantity?: number; unit?: string; packagingType?: string; weight?: number; batchId?: string; receivedAt?: string; }
 interface WarehouseSlot { id: string; level: number; row: number; column: number; allowedProducts: ProductOption[]; goods: StoredGoods[]; }
 interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; goods: StoredGoods[]; capacitySlots: number; fifoEnabled: boolean; }
 interface WarehousePallet { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
@@ -40,6 +40,8 @@ export class WarehouseLocationsComponent implements OnInit {
   goodsTarget: GoodsTarget | null = null;
   batchSelectedProducts: ProductOption[] = [];
   goodsQuantity: number | null = null;
+  goodsWeight: number | null = null;
+  goodsPackagingType = '';
   rackCellId = '';
   private movingPallet: string | null = null;
   private palletMoved = false;
@@ -320,6 +322,8 @@ export class WarehouseLocationsComponent implements OnInit {
     this.productResults = [];
     this.batchSelectedProducts = [];
     this.goodsQuantity = null;
+    this.goodsWeight = null;
+    this.goodsPackagingType = '';
   }
   closeGoodsEditor(): void {
     this.goodsTarget = null;
@@ -341,6 +345,9 @@ export class WarehouseLocationsComponent implements OnInit {
       .sort((a, b) => (a.receivedAt ?? '').localeCompare(b.receivedAt ?? ''))[0];
     return oldest?.id === goods.id;
   }
+  rackBarcode(rack: WarehouseRack): string { return 'RACK-' + rack.id; }
+  rackBarcodeBars(rack: WarehouseRack) { return code39Bars(this.rackBarcode(rack), 0.65); }
+  rackBarcodeWidth(rack: WarehouseRack): number { return barcodeWidth(this.rackBarcodeBars(rack)); }
   productBarcode(goods: StoredGoods, rack?: WarehouseRack): string {
     return productLocationBarcode(goods.code, rack?.id ?? 'NO-RACK');
   }
@@ -370,6 +377,8 @@ export class WarehouseLocationsComponent implements OnInit {
   addBatchGoods(): void {
     if (!this.goodsTarget || !this.batchSelectedProducts.length) return;
     const quantity = this.goodsQuantity && this.goodsQuantity > 0 ? this.goodsQuantity : undefined;
+    const weight = this.goodsWeight !== null && Number(this.goodsWeight) > 0 ? Number(this.goodsWeight) : undefined;
+    const packagingType = this.goodsPackagingType.trim() || undefined;
     const batchId = this.makeId('BATCH');
     const destination = this.goodsTarget.type === 'rack'
       ? this.goodsTarget.rack?.slots.find((slot) => slot.id === this.rackCellId)
@@ -382,8 +391,11 @@ export class WarehouseLocationsComponent implements OnInit {
     }
     for (const product of this.batchSelectedProducts) {
       const current = destination.goods.find((item) => item.code === product.code);
-      if (current) { if (quantity) current.quantity = (current.quantity ?? 0) + quantity; }
-      else destination.goods.push({ ...product, id: this.makeId('GOOD'), receivedAt: new Date().toISOString(), ...(quantity ? { quantity, unit: 'عدد' } : {}), batchId });
+      if (current) {
+        if (quantity) current.quantity = (current.quantity ?? 0) + quantity;
+        if (weight !== undefined) current.weight = weight;
+        if (packagingType) current.packagingType = packagingType;
+      } else destination.goods.push({ ...product, id: this.makeId('GOOD'), receivedAt: new Date().toISOString(), ...(quantity ? { quantity, unit: 'عدد' } : {}), ...(weight !== undefined ? { weight } : {}), ...(packagingType ? { packagingType } : {}), batchId });
     }
     const count = this.batchSelectedProducts.length;
     this.save();

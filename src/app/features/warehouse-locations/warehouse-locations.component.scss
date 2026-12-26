@@ -240,3 +240,36 @@
   .rack-capacity-panel{align-items:stretch}
   .rack-capacity-panel label{min-width:0;flex:1}
 }
+
+
+/* Rack identity barcode and structured product details inside each slot */
+.rack-heading{display:grid;gap:5px;min-width:0}
+.rack-heading>span{color:#91a09b;font-size:10px}
+.rack-heading>strong{margin-top:0!important}
+.rack-identity-barcode{display:grid;justify-items:start;gap:2px;width:max-content;max-width:100%;margin-top:2px;padding:4px 7px;border:1px solid #e3eaec;border-radius:6px;background:#fff}
+.rack-identity-barcode svg{display:block;width:145px;max-width:100%;height:20px}
+.rack-identity-barcode small{font-family:monospace;font-size:8px;direction:ltr;color:#536c75;overflow-wrap:anywhere}
+.rack-card-identity{display:grid!important;gap:4px!important;min-width:0}
+.rack-card-identity>.rack-identity-barcode{margin-top:0}
+.rack-card-identity .rack-identity-barcode svg{width:125px;height:17px}
+.rack-cell{gap:7px;min-height:145px;padding:8px 7px}
+.cell-coordinate{display:block;padding-bottom:5px;border-bottom:1px solid #e5ece8;font-size:10px;direction:rtl}
+.slot-goods-info{display:grid;gap:5px;width:100%;min-width:0;padding:6px 3px;border-bottom:1px dashed #dce8e1}
+.slot-goods-name{display:block;color:#17333d;font-size:13px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+.slot-goods-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.packaging-label,.fifo-status,.fifo-disabled-label{display:inline-flex;align-items:center;padding:3px 6px;border-radius:5px;font-size:8px;font-weight:700;line-height:1.5}
+.packaging-label{background:#edf3f7;color:#496675}
+.fifo-status{background:#e8f5ed;color:#27724c}
+.fifo-status.fifo-next-label{background:#fff2d8;color:#8a5a08}
+.fifo-disabled-label{background:#f1f2f3;color:#7a8589}
+.slot-goods-barcode{display:grid;justify-items:center;gap:2px;width:100%;min-width:0}
+.slot-goods-barcode .goods-barcode-svg{width:100%;max-width:190px;height:25px;margin:0}
+.goods-code-under-barcode{font-family:monospace;font-size:9px;font-weight:700;letter-spacing:.03em;direction:ltr;color:#405a65;overflow-wrap:anywhere;text-align:center}
+.goods-weight-label{color:#617d87;font-size:8px}
+.batch-action-row label{min-width:125px;flex:1}
+.batch-action-row input[type=text],.batch-action-row input[type=number]{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:480px){
+ .rack-identity-barcode svg{width:125px}
+ .slot-goods-name{font-size:12px}
+ .rack-cell{min-height:130px}
+}
