@@ -122,7 +122,7 @@
           </div>
           <p class="inspector-help">{{ selectedRow?.name }} · {{ activeFloor.name }} — فقط بخش‌های همین قفسه نمایش داده می‌شوند.</p>
           <div class="rack-capacity-panel">
-            <label>ظرفیت قابل استفاده قفسه (موقعیت)<input type="number" min="1" [max]="rack.slots.length" [ngModel]="rack.capacitySlots" (ngModelChange)="updateRackCapacity(rack, $event)"></label>
+            <label>تعداد باکس‌های قفسه<input type="number" min="1" max="48" [ngModel]="rack.capacitySlots" (ngModelChange)="updateRackCapacity(rack, $event)"></label>
             <label class="fifo-toggle"><input type="checkbox" [(ngModel)]="rack.fifoEnabled" (change)="save()"> گردش موجودی FIFO</label>
             <span>اشغال: {{ occupiedRackSlots(rack) }} از {{ rack.capacitySlots }} موقعیت</span>
           </div>
@@ -161,7 +161,6 @@
               }
             </div>
           </div>
-          <div class="rack-capacity-panel"><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, (selectedRow?.name ?? '') + ' / ' + rack.name)">＋ افزودن کالا به قفسه</button></div>
         } @else {
           @if (selectedRow; as row) {
             <div class="inspector-head">
@@ -252,7 +251,6 @@
         <div class="batch-action-row">
           <label>نوع بسته‌بندی (اختیاری)<input type="text" [(ngModel)]="goodsPackagingType" placeholder="مثلاً کارتن، پالت، کیسه"></label>
           <label>وزن کالا (کیلوگرم، اختیاری)<input type="number" min="0.001" step="0.001" [(ngModel)]="goodsWeight" placeholder="وزن به کیلوگرم"></label>
-          <label>تعداد (اختیاری؛ برای اقلام شمارش‌ناپذیر خالی بگذارید)<input type="number" min="1" [(ngModel)]="goodsQuantity" placeholder="بدون شمارش"></label>
           <span>{{ batchSelectedProducts.length }} کالا انتخاب شده</span>
           <button type="button" class="btn btn-primary" [disabled]="!batchSelectedProducts.length" (click)="addBatchGoods()">افزودن انتخاب‌شده‌ها</button>
         </div>
