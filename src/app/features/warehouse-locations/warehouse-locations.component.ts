@@ -329,7 +329,7 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   occupiedRackSlots(rack: WarehouseRack): number { return rack.slots.filter((slot) => slot.goods.length > 0).length; }
   updateRackCapacity(rack: WarehouseRack, value: number): void {
-    rack.capacitySlots = this.clamp(Math.floor(Number(value) || 1), 1, rack.slots.length);
+    rack.capacitySlots = this.clamp(Math.floor(Number(value) || 1), Math.max(1, this.occupiedRackSlots(rack)), rack.slots.length);
     this.save();
   }
   slotLocation(row: WarehouseRow, rack: WarehouseRack, slot: WarehouseSlot): string {
