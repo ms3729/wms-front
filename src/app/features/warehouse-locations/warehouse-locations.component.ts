@@ -9,7 +9,7 @@ interface StoredGoods extends ProductOption { id: string; quantity?: number; uni
 interface WarehouseSlot { id: string; level: number; row: number; column: number; allowedProducts: ProductOption[]; goods: StoredGoods[]; }
 interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; goods: StoredGoods[]; capacitySlots: number; fifoEnabled: boolean; }
 interface WarehousePallet { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
-interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; racks: WarehouseRack[]; }
+interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; length: number; width: number; height: number; racks: WarehouseRack[]; }
 interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; pallets: WarehousePallet[]; goods: StoredGoods[]; }
 interface WarehouseMap { name: string; length: number; width: number; height: number; floors: WarehouseFloor[]; }
 interface GoodsTarget { type: 'floor' | 'pallet' | 'rack' | 'slot'; id: string; label: string; goods: StoredGoods[]; rack?: WarehouseRack; }
@@ -29,6 +29,7 @@ export class WarehouseLocationsComponent implements OnInit {
   floors: WarehouseFloor[] = [];
   activeFloorId = 1;
   selectedRowId: string | null = null;
+  selectedRackId: string | null = null;
   selectedSlot: WarehouseSlot | null = null;
   showSettings = false;
   drawMode = false;
@@ -61,6 +62,9 @@ export class WarehouseLocationsComponent implements OnInit {
         goods: floor.goods ?? [],
         rows: floor.rows.map((row) => ({
           ...row,
+          length: row.length ?? 12,
+          width: row.width ?? 2.4,
+          height: row.height ?? 6,
           racks: row.racks.map((rack) => {
             const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: (slot.goods ?? []).map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })), allowedProducts: slot.allowedProducts ?? [] }));
             if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods.map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })));
@@ -88,6 +92,9 @@ export class WarehouseLocationsComponent implements OnInit {
   get selectedRow(): WarehouseRow | null {
     return this.activeFloor?.rows.find((row) => row.id === this.selectedRowId) ?? null;
   }
+  get selectedRack(): WarehouseRack | null {
+    return this.selectedRow?.racks.find((rack) => rack.id === this.selectedRackId) ?? null;
+  }
   get totalSlots(): number {
     return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.slots.length, 0), 0), 0);
   }
@@ -110,6 +117,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.floors.push(this.createFloor(id));
     this.activeFloorId = id;
     this.selectedRowId = null;
+    this.selectedRackId = null;
     this.selectedSlot = null;
     this.save();
     this.notify('طبقه جدید اضافه شد.');
@@ -140,6 +148,7 @@ export class WarehouseLocationsComponent implements OnInit {
   selectFloor(id: number): void {
     this.activeFloorId = id;
     this.selectedRowId = null;
+    this.selectedRackId = null;
     this.selectedSlot = null;
   }
   startDrawing(): void {
@@ -169,8 +178,9 @@ export class WarehouseLocationsComponent implements OnInit {
     const racks = Array.from({ length: 4 }, (_, index) => this.createRack(rowNo, index + 1,
       this.clamp(start.x + ((end.x - start.x) * (index + 0.5)) / 4, 45, 955),
       this.clamp(start.y + ((end.y - start.y) * (index + 0.5)) / 4, 45, 555)));
-    this.activeFloor.rows.push({ id: rowId, name: 'ردیف ' + rowNo, x1: start.x, y1: start.y, x2: end.x, y2: end.y, racks });
+    this.activeFloor.rows.push({ id: rowId, name: 'ردیف ' + rowNo, x1: start.x, y1: start.y, x2: end.x, y2: end.y, length: 12, width: 2.4, height: 6, racks });
     this.selectedRowId = rowId;
+    this.selectedRackId = null;
     this.drawMode = false;
     this.save();
     this.notify('ردیف و چهار قفسه اولیه ایجاد شد. قفسه‌ها را می‌توانید جابه‌جا کنید.');
@@ -279,6 +289,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.activeFloor.rows = this.activeFloor.rows.filter((item) => item.id !== row.id);
     if (this.selectedRowId === row.id) {
       this.selectedRowId = null;
+      this.selectedRackId = null;
       this.selectedSlot = null;
     }
     this.save();
@@ -287,7 +298,19 @@ export class WarehouseLocationsComponent implements OnInit {
 
   selectRow(row: WarehouseRow): void {
     this.selectedRowId = row.id;
+    this.selectedRackId = null;
     this.selectedSlot = null;
+  }
+  selectRack(row: WarehouseRow, rack: WarehouseRack): void {
+    this.selectedRowId = row.id;
+    this.selectedRackId = rack.id;
+    this.selectedSlot = null;
+  }
+  updateRowDimensions(row: WarehouseRow): void {
+    row.length = Math.max(0.1, Number(row.length) || 0.1);
+    row.width = Math.max(0.1, Number(row.width) || 0.1);
+    row.height = Math.max(0.1, Number(row.height) || 0.1);
+    this.save();
   }
   openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehousePallet | WarehouseRack | WarehouseSlot, label: string, parentRack?: WarehouseRack): void {
     const rack = type === 'rack' ? entity as WarehouseRack : parentRack;

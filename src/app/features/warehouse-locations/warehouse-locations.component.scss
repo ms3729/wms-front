@@ -189,3 +189,17 @@
 .rack-capacity-panel{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:8px 0;padding:9px 10px;border:1px solid #dfe9e8;border-radius:9px;background:#f7fbfa}.rack-capacity-panel label{display:grid;gap:4px;color:#59716e;font-size:9px}.rack-capacity-panel input[type=number]{width:105px;padding:7px;border:1px solid #d5e2e0;border-radius:7px;font:inherit}.rack-capacity-panel .fifo-toggle{display:flex;align-items:center;gap:6px}.rack-capacity-panel>span{margin-inline-start:auto;color:#0e8178;font-size:9px;font-weight:700}.goods-barcode{display:block;font-family:monospace;font-size:7px;direction:ltr;overflow-wrap:anywhere;color:#617d87}
 
 .goods-barcode-svg{display:block;width:100%;max-width:145px;height:22px;margin:3px auto 0;background:#fff}.fifo-next-label{display:inline-block;padding:2px 4px;border-radius:4px;background:#fff2d8;color:#8a5a08;font-size:7px;font-weight:800}.rack-capacity-panel input[type=number]{max-width:110px}
+
+/* Row and rack selection views */
+.row-rack-strip{display:flex;flex-direction:row;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.rack-overview-card{display:flex;flex:0 0 230px;flex-direction:column;gap:12px;min-height:190px;text-align:right;cursor:pointer;color:inherit;font:inherit}
+.rack-overview-card:hover{border-color:#0e9488;box-shadow:0 5px 18px rgba(14,148,136,.12);transform:translateY(-2px)}
+.rack-front-preview{display:grid;gap:8px;padding:12px;border:1px solid #dce7e3;border-radius:8px;background:#f1f6f3;color:#71847c;font-size:9px}
+.rack-mini-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.rack-mini-cells i{height:13px;border:1px solid #c9d8d0;border-radius:3px;background:#fff}
+.rack-mini-cells i.filled{background:#9dd6b2;border-color:#68b78b}
+.rack-card-action{margin-top:auto;color:#087b78;font-size:10px;font-weight:800}
+.row-dimensions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;padding:12px;border:1px solid #e1e9ec;border-radius:10px;background:#f8fbfb}
+.row-dimensions label{display:grid;gap:6px;color:#59716e;font-size:10px}
+.row-dimensions input{width:100%;min-width:0;padding:8px;border:1px solid #d5e2e0;border-radius:7px;background:#fff;font:inherit;color:#18323c}
+@media(max-width:480px){.row-dimensions{grid-template-columns:1fr}}
