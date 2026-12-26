@@ -15,6 +15,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'warehouse-locations',
+    loadComponent: () =>
+      import('./features/warehouse-locations/warehouse-locations.component').then(
+        (m) => m.WarehouseLocationsComponent,
+      ),
+  },
+  {
     path: 'measurement-units',
     loadComponent: () =>
       import('./features/measurement-units/measurement-units.component').then(
