@@ -136,7 +136,8 @@
             </div>
           </div>
           <div class="rack-capacity-panel"><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, (selectedRow?.name ?? '') + ' / ' + rack.name)">＋ افزودن کالا به قفسه</button></div>
-        } @else if (selectedRow; as row) {
+        } @else {
+          @if (selectedRow; as row) {
           <div class="inspector-head"><div><span>نمای عرضی ردیف / Row overview</span><strong>{{ row.name }}</strong></div><div class="inspector-actions"><span class="count">{{ row.racks.length }} قفسه</span><button type="button" class="delete-row-btn" (click)="deleteRow(row)">حذف ردیف</button></div></div>
           <p class="inspector-help">قفسه‌های این ردیف در طبقه {{ activeFloor.name }} به‌صورت عرضی نمایش داده شده‌اند. برای مدیریت جزئیات، روی قفسه کلیک کنید.</p>
           <div class="row-dimensions">
@@ -155,7 +156,9 @@
             }
           </div>
         } @else {
-          <div class="inspector-empty"><span>▤</span><strong>یک ردیف یا قفسه را انتخاب کنید</strong><p>با انتخاب ردیف، قفسه‌های همان طبقه به‌صورت عرضی دیده می‌شوند. با انتخاب قفسه، فقط بخش‌های همان قفسه نمایش داده و مدیریت می‌شوند.</p></div>
+          } @else {
+            <div class="inspector-empty"><span>▤</span><strong>یک ردیف یا قفسه را انتخاب کنید</strong><p>با انتخاب ردیف، قفسه‌های همان طبقه به‌صورت عرضی دیده می‌شوند. با انتخاب قفسه، فقط بخش‌های همان قفسه نمایش داده و مدیریت می‌شوند.</p></div>
+          }
         }
       </aside>
     </div>
