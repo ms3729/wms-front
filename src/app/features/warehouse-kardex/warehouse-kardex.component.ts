@@ -155,7 +155,7 @@ export class WarehouseKardexComponent {
   }
 
   private parseDate(value: string): { year: number; month: number; day: number } | null {
-    const match = this.normalizeDate(value).match(/^(\\d{3,4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+    const match = this.normalizeDate(value).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);
     return match ? { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) } : null;
   }
 
