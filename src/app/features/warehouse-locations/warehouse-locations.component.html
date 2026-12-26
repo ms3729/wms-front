@@ -119,31 +119,25 @@
             @for (rack of row.racks; track rack.id) {
               <article class="rack-side">
                 <div class="rack-side-title"><span><strong>{{ rack.name }}</strong><small>{{ rack.id }}</small></span><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, row.name + ' / ' + rack.name)">＋ کالا</button></div>
-                <div class="rack-front">
+                <div class="rack-front" aria-label="نمای روبه‌روی قفسه با شبکه سطر و ستون">
                   <div class="rack-upright left"></div><div class="rack-upright right"></div>
-                  <div class="rack-front-shelves">
+                  <div class="rack-cell-grid">
                     @for (slot of rack.slots; track slot.id) {
-                      <div class="front-shelf">
-                        <button type="button" class="shelf-slot" [class.has-products]="slot.goods.length > 0"
-                          (click)="openGoodsEditor('slot', slot, row.name + ' / ' + rack.name + ' / طبقه ' + slot.level)">
-                          <span>طبقه {{ slot.level }}</span>
-                          <small>{{ slot.goods.length ? slot.goods.length + ' قلم کالا' : '＋ ثبت کالا' }}</small>
+                      <div class="rack-cell-wrap">
+                        <button type="button" class="rack-cell" [class.has-products]="slot.goods.length > 0"
+                          (click)="openGoodsEditor('slot', slot, slotLocation(row, rack, slot))"
+                          [title]="slotLocation(row, rack, slot)">
+                          <span class="cell-coordinate">R{{ slot.row }} · C{{ slot.column }}</span>
                           @for (goods of slot.goods; track goods.id) {
-                            <em class="goods-place-label">{{ goods.name }} <b>×{{ goods.quantity }}</b></em>
+                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}</em>
                           }
+                          @if (!slot.goods.length) { <small>＋ کالا</small> }
                         </button>
-                        <button type="button" class="allowed-edit" (click)="openSlot(slot)">کالاهای مجاز ({{ slot.allowedProducts.length }})</button>
-                        <div class="shelf-beam"></div>
+                        <button type="button" class="allowed-edit" (click)="openSlot(slot)">مجاز ({{ slot.allowedProducts.length }})</button>
                       </div>
                     }
                   </div>
                 </div>
-                @if (rack.goods.length) {
-                  <div class="rack-goods-strip">
-                    <small>کالاهای ثبت‌شده روی قفسه</small>
-                    @for (goods of rack.goods; track goods.id) { <span class="goods-chip">{{ goods.name }} ×{{ goods.quantity }}</span> }
-                  </div>
-                }
               </article>
             }
           </div>
