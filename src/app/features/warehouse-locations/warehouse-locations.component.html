@@ -82,9 +82,9 @@
           <div class="rack-row">
             <div class="row-label">ردیف {{ row.number }}</div>
             <div class="rack-list">
-              @for (rackIndex of [].constructor(row.racks); track $index; let rackIndex = $index) {
+              @for (rackIndex of range(row.racks); track rackIndex) {
                 <div class="rack">
-                  <div class="rack-label">قفسه {{ rackIndex + 1 }}</div>
+                  <div class="rack-label">قفسه {{ rackIndex }}</div>
                   <div class="levels">
                     @for (location of getRackLocations(row.number, rackIndex + 1); track location.id) {
                       <button type="button" class="location-cell"
@@ -99,7 +99,8 @@
                   </div>
                 </div>
               }
-            </div>            </div>
+            </div>
+            </div>
           </div>
         }
         <div class="plan-legend">
