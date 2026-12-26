@@ -73,3 +73,10 @@ export function barcodeWidth(bars: BarSeg[]): number {
   const last = bars[bars.length - 1];
   return last ? last.x + last.w + 2 : 0;
 }
+
+/** Barcode payload for a product physically stored in a specific rack. */
+export function productLocationBarcode(productCode: string, rackCode: string): string {
+  const product = String(productCode ?? '').trim().toUpperCase();
+  const rack = String(rackCode ?? '').trim().toUpperCase();
+  return `P-${product}-R-${rack}`.replace(/[^0-9A-Z\-. $/+%]/g, '-');
+}
