@@ -4,14 +4,14 @@ import { ProductTreeMockService } from '../../core/services/product-tree.mock.se
 import { CodingSearchHit } from '../../core/models/coding.models';
 
 interface ProductOption { code: string; name: string; }
-interface StoredGoods extends ProductOption { id: string; quantity: number; unit: string; }
-interface WarehouseSlot { id: string; level: number; allowedProducts: ProductOption[]; goods: StoredGoods[]; }
+interface StoredGoods extends ProductOption { id: string; quantity?: number; unit?: string; batchId?: string; }
+interface WarehouseSlot { id: string; level: number; row: number; column: number; allowedProducts: ProductOption[]; goods: StoredGoods[]; }
 interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; goods: StoredGoods[]; }
-interface WarehouseCase { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
+interface WarehousePallet { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
 interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; racks: WarehouseRack[]; }
-interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; cases: WarehouseCase[]; goods: StoredGoods[]; }
+interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; pallets: WarehousePallet[]; goods: StoredGoods[]; }
 interface WarehouseMap { name: string; length: number; width: number; height: number; floors: WarehouseFloor[]; }
-interface GoodsTarget { type: 'floor' | 'case' | 'rack' | 'slot'; id: string; label: string; goods: StoredGoods[]; }
+interface GoodsTarget { type: 'floor' | 'pallet' | 'rack' | 'slot'; id: string; label: string; goods: StoredGoods[]; rack?: WarehouseRack; }
 
 @Component({
   selector: 'app-warehouse-locations',
@@ -37,7 +37,10 @@ export class WarehouseLocationsComponent implements OnInit {
   productResults: ProductOption[] = [];
   goodsTarget: GoodsTarget | null = null;
   batchSelectedProducts: ProductOption[] = [];
-  goodsQuantity = 1;
+  goodsQuantity: number | null = null;
+  rackCellId = '';
+  private movingPallet: string | null = null;
+  private palletDragOffset = { x: 0, y: 0 };
   private pointerStart: { x: number; y: number } | null = null;
   drawingCurrent: { x: number; y: number } | null = null;
   private movingRack: { rowId: string; rackId: string } | null = null;
@@ -52,14 +55,14 @@ export class WarehouseLocationsComponent implements OnInit {
       this.dimensions = { length: saved.length, width: saved.width, height: saved.height };
       this.floors = saved.floors.map((floor) => ({
         ...floor,
-        cases: floor.cases ?? [],
+        pallets: (floor.pallets ?? floor.cases ?? []).map((pallet: any, index: number) => ({ ...pallet, name: String(pallet.name ?? '').replace('باکس', 'پالت') || 'پالت ' + (index + 1) })),
         goods: floor.goods ?? [],
         rows: floor.rows.map((row) => ({
           ...row,
           racks: row.racks.map((rack) => ({
             ...rack,
             goods: rack.goods ?? [],
-            slots: rack.slots.map((slot) => ({ ...slot, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] })),
+            slots: rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] })),
           })),
         })),
       }));
@@ -92,7 +95,7 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   get totalStoredGoods(): number {
     return this.floors.reduce((sum, floor) => sum + floor.goods.length
-      + floor.cases.reduce((a, box) => a + box.goods.length, 0)
+      + floor.pallets.reduce((a, pallet) => a + pallet.goods.length, 0)
       + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.goods.length
         + rack.slots.reduce((n, slot) => n + slot.goods.length, 0), 0), 0), 0);
   }
@@ -109,22 +112,23 @@ export class WarehouseLocationsComponent implements OnInit {
     this.save();
     this.notify('طبقه جدید اضافه شد.');
   }
-  addCase(): void {
-    const index = this.activeFloor.cases.length + 1;
-    this.activeFloor.cases.push({
-      id: this.makeId('CASE'),
-      name: 'باکس ' + index,
-      x: 110 + ((index - 1) % 5) * 145,
-      y: 500 - Math.floor((index - 1) / 5) * 95,
-      goods: [],
-    });
+  addPallet(): void {
+    const index = this.activeFloor.pallets.length + 1;
+    this.activeFloor.pallets.push({ id: this.makeId('PALLET'), name: 'پالت ' + index, x: 110 + ((index - 1) % 5) * 145, y: 500 - Math.floor((index - 1) / 5) * 95, goods: [] });
     this.save();
-    this.notify('باکس جدید به کف انبار اضافه شد.');
+    this.notify('پالت جدید به کف انبار اضافه شد.');
   }
-  removeCase(box: WarehouseCase): void {
-    if (!window.confirm('باکس «' + box.name + '» و کالاهای آن حذف شود؟')) return;
-    this.activeFloor.cases = this.activeFloor.cases.filter((item) => item.id !== box.id);
+  removePallet(pallet: WarehousePallet): void {
+    if (!window.confirm('پالت «' + pallet.name + '» و کالاهای آن حذف شود؟')) return;
+    this.activeFloor.pallets = this.activeFloor.pallets.filter((item) => item.id !== pallet.id);
     this.save();
+  }
+  beginPalletMove(event: PointerEvent, pallet: WarehousePallet): void {
+    event.stopPropagation();
+    const point = this.mapPoint(event);
+    this.movingPallet = pallet.id;
+    this.palletDragOffset = { x: point.x - pallet.x, y: point.y - pallet.y };
+    (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
   }
   selectFloor(id: number): void {
     this.activeFloorId = id;
@@ -193,6 +197,15 @@ export class WarehouseLocationsComponent implements OnInit {
       this.drawingCurrent = this.mapPoint(event);
       return;
     }
+    if (this.movingPallet) {
+      const point = this.mapPoint(event);
+      const pallet = this.activeFloor.pallets.find((item) => item.id === this.movingPallet);
+      if (pallet) {
+        pallet.x = this.clamp(point.x - this.palletDragOffset.x, 45, 955);
+        pallet.y = this.clamp(point.y - this.palletDragOffset.y, 35, 565);
+      }
+      return;
+    }
     const resizingRow = this.resizingRow;
     if (resizingRow) {
       const point = this.mapPoint(event);
@@ -246,10 +259,11 @@ export class WarehouseLocationsComponent implements OnInit {
     rack.y = this.clamp(point.y - this.rackDragOffset.y, 35, 565);
   }
   endRackMove(): void {
-    if (!this.movingRack && !this.movingRow && !this.resizingRow) return;
+    if (!this.movingRack && !this.movingRow && !this.resizingRow && !this.movingPallet) return;
     this.movingRack = null;
     this.movingRow = null;
     this.resizingRow = null;
+    this.movingPallet = null;
     this.save();
   }
   deleteRow(row: WarehouseRow): void {
@@ -267,12 +281,14 @@ export class WarehouseLocationsComponent implements OnInit {
     this.selectedRowId = row.id;
     this.selectedSlot = null;
   }
-  openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehouseCase | WarehouseRack | WarehouseSlot, label: string): void {
-    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: entity.goods };
+  openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehousePallet | WarehouseRack | WarehouseSlot, label: string): void {
+    const rack = type === 'rack' ? entity as WarehouseRack : undefined;
+    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: entity.goods, rack };
+    this.rackCellId = rack?.slots[0]?.id ?? ''; 
     this.productSearch = '';
     this.productResults = [];
     this.batchSelectedProducts = [];
-    this.goodsQuantity = 1;
+    this.goodsQuantity = null;
   }
   closeGoodsEditor(): void {
     this.goodsTarget = null;
@@ -291,16 +307,21 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   addBatchGoods(): void {
     if (!this.goodsTarget || !this.batchSelectedProducts.length) return;
-    const quantity = Math.max(1, Number(this.goodsQuantity) || 1);
+    const quantity = this.goodsQuantity && this.goodsQuantity > 0 ? this.goodsQuantity : undefined;
+    const batchId = this.makeId('BATCH');
+    const destination = this.goodsTarget.type === 'rack'
+      ? this.goodsTarget.rack?.slots.find((slot) => slot.id === this.rackCellId)
+      : this.goodsTarget;
+    if (!destination) { this.notify('ابتدا خانه مقصد در قفسه را انتخاب کنید.'); return; }
     for (const product of this.batchSelectedProducts) {
-      const current = this.goodsTarget.goods.find((item) => item.code === product.code);
-      if (current) current.quantity += quantity;
-      else this.goodsTarget.goods.push({ ...product, id: this.makeId('GOOD'), quantity, unit: 'عدد' });
+      const current = destination.goods.find((item) => item.code === product.code);
+      if (current) { if (quantity) current.quantity = (current.quantity ?? 0) + quantity; }
+      else destination.goods.push({ ...product, id: this.makeId('GOOD'), ...(quantity ? { quantity, unit: 'عدد' } : {}), batchId });
     }
     const count = this.batchSelectedProducts.length;
     this.save();
     this.batchSelectedProducts = [];
-    this.notify(count + ' کالا به ' + this.goodsTarget.label + ' اضافه شد.');
+    this.notify(count + ' قلم به ' + (this.goodsTarget.type === 'rack' ? this.goodsTarget.rack?.name : this.goodsTarget.label) + ' اضافه شد.');
   }
   removeStoredGoods(goodsId: string): void {
     if (!this.goodsTarget) return;
@@ -344,10 +365,10 @@ export class WarehouseLocationsComponent implements OnInit {
     const data: WarehouseMap = { name: this.warehouseName, length: this.dimensions.length, width: this.dimensions.width, height: this.dimensions.height, floors: this.floors };
     localStorage.setItem(this.storageKey, JSON.stringify(data));
   }
-  private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], cases: [], goods: [] }; }
+  private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], pallets: [], goods: [] }; }
   private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
     const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
-    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], slots: Array.from({ length: 4 }, (_, level) => ({ id: rackId + '-L' + (level + 1), level: level + 1, allowedProducts: [], goods: [] })) };
+    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], slots: Array.from({ length: 12 }, (_, i) => ({ id: rackId + '-R' + (Math.floor(i / 4) + 1) + '-C' + (i % 4 + 1), level: i + 1, row: Math.floor(i / 4) + 1, column: i % 4 + 1, allowedProducts: [], goods: [] })) };
   }
   private mapPoint(event: PointerEvent): { x: number; y: number } {
     const target = event.currentTarget as Element;
