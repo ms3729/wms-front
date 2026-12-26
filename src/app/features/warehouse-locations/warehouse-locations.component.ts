@@ -56,6 +56,7 @@ export class WarehouseLocationsComponent implements OnInit {
   get totalSlots(): number {
     return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.slots.length, 0), 0), 0);
   }
+  get totalRows(): number { return this.floors.reduce((sum, floor) => sum + floor.rows.length, 0); }
   get totalRacks(): number {
     return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.length, 0), 0);
   }
