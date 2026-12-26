@@ -1,4 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { CodingSearchHit } from '../../core/models/coding.models';
@@ -17,7 +18,7 @@ interface GoodsTarget { type: 'floor' | 'pallet' | 'rack' | 'slot'; id: string; 
 @Component({
   selector: 'app-warehouse-locations',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, DecimalPipe],
   templateUrl: './warehouse-locations.component.html',
   styleUrl: './warehouse-locations.component.scss',
 })
@@ -289,8 +290,8 @@ export class WarehouseLocationsComponent implements OnInit {
     this.selectedRowId = row.id;
     this.selectedSlot = null;
   }
-  openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehousePallet | WarehouseRack | WarehouseSlot, label: string): void {
-    const rack = type === 'rack' ? entity as WarehouseRack : undefined;
+  openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehousePallet | WarehouseRack | WarehouseSlot, label: string, parentRack?: WarehouseRack): void {
+    const rack = type === 'rack' ? entity as WarehouseRack : parentRack;
     this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: rack?.slots[0]?.goods ?? entity.goods, rack };
     this.rackCellId = rack?.slots[0]?.id ?? ''; 
     this.productSearch = '';
@@ -312,6 +313,11 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   fifoGoods(goods: StoredGoods[]): StoredGoods[] {
     return [...goods].sort((a, b) => (a.receivedAt ?? '').localeCompare(b.receivedAt ?? ''));
+  }
+  isNextFifoGoods(goods: StoredGoods, rack: WarehouseRack): boolean {
+    const oldest = rack.slots.flatMap((slot) => slot.goods).filter((item) => !!item.receivedAt)
+      .sort((a, b) => (a.receivedAt ?? '').localeCompare(b.receivedAt ?? ''))[0];
+    return oldest?.id === goods.id;
   }
   productBarcode(goods: StoredGoods, rack?: WarehouseRack): string {
     return productLocationBarcode(goods.code, rack?.id ?? 'NO-RACK');
