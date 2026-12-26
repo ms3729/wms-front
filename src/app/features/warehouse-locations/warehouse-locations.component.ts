@@ -51,6 +51,15 @@ export class WarehouseLocationsComponent implements OnInit {
   get activeFloor(): WarehouseFloor {
     return this.floors.find((floor) => floor.id === this.activeFloorId) ?? this.floors[0];
   }
+  get drawingBox(): { x: number; y: number; width: number; height: number } | null {
+    if (!this.pointerStart || !this.drawingCurrent) return null;
+    return {
+      x: Math.min(this.pointerStart.x, this.drawingCurrent.x),
+      y: Math.min(this.pointerStart.y, this.drawingCurrent.y),
+      width: Math.abs(this.drawingCurrent.x - this.pointerStart.x),
+      height: Math.abs(this.drawingCurrent.y - this.pointerStart.y),
+    };
+  }
   get selectedRow(): WarehouseRow | null {
     return this.activeFloor?.rows.find((row) => row.id === this.selectedRowId) ?? null;
   }
