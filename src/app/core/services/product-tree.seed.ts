@@ -12,6 +12,7 @@ export const SEED_GROUPS: Group[] = [
   { code: '0201', name: 'موتور', segmentCode: '02' },
   { code: '0202', name: 'گیربکس', segmentCode: '02' },
   { code: '0301', name: 'روانکار', segmentCode: '03' },
+  { code: '0203', name: 'اتصالات و پیچ‌ومهره', segmentCode: '02' },
 ];
 
 export const SEED_COMMODITIES: Commodity[] = [
@@ -20,6 +21,8 @@ export const SEED_COMMODITIES: Commodity[] = [
   { code: '010201', name: 'بنزین سوپر', groupCode: '0102' },
   { code: '020101', name: 'فیلتر روغن', groupCode: '0201' },
   { code: '030101', name: 'روغن موتور', groupCode: '0301' },
+  { code: '020301', name: 'Bolt / پیچ', groupCode: '0203' },
+  { code: '020302', name: 'Nut / مهره', groupCode: '0203' },
 ];
 
 export const SEED_ATTRIBUTES: Attribute[] = [

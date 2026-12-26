@@ -4,11 +4,14 @@ import { ProductTreeMockService } from '../../core/services/product-tree.mock.se
 import { CodingSearchHit } from '../../core/models/coding.models';
 
 interface ProductOption { code: string; name: string; }
-interface WarehouseSlot { id: string; level: number; allowedProducts: ProductOption[]; }
-interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; }
+interface StoredGoods extends ProductOption { id: string; quantity: number; unit: string; }
+interface WarehouseSlot { id: string; level: number; allowedProducts: ProductOption[]; goods: StoredGoods[]; }
+interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; goods: StoredGoods[]; }
+interface WarehouseCase { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
 interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; racks: WarehouseRack[]; }
-interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; }
+interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; cases: WarehouseCase[]; goods: StoredGoods[]; }
 interface WarehouseMap { name: string; length: number; width: number; height: number; floors: WarehouseFloor[]; }
+interface GoodsTarget { type: 'floor' | 'case' | 'rack' | 'slot'; id: string; label: string; goods: StoredGoods[]; }
 
 @Component({
   selector: 'app-warehouse-locations',
@@ -32,6 +35,9 @@ export class WarehouseLocationsComponent implements OnInit {
   toast = '';
   productSearch = '';
   productResults: ProductOption[] = [];
+  goodsTarget: GoodsTarget | null = null;
+  batchSelectedProducts: ProductOption[] = [];
+  goodsQuantity = 1;
   private pointerStart: { x: number; y: number } | null = null;
   drawingCurrent: { x: number; y: number } | null = null;
   private movingRack: { rowId: string; rackId: string } | null = null;
@@ -44,7 +50,19 @@ export class WarehouseLocationsComponent implements OnInit {
     if (saved?.floors?.length) {
       this.warehouseName = saved.name;
       this.dimensions = { length: saved.length, width: saved.width, height: saved.height };
-      this.floors = saved.floors;
+      this.floors = saved.floors.map((floor) => ({
+        ...floor,
+        cases: floor.cases ?? [],
+        goods: floor.goods ?? [],
+        rows: floor.rows.map((row) => ({
+          ...row,
+          racks: row.racks.map((rack) => ({
+            ...rack,
+            goods: rack.goods ?? [],
+            slots: rack.slots.map((slot) => ({ ...slot, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] })),
+          })),
+        })),
+      }));
     } else {
       this.floors = [this.createFloor(1)];
     }
@@ -72,6 +90,12 @@ export class WarehouseLocationsComponent implements OnInit {
   get totalRacks(): number {
     return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.length, 0), 0);
   }
+  get totalStoredGoods(): number {
+    return this.floors.reduce((sum, floor) => sum + floor.goods.length
+      + floor.cases.reduce((a, box) => a + box.goods.length, 0)
+      + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.goods.length
+        + rack.slots.reduce((n, slot) => n + slot.goods.length, 0), 0), 0), 0);
+  }
   get restrictedSlots(): number {
     return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.slots.filter((slot) => slot.allowedProducts.length > 0).length, 0), 0), 0);
   }
@@ -84,6 +108,23 @@ export class WarehouseLocationsComponent implements OnInit {
     this.selectedSlot = null;
     this.save();
     this.notify('طبقه جدید اضافه شد.');
+  }
+  addCase(): void {
+    const index = this.activeFloor.cases.length + 1;
+    this.activeFloor.cases.push({
+      id: this.makeId('CASE'),
+      name: 'باکس ' + index,
+      x: 110 + ((index - 1) % 5) * 145,
+      y: 500 - Math.floor((index - 1) / 5) * 95,
+      goods: [],
+    });
+    this.save();
+    this.notify('باکس جدید به کف انبار اضافه شد.');
+  }
+  removeCase(box: WarehouseCase): void {
+    if (!window.confirm('باکس «' + box.name + '» و کالاهای آن حذف شود؟')) return;
+    this.activeFloor.cases = this.activeFloor.cases.filter((item) => item.id !== box.id);
+    this.save();
   }
   selectFloor(id: number): void {
     this.activeFloorId = id;
@@ -226,6 +267,47 @@ export class WarehouseLocationsComponent implements OnInit {
     this.selectedRowId = row.id;
     this.selectedSlot = null;
   }
+  openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehouseCase | WarehouseRack | WarehouseSlot, label: string): void {
+    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: entity.goods };
+    this.productSearch = '';
+    this.productResults = [];
+    this.batchSelectedProducts = [];
+    this.goodsQuantity = 1;
+  }
+  closeGoodsEditor(): void {
+    this.goodsTarget = null;
+    this.productSearch = '';
+    this.productResults = [];
+    this.batchSelectedProducts = [];
+  }
+  toggleBatchProduct(product: ProductOption): void {
+    const exists = this.batchSelectedProducts.some((item) => item.code === product.code);
+    this.batchSelectedProducts = exists
+      ? this.batchSelectedProducts.filter((item) => item.code !== product.code)
+      : [...this.batchSelectedProducts, product];
+  }
+  isBatchSelected(product: ProductOption): boolean {
+    return this.batchSelectedProducts.some((item) => item.code === product.code);
+  }
+  addBatchGoods(): void {
+    if (!this.goodsTarget || !this.batchSelectedProducts.length) return;
+    const quantity = Math.max(1, Number(this.goodsQuantity) || 1);
+    for (const product of this.batchSelectedProducts) {
+      const current = this.goodsTarget.goods.find((item) => item.code === product.code);
+      if (current) current.quantity += quantity;
+      else this.goodsTarget.goods.push({ ...product, id: this.makeId('GOOD'), quantity, unit: 'عدد' });
+    }
+    const count = this.batchSelectedProducts.length;
+    this.save();
+    this.batchSelectedProducts = [];
+    this.notify(count + ' کالا به ' + this.goodsTarget.label + ' اضافه شد.');
+  }
+  removeStoredGoods(goodsId: string): void {
+    if (!this.goodsTarget) return;
+    const index = this.goodsTarget.goods.findIndex((item) => item.id === goodsId);
+    if (index >= 0) this.goodsTarget.goods.splice(index, 1);
+    this.save();
+  }
   openSlot(slot: WarehouseSlot): void {
     this.selectedSlot = slot;
     this.productSearch = '';
@@ -262,10 +344,10 @@ export class WarehouseLocationsComponent implements OnInit {
     const data: WarehouseMap = { name: this.warehouseName, length: this.dimensions.length, width: this.dimensions.width, height: this.dimensions.height, floors: this.floors };
     localStorage.setItem(this.storageKey, JSON.stringify(data));
   }
-  private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [] }; }
+  private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], cases: [], goods: [] }; }
   private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
     const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
-    return { id: rackId, name: 'قفسه ' + index, x, y, slots: Array.from({ length: 4 }, (_, level) => ({ id: rackId + '-L' + (level + 1), level: level + 1, allowedProducts: [] })) };
+    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], slots: Array.from({ length: 4 }, (_, level) => ({ id: rackId + '-L' + (level + 1), level: level + 1, allowedProducts: [], goods: [] })) };
   }
   private mapPoint(event: PointerEvent): { x: number; y: number } {
     const target = event.currentTarget as Element;

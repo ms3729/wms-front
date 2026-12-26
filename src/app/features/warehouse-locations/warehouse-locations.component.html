@@ -32,6 +32,8 @@
       <div><strong>نقشه گرافیکی انبار</strong><small>{{ activeFloor.name }} · {{ dimensions.length }} × {{ dimensions.width }} متر</small></div>
       <div class="workspace-actions">
         <button class="btn btn-light" type="button" (click)="startDrawing()" [class.active]="drawMode">{{ drawMode ? 'لغو رسم ردیف' : '＋ رسم ردیف جدید' }}</button>
+        <button class="btn btn-light" type="button" (click)="openGoodsEditor('floor', activeFloor, activeFloor.name + ' / کف انبار')">＋ کالای کف انبار</button>
+        <button class="btn btn-light" type="button" (click)="addCase()">＋ افزودن باکس</button>
         <button class="btn btn-primary" type="button" (click)="addFloor()">＋ افزودن طبقه</button>
       </div>
     </div>
@@ -48,7 +50,7 @@
           <button type="button" (click)="changeZoom(-.1)" aria-label="کوچک‌نمایی">－</button>
           <button type="button" (click)="zoom = 1" aria-label="بازنشانی بزرگ‌نمایی">⛶</button>
         </div>
-        <div class="map-hint">{{ drawMode ? 'برای رسم، روی نقشه بکشید' : 'برای انتخاب ردیف کلیک کنید؛ برای جابه‌جایی قفسه آن را بکشید' }}</div>
+        <div class="map-hint">{{ drawMode ? 'برای رسم، روی نقشه بکشید' : 'ردیف را انتخاب کنید؛ باکس‌ها و قفسه‌ها قابل انتخاب هستند' }}</div>
         <svg class="floor-map" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"
           [style.transform]="'scale(' + zoom + ')'"
           (pointerdown)="onMapPointerDown($event)"
@@ -65,6 +67,17 @@
               <line [attr.x1]="pointerStart?.x" [attr.y1]="pointerStart?.y" [attr.x2]="drawingCurrent?.x" [attr.y2]="drawingCurrent?.y" class="drawing-selection-line"/>
               <circle [attr.cx]="pointerStart?.x" [attr.cy]="pointerStart?.y" r="7" class="drawing-anchor"/>
               <circle [attr.cx]="drawingCurrent?.x" [attr.cy]="drawingCurrent?.y" r="7" class="drawing-anchor"/>
+            </g>
+          }
+          @for (box of activeFloor.cases; track box.id) {
+            <g class="case-object" (click)="openGoodsEditor('case', box, box.name)" role="button">
+              <rect [attr.x]="box.x - 42" [attr.y]="box.y - 28" width="84" height="56" rx="8" class="case-rect"/>
+              <path [attr.d]="'M ' + (box.x - 42) + ' ' + (box.y - 8) + ' H ' + (box.x + 42)" class="case-seam"/>
+              <text [attr.x]="box.x" [attr.y]="box.y + 12" text-anchor="middle" class="case-label">{{ box.name }}</text>
+              @if (box.goods.length) {
+                <circle [attr.cx]="box.x + 34" [attr.cy]="box.y - 20" r="7" class="case-indicator"/>
+                <text [attr.x]="box.x" [attr.y]="box.y + 43" text-anchor="middle" class="case-goods-count">{{ box.goods.length }} قلم</text>
+              }
             </g>
           }
           @for (row of activeFloor.rows; track row.id) {
@@ -103,20 +116,37 @@
 
       <aside class="row-inspector">
         @if (selectedRow; as row) {
-          <div class="inspector-head"><div><span>نمای کناری قفسه‌ها</span><strong>{{ row.name }}</strong></div><div class="inspector-actions"><span class="count">{{ row.racks.length }} قفسه</span><button type="button" class="delete-row-btn" (click)="deleteRow(row)">حذف ردیف</button></div></div>
+          <div class="inspector-head"><div><span>نمای روبه‌رو / Front Elevation</span><strong>{{ row.name }}</strong></div><div class="inspector-actions"><span class="count">{{ row.racks.length }} قفسه</span><button type="button" class="delete-row-btn" (click)="deleteRow(row)">حذف ردیف</button></div></div>
           <p class="inspector-help">برای جابه‌جایی، قفسه‌ها را در نقشه بکشید. برای تعریف کالا روی طبقه موردنظر کلیک کنید.</p>
           <div class="rack-side-list">
             @for (rack of row.racks; track rack.id) {
               <article class="rack-side">
-                <div class="rack-side-title"><strong>{{ rack.name }}</strong><small>{{ rack.id }}</small></div>
-                <div class="rack-face">
-                  @for (slot of rack.slots; track slot.id) {
-                    <button type="button" class="shelf-slot" [class.has-products]="slot.allowedProducts.length > 0" (click)="openSlot(slot)">
-                      <span>طبقه {{ slot.level }}</span>
-                      <small>{{ slot.allowedProducts.length ? slot.allowedProducts.length + ' کالای مجاز' : '＋ تعریف کالا' }}</small>
-                    </button>
-                  }
+                <div class="rack-side-title"><span><strong>{{ rack.name }}</strong><small>{{ rack.id }}</small></span><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, row.name + ' / ' + rack.name)">＋ کالا</button></div>
+                <div class="rack-front">
+                  <div class="rack-upright left"></div><div class="rack-upright right"></div>
+                  <div class="rack-front-shelves">
+                    @for (slot of rack.slots; track slot.id) {
+                      <div class="front-shelf">
+                        <button type="button" class="shelf-slot" [class.has-products]="slot.goods.length > 0"
+                          (click)="openGoodsEditor('slot', slot, row.name + ' / ' + rack.name + ' / طبقه ' + slot.level)">
+                          <span>طبقه {{ slot.level }}</span>
+                          <small>{{ slot.goods.length ? slot.goods.length + ' قلم کالا' : '＋ ثبت کالا' }}</small>
+                          @for (goods of slot.goods; track goods.id) {
+                            <em class="goods-place-label">{{ goods.name }} <b>×{{ goods.quantity }}</b></em>
+                          }
+                        </button>
+                        <button type="button" class="allowed-edit" (click)="openSlot(slot)">کالاهای مجاز ({{ slot.allowedProducts.length }})</button>
+                        <div class="shelf-beam"></div>
+                      </div>
+                    }
+                  </div>
                 </div>
+                @if (rack.goods.length) {
+                  <div class="rack-goods-strip">
+                    <small>کالاهای ثبت‌شده روی قفسه</small>
+                    @for (goods of rack.goods; track goods.id) { <span class="goods-chip">{{ goods.name }} ×{{ goods.quantity }}</span> }
+                  </div>
+                }
               </article>
             }
           </div>
@@ -125,7 +155,71 @@
         }
       </aside>
     </div>
+    <section class="floor-goods-panel">
+      <div class="floor-goods-head"><div><strong>کالاهای مستقر روی کف انبار</strong><small>{{ activeFloor.goods.length }} قلم ثبت‌شده</small></div>
+        <button type="button" class="btn btn-light" (click)="openGoodsEditor('floor', activeFloor, activeFloor.name + ' / کف انبار')">＋ افزودن کالا</button>
+      </div>
+      @if (activeFloor.goods.length) {
+        <div class="floor-goods-grid">
+          @for (goods of activeFloor.goods; track goods.id) {
+            <article class="floor-goods-card"><span class="goods-box-icon">▣</span><div><strong class="goods-name">{{ goods.name }}</strong><small class="goods-code">{{ goods.code }}</small></div><b>×{{ goods.quantity }} {{ goods.unit }}</b></article>
+          }
+        </div>
+      } @else { <p class="empty-goods">هنوز کالایی مستقیماً روی کف این طبقه ثبت نشده است.</p> }
+      @if (activeFloor.cases.length) {
+        <div class="case-goods-section">
+          <strong>موجودی باکس‌ها / کارتن‌ها</strong>
+          <div class="floor-goods-grid">
+            @for (box of activeFloor.cases; track box.id) {
+              <article class="floor-goods-card case-goods-card">
+                <span class="goods-box-icon">▧</span>
+                <div><strong>{{ box.name }}</strong><small>{{ box.goods.length }} قلم کالا</small>
+                  @for (goods of box.goods; track goods.id) { <span class="case-product-label">{{ goods.name }} ×{{ goods.quantity }}</span> }
+                </div>
+                <span class="case-card-actions"><button type="button" class="mini-add-btn" (click)="openGoodsEditor('case', box, box.name)">مدیریت</button><button type="button" class="delete-row-btn" (click)="removeCase(box)">حذف</button></span>
+              </article>
+            }
+          </div>
+        </div>
+      }
+    </section>
   </section>
+
+  @if (goodsTarget; as target) {
+    <div class="modal-backdrop" (click)="closeGoodsEditor()">
+      <section class="product-modal goods-modal" role="dialog" aria-modal="true" aria-label="ثبت کالا در موقعیت" (click)="$event.stopPropagation()">
+        <div class="modal-head"><div><span>مدیریت موجودی / ثبت گروهی کالا</span><h3>{{ target.label }}</h3></div><button type="button" class="close-button" (click)="closeGoodsEditor()">×</button></div>
+        <div class="goods-location-badge">{{ target.type === 'floor' ? 'کف انبار' : target.type === 'case' ? 'باکس / کارتن' : target.type === 'rack' ? 'قفسه' : 'طبقه قفسه' }} · {{ target.id }}</div>
+        <label class="search-label" for="goods-search">جستجو در درخت کالاها</label>
+        <div class="search-box"><span>⌕</span><input id="goods-search" [ngModel]="productSearch" (ngModelChange)="searchProducts($event)" placeholder="نام یا کد کالا را وارد کنید؛ مثلاً Bolt یا Nut"></div>
+        @if (productSearch.trim()) {
+          <div class="batch-results">
+            @for (product of productResults; track product.code) {
+              <label class="batch-product" [class.selected]="isBatchSelected(product)">
+                <input type="checkbox" [checked]="isBatchSelected(product)" (change)="toggleBatchProduct(product)">
+                <span><strong class="goods-name">{{ product.name }}</strong><small class="goods-code">{{ product.code }}</small></span>
+                <b>{{ isBatchSelected(product) ? 'انتخاب شد' : 'انتخاب' }}</b>
+              </label>
+            } @empty { <p class="no-results">کالایی با این عبارت پیدا نشد.</p> }
+          </div>
+        } @else {
+          <div class="search-placeholder">برای ثبت یک کالا یا چند کالا به‌صورت هم‌زمان، نام یا کد آن‌ها را جستجو و انتخاب کنید.</div>
+        }
+        <div class="batch-action-row">
+          <label>تعداد برای هر کالای انتخاب‌شده<input type="number" min="1" [(ngModel)]="goodsQuantity"></label>
+          <span>{{ batchSelectedProducts.length }} کالا انتخاب شده</span>
+          <button type="button" class="btn btn-primary" [disabled]="!batchSelectedProducts.length" (click)="addBatchGoods()">افزودن انتخاب‌شده‌ها</button>
+        </div>
+        <div class="selected-products">
+          <strong>کالاهای مستقر در این موقعیت <span>{{ target.goods.length }}</span></strong>
+          @for (goods of target.goods; track goods.id) {
+            <div class="selected-product"><span><b class="goods-name">{{ goods.name }}</b><small class="goods-code">{{ goods.code }} · تعداد: {{ goods.quantity }} {{ goods.unit }}</small></span><button type="button" (click)="removeStoredGoods(goods.id)">حذف</button></div>
+          } @empty { <p>هنوز کالایی در این موقعیت ثبت نشده است.</p> }
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-primary" (click)="closeGoodsEditor()">تأیید و بستن</button></div>
+      </section>
+    </div>
+  }
 
   @if (selectedSlot; as slot) {
     <div class="modal-backdrop" (click)="closeSlotEditor()">
