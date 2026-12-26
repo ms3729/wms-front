@@ -137,7 +137,8 @@ export class WarehouseKardexComponent {
   }
 
   get closingRow(): KardexRow | undefined {
-    return this.allRows.filter((row) => !this.dateTo || row.date <= this.dateTo).at(-1);
+    const eligibleRows = this.allRows.filter((row) => !this.dateTo || row.date <= this.dateTo);
+    return eligibleRows[eligibleRows.length - 1];
   }
 
   get currentBalance(): number {
