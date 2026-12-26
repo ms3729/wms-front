@@ -116,7 +116,7 @@ export class WarehouseLocationsComponent implements OnInit {
   }
 
   range(count: number): number[] {
-    return Array.from({ length: Math.max(0, count) }, (_, index) => index + 1);
+    return Array.from({ length: Math.max(0, count) }, (_, index) => index);
   }
 
   getRackLocations(row: number, rack: number): WarehouseLocation[] {
