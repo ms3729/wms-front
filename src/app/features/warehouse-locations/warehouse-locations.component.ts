@@ -1,18 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
+import { CodingSearchHit } from '../../core/models/coding.models';
 
-interface WarehouseDimensions { length: number; width: number; height: number; }
-interface WarehouseLocation { id: string; floor: number; row: number; rack: number; level: number; allowedProducts: string[]; }
-interface WarehouseRow { number: number; racks: number; }
-interface WarehouseConfig {
-  name: string;
-  dimensions: WarehouseDimensions;
-  rows: WarehouseRow[];
-  levelsPerRack: number;
-  floorsCount: number;
-  locations: WarehouseLocation[];
-}
-interface WarehouseZone { title: string; subtitle: string; tone: string; }
+interface ProductOption { code: string; name: string; }
+interface WarehouseSlot { id: string; level: number; allowedProducts: ProductOption[]; }
+interface WarehouseRack { id: string; name: string; x: number; y: number; slots: WarehouseSlot[]; }
+interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; racks: WarehouseRack[]; }
+interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; }
+interface WarehouseMap { name: string; length: number; width: number; height: number; floors: WarehouseFloor[]; }
 
 @Component({
   selector: 'app-warehouse-locations',
@@ -22,163 +18,174 @@ interface WarehouseZone { title: string; subtitle: string; tone: string; }
   styleUrl: './warehouse-locations.component.scss',
 })
 export class WarehouseLocationsComponent implements OnInit {
-  readonly storageKey = 'wms-warehouse-layout-v1';
-  readonly zones: WarehouseZone[] = [
-    { title: 'میوه و مواد تازه', subtitle: 'Fresh Produce', tone: 'mint' },
-    { title: 'محصولات روزانه', subtitle: 'Daily Products', tone: 'rose' },
-    { title: 'مواد غذایی منجمد', subtitle: 'Frozen Food', tone: 'teal' },
-    { title: 'لوازم چوبی', subtitle: 'Wooden Furniture', tone: 'sand' },
-    { title: 'منسوجات', subtitle: 'Textiles Material', tone: 'blue' },
-    { title: 'قطعات خودرو', subtitle: 'Automotive Parts', tone: 'slate' },
-    { title: 'مصالح ساختمانی', subtitle: 'Building Materials', tone: 'stone' },
-    { title: 'لوازم بهداشتی', subtitle: 'Health & Beauty', tone: 'lavender' },
-    { title: 'لوازم اداری', subtitle: 'Office Supplies', tone: 'lime' },
-    { title: 'لوازم نظافت', subtitle: 'Cleaning Supplies', tone: 'peach' },
-    { title: 'الکترونیک', subtitle: 'Electronics', tone: 'ice' },
-    { title: 'نوشیدنی‌ها', subtitle: 'Beverages', tone: 'sky' },
-  ];
+  private readonly productTree = inject(ProductTreeMockService);
+  private readonly storageKey = 'wms-warehouse-location-editor-v2';
   warehouseName = 'انبار مرکزی';
-  dimensions: WarehouseDimensions = { length: 60, width: 32, height: 8 };
-  rowCount = 3;
-  racksPerRow = 4;
-  levelsPerRack = 4;
-  floorsCount = 3;
-  activeFloor = 1;
-  zoom = 1;
+  dimensions = { length: 60, width: 32, height: 8 };
+  floors: WarehouseFloor[] = [];
+  activeFloorId = 1;
+  selectedRowId: string | null = null;
+  selectedSlot: WarehouseSlot | null = null;
   showSettings = false;
-  rows: WarehouseRow[] = [];
-  locations: WarehouseLocation[] = [];
-  selectedLocation: WarehouseLocation | null = null;
-  productInput = '';
+  drawMode = false;
+  zoom = 1;
   toast = '';
+  productSearch = '';
+  productResults: ProductOption[] = [];
+  private pointerStart: { x: number; y: number } | null = null;
+  private movingRack: { rowId: string; rackId: string } | null = null;
+  private rackDragOffset = { x: 0, y: 0 };
 
   ngOnInit(): void {
     const saved = this.readSaved();
-    if (saved) {
+    if (saved?.floors?.length) {
       this.warehouseName = saved.name;
-      this.dimensions = saved.dimensions;
-      this.rows = saved.rows;
-      this.locations = saved.locations.map((location: any) => ({ floor: 1, ...location }));
-      this.rowCount = saved.rows.length || 1;
-      this.racksPerRow = saved.rows[0]?.racks ?? 1;
-      this.levelsPerRack = saved.levelsPerRack;
-      this.floorsCount = saved.floorsCount ?? 3;
+      this.dimensions = { length: saved.length, width: saved.width, height: saved.height };
+      this.floors = saved.floors;
     } else {
-      this.applyLayout(false);
+      this.floors = [this.createFloor(1)];
     }
   }
 
-  applyLayout(showMessage = true): void {
-    this.rowCount = this.clamp(this.rowCount, 1, 30);
-    this.racksPerRow = this.clamp(this.racksPerRow, 1, 30);
-    this.levelsPerRack = this.clamp(this.levelsPerRack, 1, 20);
-    this.floorsCount = this.clamp(this.floorsCount, 1, 10);
-    this.activeFloor = Math.min(this.activeFloor, this.floorsCount);
-    this.rows = Array.from({ length: this.rowCount }, (_, index) => ({ number: index + 1, racks: this.racksPerRow }));
-    const previous = new Map(this.locations.map((location) => [location.id, location.allowedProducts]));
-    this.locations = Array.from({ length: this.floorsCount }, (_, floorIndex) =>
-      this.rows.flatMap((row) =>
-        Array.from({ length: row.racks }, (_, rackIndex) =>
-          Array.from({ length: this.levelsPerRack }, (_, levelIndex) => {
-            const floor = floorIndex + 1;
-            const id = this.locationId(floor, row.number, rackIndex + 1, levelIndex + 1);
-            return { id, floor, row: row.number, rack: rackIndex + 1, level: levelIndex + 1, allowedProducts: previous.get(id) ?? [] };
-          }),
-        ).flat(),
-      ),
-    ).flat();
-    this.selectedLocation = this.selectedLocation
-      ? this.locations.find((item) => item.id === this.selectedLocation?.id) ?? null
-      : null;
-    if (showMessage) this.notify('چیدمان انبار به‌روزرسانی شد.');
+  get activeFloor(): WarehouseFloor {
+    return this.floors.find((floor) => floor.id === this.activeFloorId) ?? this.floors[0];
+  }
+  get selectedRow(): WarehouseRow | null {
+    return this.activeFloor?.rows.find((row) => row.id === this.selectedRowId) ?? null;
+  }
+  get totalSlots(): number {
+    return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.slots.length, 0), 0), 0);
+  }
+  get totalRows(): number { return this.floors.reduce((sum, floor) => sum + floor.rows.length, 0); }
+  get totalRacks(): number {
+    return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.length, 0), 0);
+  }
+  get restrictedSlots(): number {
+    return this.floors.reduce((sum, floor) => sum + floor.rows.reduce((a, row) => a + row.racks.reduce((b, rack) => b + rack.slots.filter((slot) => slot.allowedProducts.length > 0).length, 0), 0), 0);
   }
 
-  selectFloor(floor: number): void {
-    this.activeFloor = floor;
-    this.selectedLocation = null;
-    this.productInput = '';
+  addFloor(): void {
+    const id = Math.max(0, ...this.floors.map((floor) => floor.id)) + 1;
+    this.floors.push(this.createFloor(id));
+    this.activeFloorId = id;
+    this.selectedRowId = null;
+    this.selectedSlot = null;
+    this.save();
+    this.notify('طبقه جدید اضافه شد.');
   }
-
-  selectLocation(location: WarehouseLocation): void {
-    this.selectedLocation = location;
-    this.productInput = location.allowedProducts.join('، ');
+  selectFloor(id: number): void {
+    this.activeFloorId = id;
+    this.selectedRowId = null;
+    this.selectedSlot = null;
   }
-
-  getFloorLocations(): WarehouseLocation[] {
-    return this.locations.filter((location) => location.floor === this.activeFloor);
+  startDrawing(): void {
+    this.drawMode = !this.drawMode;
+    this.pointerStart = null;
+    this.notify(this.drawMode ? 'روی نقشه کلیک کنید و بکشید تا محل ردیف مشخص شود.' : 'حالت رسم ردیف غیرفعال شد.');
   }
-
-  getZoneRestrictedCount(zoneIndex: number): number {
-    return this.getZoneLocations(zoneIndex).filter((location) => location.allowedProducts.length > 0).length;
+  onMapPointerDown(event: PointerEvent): void {
+    if (!this.drawMode) return;
+    this.pointerStart = this.mapPoint(event);
+    (event.currentTarget as SVGSVGElement).setPointerCapture(event.pointerId);
   }
-
-  getZoneLocations(zoneIndex: number): WarehouseLocation[] {
-    const all = this.getFloorLocations();
-    const chunkSize = Math.ceil(all.length / this.zones.length);
-    return all.slice(zoneIndex * chunkSize, (zoneIndex + 1) * chunkSize);
+  onMapPointerUp(event: PointerEvent): void {
+    if (!this.drawMode || !this.pointerStart) return;
+    const end = this.mapPoint(event);
+    const start = this.pointerStart;
+    this.pointerStart = null;
+    if (Math.hypot(end.x - start.x, end.y - start.y) < 70) {
+      this.notify('برای رسم ردیف، مسیر را کمی طولانی‌تر بکشید.');
+      return;
+    }
+    const rowNo = (this.activeFloor?.rows.length ?? 0) + 1;
+    const rowId = this.makeId('ROW');
+    const racks = Array.from({ length: 4 }, (_, index) => this.createRack(rowNo, index + 1,
+      this.clamp(start.x + ((end.x - start.x) * (index + 0.5)) / 4, 45, 955),
+      this.clamp(start.y + ((end.y - start.y) * (index + 0.5)) / 4, 45, 555)));
+    this.activeFloor.rows.push({ id: rowId, name: 'ردیف ' + rowNo, x1: start.x, y1: start.y, x2: end.x, y2: end.y, racks });
+    this.selectedRowId = rowId;
+    this.drawMode = false;
+    this.save();
+    this.notify('ردیف و چهار قفسه اولیه ایجاد شد. قفسه‌ها را می‌توانید جابه‌جا کنید.');
   }
-
-  range(count: number): number[] {
-    return Array.from({ length: Math.max(0, count) }, (_, index) => index);
+  beginRackMove(event: PointerEvent, row: WarehouseRow, rack: WarehouseRack): void {
+    if (this.drawMode) return;
+    event.stopPropagation();
+    const point = this.mapPoint(event);
+    this.movingRack = { rowId: row.id, rackId: rack.id };
+    this.rackDragOffset = { x: point.x - rack.x, y: point.y - rack.y };
+    (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
   }
-
-  changeZoom(delta: number): void {
-    this.zoom = Math.min(1.25, Math.max(0.75, Number((this.zoom + delta).toFixed(2))));
+  moveRack(event: PointerEvent): void {
+    if (!this.movingRack) return;
+    const point = this.mapPoint(event);
+    const row = this.activeFloor.rows.find((item) => item.id === this.movingRack?.rowId);
+    const rack = row?.racks.find((item) => item.id === this.movingRack?.rackId);
+    if (!rack) return;
+    rack.x = this.clamp(point.x - this.rackDragOffset.x, 35, 965);
+    rack.y = this.clamp(point.y - this.rackDragOffset.y, 35, 565);
   }
-
-  saveAllowedProducts(): void {
-    if (!this.selectedLocation) return;
-    this.selectedLocation.allowedProducts = this.productInput
-      .split(/[,،؛;
-]/).map((item) => item.trim())
-      .filter((item, index, all) => !!item && all.indexOf(item) === index);
-    this.notify('کالاهای مجاز این موقعیت ذخیره شد.');
+  endRackMove(): void {
+    if (!this.movingRack) return;
+    this.movingRack = null;
     this.save();
   }
-
-  removeAllowedProducts(): void {
-    if (!this.selectedLocation) return;
-    this.selectedLocation.allowedProducts = [];
-    this.productInput = '';
-    this.notify('محدودیت کالایی این موقعیت پاک شد.');
+  selectRow(row: WarehouseRow): void {
+    this.selectedRowId = row.id;
+    this.selectedSlot = null;
+  }
+  openSlot(slot: WarehouseSlot): void {
+    this.selectedSlot = slot;
+    this.productSearch = '';
+    this.productResults = [];
+  }
+  closeSlotEditor(): void {
+    this.selectedSlot = null;
+    this.productSearch = '';
+    this.productResults = [];
+  }
+  searchProducts(query: string): void {
+    this.productSearch = query;
+    if (!query.trim()) { this.productResults = []; return; }
+    this.productTree.search(query).subscribe((hits: CodingSearchHit[]) => {
+      this.productResults = hits.filter((hit) => hit.level === 'commodity')
+        .map((hit) => ({ code: hit.item.code, name: hit.item.name }));
+    });
+  }
+  addAllowedProduct(product: ProductOption): void {
+    if (!this.selectedSlot || this.isProductAllowed(product)) return;
+    this.selectedSlot.allowedProducts.push(product);
     this.save();
   }
-
+  removeAllowedProduct(product: ProductOption): void {
+    if (!this.selectedSlot) return;
+    this.selectedSlot.allowedProducts = this.selectedSlot.allowedProducts.filter((item) => item.code !== product.code);
+    this.save();
+  }
+  isProductAllowed(product: ProductOption): boolean {
+    return !!this.selectedSlot?.allowedProducts.some((item) => item.code === product.code);
+  }
+  changeZoom(delta: number): void { this.zoom = this.clamp(this.zoom + delta, 0.7, 1.4); }
   save(): void {
-    const config: WarehouseConfig = {
-      name: this.warehouseName.trim() || 'انبار جدید',
-      dimensions: this.dimensions,
-      rows: this.rows,
-      levelsPerRack: this.levelsPerRack,
-      floorsCount: this.floorsCount,
-      locations: this.locations,
-    };
-    localStorage.setItem(this.storageKey, JSON.stringify(config));
-    this.notify('تغییرات انبار ذخیره شد.');
+    const data: WarehouseMap = { name: this.warehouseName, length: this.dimensions.length, width: this.dimensions.width, height: this.dimensions.height, floors: this.floors };
+    localStorage.setItem(this.storageKey, JSON.stringify(data));
   }
-
-  get locationCount(): number { return this.locations.length; }
-  get restrictedCount(): number { return this.locations.filter((location) => location.allowedProducts.length > 0).length; }
-  get activeFloorCount(): number { return this.getFloorLocations().length; }
-
-  private readSaved(): WarehouseConfig | null {
-    try {
-      const raw = localStorage.getItem(this.storageKey);
-      return raw ? JSON.parse(raw) as WarehouseConfig : null;
-    } catch { return null; }
+  private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [] }; }
+  private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
+    const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
+    return { id: rackId, name: 'قفسه ' + index, x, y, slots: Array.from({ length: 4 }, (_, level) => ({ id: rackId + '-L' + (level + 1), level: level + 1, allowedProducts: [] })) };
   }
-
-  private locationId(floor: number, row: number, rack: number, level: number): string {
-    return `F${String(floor).padStart(2, '0')}-R${String(row).padStart(2, '0')}-S${String(rack).padStart(2, '0')}-L${String(level).padStart(2, '0')}`;
+  private mapPoint(event: PointerEvent): { x: number; y: number } {
+    const target = event.currentTarget as Element;
+    const svg = target instanceof SVGSVGElement ? target : target.closest('svg') as SVGSVGElement;
+    const rect = svg.getBoundingClientRect();
+    return { x: ((event.clientX - rect.left) / rect.width) * 1000, y: ((event.clientY - rect.top) / rect.height) * 600 };
   }
-
-  private clamp(value: number, min: number, max: number): number {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? Math.min(max, Math.max(min, Math.floor(parsed))) : min;
+  private readSaved(): WarehouseMap | null {
+    try { const raw = localStorage.getItem(this.storageKey); return raw ? JSON.parse(raw) as WarehouseMap : null; }
+    catch { return null; }
   }
-
-  private notify(message: string): void {
-    this.toast = message;
-    window.setTimeout(() => (this.toast = ''), 2600);
-  }
+  private makeId(prefix: string): string { return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
+  private clamp(value: number, min: number, max: number): number { return Math.max(min, Math.min(max, value)); }
+  private notify(message: string): void { this.toast = message; window.setTimeout(() => (this.toast = ''), 2400); }
 }
