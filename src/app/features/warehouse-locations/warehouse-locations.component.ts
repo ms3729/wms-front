@@ -303,6 +303,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.productResults = [];
     this.batchSelectedProducts = [];
   }
+  get selectedRackCell(): WarehouseSlot | undefined { return this.goodsTarget?.rack?.slots.find((slot) => slot.id === this.rackCellId); }
   selectRackCell(slotId: string): void {
     this.rackCellId = slotId;
     const slot = this.goodsTarget?.rack?.slots.find((item) => item.id === slotId);
