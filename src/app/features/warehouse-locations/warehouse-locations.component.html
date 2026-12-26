@@ -166,6 +166,42 @@
     </section>
   </section>
 
+  @if (goodsTarget; as target) {
+    <div class="modal-backdrop" (click)="closeGoodsEditor()">
+      <section class="product-modal goods-modal" role="dialog" aria-modal="true" aria-label="ثبت کالا در موقعیت" (click)="$event.stopPropagation()">
+        <div class="modal-head"><div><span>مدیریت موجودی / ثبت گروهی کالا</span><h3>{{ target.label }}</h3></div><button type="button" class="close-button" (click)="closeGoodsEditor()">×</button></div>
+        <div class="goods-location-badge">{{ target.type === 'floor' ? 'کف انبار' : target.type === 'case' ? 'باکس / کارتن' : target.type === 'rack' ? 'قفسه' : 'طبقه قفسه' }} · {{ target.id }}</div>
+        <label class="search-label" for="goods-search">جستجو در درخت کالاها</label>
+        <div class="search-box"><span>⌕</span><input id="goods-search" [ngModel]="productSearch" (ngModelChange)="searchProducts($event)" placeholder="نام یا کد کالا را وارد کنید؛ مثلاً Bolt یا Nut"></div>
+        @if (productSearch.trim()) {
+          <div class="batch-results">
+            @for (product of productResults; track product.code) {
+              <label class="batch-product" [class.selected]="isBatchSelected(product)">
+                <input type="checkbox" [checked]="isBatchSelected(product)" (change)="toggleBatchProduct(product)">
+                <span><strong class="goods-name">{{ product.name }}</strong><small class="goods-code">{{ product.code }}</small></span>
+                <b>{{ isBatchSelected(product) ? 'انتخاب شد' : 'انتخاب' }}</b>
+              </label>
+            } @empty { <p class="no-results">کالایی با این عبارت پیدا نشد.</p> }
+          </div>
+        } @else {
+          <div class="search-placeholder">برای ثبت یک کالا یا چند کالا به‌صورت هم‌زمان، نام یا کد آن‌ها را جستجو و انتخاب کنید.</div>
+        }
+        <div class="batch-action-row">
+          <label>تعداد برای هر کالای انتخاب‌شده<input type="number" min="1" [(ngModel)]="goodsQuantity"></label>
+          <span>{{ batchSelectedProducts.length }} کالا انتخاب شده</span>
+          <button type="button" class="btn btn-primary" [disabled]="!batchSelectedProducts.length" (click)="addBatchGoods()">افزودن انتخاب‌شده‌ها</button>
+        </div>
+        <div class="selected-products">
+          <strong>کالاهای مستقر در این موقعیت <span>{{ target.goods.length }}</span></strong>
+          @for (goods of target.goods; track goods.id) {
+            <div class="selected-product"><span><b class="goods-name">{{ goods.name }}</b><small class="goods-code">{{ goods.code }} · تعداد: {{ goods.quantity }} {{ goods.unit }}</small></span><button type="button" (click)="removeStoredGoods(goods.id)">حذف</button></div>
+          } @empty { <p>هنوز کالایی در این موقعیت ثبت نشده است.</p> }
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-primary" (click)="closeGoodsEditor()">تأیید و بستن</button></div>
+      </section>
+    </div>
+  }
+
   @if (selectedSlot; as slot) {
     <div class="modal-backdrop" (click)="closeSlotEditor()">
       <section class="product-modal" role="dialog" aria-modal="true" aria-label="تعریف کالاهای مجاز" (click)="$event.stopPropagation()">
