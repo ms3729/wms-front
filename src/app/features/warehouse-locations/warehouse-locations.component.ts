@@ -1,5 +1,4 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { CodingSearchHit } from '../../core/models/coding.models';
@@ -18,7 +17,7 @@ interface GoodsTarget { type: 'floor' | 'pallet' | 'rack' | 'slot'; id: string; 
 @Component({
   selector: 'app-warehouse-locations',
   standalone: true,
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule],
   templateUrl: './warehouse-locations.component.html',
   styleUrl: './warehouse-locations.component.scss',
 })
@@ -292,8 +291,8 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehousePallet | WarehouseRack | WarehouseSlot, label: string, parentRack?: WarehouseRack): void {
     const rack = type === 'rack' ? entity as WarehouseRack : parentRack;
-    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: rack?.slots[0]?.goods ?? entity.goods, rack };
-    this.rackCellId = rack?.slots[0]?.id ?? ''; 
+    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: type === 'rack' && rack ? (rack.slots[0]?.goods ?? []) : entity.goods, rack };
+    this.rackCellId = type === 'slot' ? String(entity.id) : (rack?.slots[0]?.id ?? ''); 
     this.productSearch = '';
     this.productResults = [];
     this.batchSelectedProducts = [];
