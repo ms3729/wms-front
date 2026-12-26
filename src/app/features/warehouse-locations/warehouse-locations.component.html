@@ -94,11 +94,11 @@
               }
             </g>
             @for (rack of row.racks; track rack.id) {
-              <g class="rack-object" [class.rack-selected]="selectedRowId === row.id"
-                (pointerdown)="beginRackMove($event, row, rack)" (click)="selectRow(row)">
+              <g class="rack-object" [class.rack-selected]="selectedRackId === rack.id"
+                (pointerdown)="beginRackMove($event, row, rack)" (click)="selectRack(row, rack)">
                 <rect [attr.x]="rack.x - 39" [attr.y]="rack.y - 26" width="78" height="52" rx="8"
-                  [attr.fill]="selectedRowId === row.id ? '#d8efea' : '#ffffff'"
-                  [attr.stroke]="selectedRowId === row.id ? '#3d9288' : '#9eb6ad'" stroke-width="2"/>
+                  [attr.fill]="selectedRackId === rack.id ? '#d8efea' : '#ffffff'"
+                  [attr.stroke]="selectedRackId === rack.id ? '#3d9288' : '#9eb6ad'" stroke-width="2"/>
                 <path [attr.d]="'M ' + (rack.x - 30) + ' ' + (rack.y - 9) + ' H ' + (rack.x + 30) + ' M ' + (rack.x - 30) + ' ' + (rack.y + 8) + ' H ' + (rack.x + 30)" stroke="#8ca79e" stroke-width="3"/>
                 <text [attr.x]="rack.x" [attr.y]="rack.y + 3" text-anchor="middle" class="rack-label">{{ rack.name }}</text>
                 <circle [attr.cx]="rack.x + 29" [attr.cy]="rack.y - 17" r="5" fill="#42a58f"/>
@@ -112,37 +112,50 @@
       </div>
 
       <aside class="row-inspector">
-        @if (selectedRow; as row) {
-          <div class="inspector-head"><div><span>نمای روبه‌رو / Front Elevation</span><strong>{{ row.name }}</strong></div><div class="inspector-actions"><span class="count">{{ row.racks.length }} قفسه</span><button type="button" class="delete-row-btn" (click)="deleteRow(row)">حذف ردیف</button></div></div>
-          <p class="inspector-help">برای جابه‌جایی، قفسه‌ها را در نقشه بکشید. برای تعریف کالا روی طبقه موردنظر کلیک کنید.</p>
-          <div class="rack-side-list">
-            @for (rack of row.racks; track rack.id) {
-              <article class="rack-side">
-                <div class="rack-side-title"><span><strong>{{ rack.name }}</strong><small>{{ rack.id }} · بارکد: {{ 'RACK-' + rack.id }}</small></span><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, row.name + ' / ' + rack.name)">＋ کالا</button></div>
-                <div class="rack-capacity-panel"><label>ظرفیت قفسه (تعداد موقعیت)<input type="number" min="1" [max]="rack.slots.length" [ngModel]="rack.capacitySlots" (ngModelChange)="updateRackCapacity(rack, $event)"></label><label class="fifo-toggle"><input type="checkbox" [(ngModel)]="rack.fifoEnabled" (change)="save()"> گردش موجودی FIFO</label><span>اشغال: {{ occupiedRackSlots(rack) }} از {{ rack.capacitySlots }} موقعیت</span></div><div class="rack-front" aria-label="نمای روبه‌روی قفسه با شبکه سطر و ستون">
-                  <div class="rack-upright left"></div><div class="rack-upright right"></div>
-                  <div class="rack-cell-grid">
-                    @for (slot of rack.slots; track slot.id) {
-                      <div class="rack-cell-wrap">
-                        <button type="button" class="rack-cell" [class.has-products]="slot.goods.length > 0"
-                          (click)="openGoodsEditor('slot', slot, slotLocation(row, rack, slot), rack)"
-                          [title]="slotLocation(row, rack, slot)">
-                          <span class="cell-coordinate">R{{ slot.row }} · C{{ slot.column }}</span>
-                          @for (goods of fifoGoods(slot.goods); track goods.id) {
-                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small>@if (rack.fifoEnabled && isNextFifoGoods(goods, rack)) { <small class="fifo-next-label">FIFO · خروج بعدی</small> }<small class="goods-barcode">{{ productBarcode(goods, rack) }}</small><svg class="goods-barcode-svg" [attr.viewBox]="'0 0 ' + productBarcodeWidth(goods, rack) + ' 22'" role="img" [attr.aria-label]="'بارکد ' + goods.name"><rect x="0" y="0" width="100%" height="22" fill="#fff"/>@for (bar of productBarcodeBars(goods, rack); track $index) { <rect [attr.x]="bar.x" y="1" [attr.width]="bar.w" height="20" fill="#18323c"/> }</svg></em>
-                          }
-                          @if (!slot.goods.length) { <small>＋ کالا</small> }
-                        </button>
-                        <button type="button" class="allowed-edit" (click)="openSlot(slot)">مجاز ({{ slot.allowedProducts.length }})</button>
-                      </div>
+        @if (selectedRack; as rack) {
+          <div class="inspector-head"><div><span>مدیریت قفسه / Rack details</span><strong>{{ rack.name }}</strong></div><div class="inspector-actions"><span class="count">{{ rack.slots.length }} بخش</span><button type="button" class="delete-row-btn" (click)="selectedRackId = null">بازگشت به ردیف</button></div></div>
+          <p class="inspector-help">{{ selectedRow?.name }} · {{ activeFloor.name }} — فقط بخش‌های همین قفسه نمایش داده می‌شوند.</p>
+          <div class="rack-capacity-panel"><label>ظرفیت قفسه (تعداد موقعیت)<input type="number" min="1" [max]="rack.slots.length" [ngModel]="rack.capacitySlots" (ngModelChange)="updateRackCapacity(rack, $event)"></label><label class="fifo-toggle"><input type="checkbox" [(ngModel)]="rack.fifoEnabled" (change)="save()"> گردش موجودی FIFO</label><span>اشغال: {{ occupiedRackSlots(rack) }} از {{ rack.capacitySlots }} موقعیت</span></div>
+          <div class="rack-front" aria-label="نمای روبه‌روی قفسه با شبکه سطر و ستون">
+            <div class="rack-upright left"></div><div class="rack-upright right"></div>
+            <div class="rack-cell-grid">
+              @for (slot of rack.slots; track slot.id) {
+                <div class="rack-cell-wrap">
+                  <button type="button" class="rack-cell" [class.has-products]="slot.goods.length > 0"
+                    (click)="openGoodsEditor('slot', slot, slotLocation(selectedRow!, rack, slot), rack)"
+                    [title]="slotLocation(selectedRow!, rack, slot)">
+                    <span class="cell-coordinate">R{{ slot.row }} · C{{ slot.column }}</span>
+                    @for (goods of fifoGoods(slot.goods); track goods.id) {
+                      <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small>@if (rack.fifoEnabled && isNextFifoGoods(goods, rack)) { <small class="fifo-next-label">FIFO · خروج بعدی</small> }<small class="goods-barcode">{{ productBarcode(goods, rack) }}</small><svg class="goods-barcode-svg" [attr.viewBox]="'0 0 ' + productBarcodeWidth(goods, rack) + ' 22'" role="img" [attr.aria-label]="'بارکد ' + goods.name"><rect x="0" y="0" width="100%" height="22" fill="#fff"/>@for (bar of productBarcodeBars(goods, rack); track $index) { <rect [attr.x]="bar.x" y="1" [attr.width]="bar.w" height="20" fill="#18323c"/> }</svg></em>
                     }
-                  </div>
+                    @if (!slot.goods.length) { <small>＋ کالا</small> }
+                  </button>
+                  <button type="button" class="allowed-edit" (click)="openSlot(slot)">مجاز ({{ slot.allowedProducts.length }})</button>
                 </div>
-              </article>
+              }
+            </div>
+          </div>
+          <div class="rack-capacity-panel"><button type="button" class="mini-add-btn" (click)="openGoodsEditor('rack', rack, (selectedRow?.name ?? '') + ' / ' + rack.name)">＋ افزودن کالا به قفسه</button></div>
+        } @else if (selectedRow; as row) {
+          <div class="inspector-head"><div><span>نمای عرضی ردیف / Row overview</span><strong>{{ row.name }}</strong></div><div class="inspector-actions"><span class="count">{{ row.racks.length }} قفسه</span><button type="button" class="delete-row-btn" (click)="deleteRow(row)">حذف ردیف</button></div></div>
+          <p class="inspector-help">قفسه‌های این ردیف در طبقه {{ activeFloor.name }} به‌صورت عرضی نمایش داده شده‌اند. برای مدیریت جزئیات، روی قفسه کلیک کنید.</p>
+          <div class="row-dimensions">
+            <label>طول (متر)<input type="number" min="0.1" step="0.1" [(ngModel)]="row.length" (ngModelChange)="updateRowDimensions(row)"></label>
+            <label>عرض (متر)<input type="number" min="0.1" step="0.1" [(ngModel)]="row.width" (ngModelChange)="updateRowDimensions(row)"></label>
+            <label>ارتفاع (متر)<input type="number" min="0.1" step="0.1" [(ngModel)]="row.height" (ngModelChange)="updateRowDimensions(row)"></label>
+          </div>
+          <p class="inspector-help">ابعاد ثبت‌شده: {{ row.length }} × {{ row.width }} × {{ row.height }} متر</p>
+          <div class="rack-side-list row-rack-strip">
+            @for (rack of row.racks; track rack.id) {
+              <button type="button" class="rack-side rack-overview-card" (click)="selectRack(row, rack)">
+                <span class="rack-side-title"><span><strong>{{ rack.name }}</strong><small>{{ rack.id }}</small></span><b class="count">{{ occupiedRackSlots(rack) }}/{{ rack.capacitySlots }}</b></span>
+                <span class="rack-front-preview"><span>نمای قفسه</span><span class="rack-mini-cells">@for (slot of rack.slots; track slot.id) { <i [class.filled]="slot.goods.length > 0"></i> }</span></span>
+                <span class="rack-card-action">مشاهده و مدیریت بخش‌ها ←</span>
+              </button>
             }
           </div>
         } @else {
-          <div class="inspector-empty"><span>▤</span><strong>یک ردیف را انتخاب کنید</strong><p>نمای کناری قفسه‌ها و طبقات آن ردیف در این قسمت نمایش داده می‌شود.</p></div>
+          <div class="inspector-empty"><span>▤</span><strong>یک ردیف یا قفسه را انتخاب کنید</strong><p>با انتخاب ردیف، قفسه‌های همان طبقه به‌صورت عرضی دیده می‌شوند. با انتخاب قفسه، فقط بخش‌های همان قفسه نمایش داده و مدیریت می‌شوند.</p></div>
         }
       </aside>
     </div>
