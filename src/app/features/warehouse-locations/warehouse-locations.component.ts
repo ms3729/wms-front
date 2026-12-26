@@ -108,7 +108,11 @@ export class WarehouseLocationsComponent implements OnInit {
     return this.locations.filter((location) => location.floor === this.activeFloor);
   }
 
-  getZoneRestrictedCount(zoneIndex: number): number {\n    return this.getZoneLocations(zoneIndex).filter((location) => location.allowedProducts.length > 0).length;\n  }\n\n  getZoneLocations(zoneIndex: number): WarehouseLocation[] {
+  getZoneRestrictedCount(zoneIndex: number): number {
+    return this.getZoneLocations(zoneIndex).filter((location) => location.allowedProducts.length > 0).length;
+  }
+
+  getZoneLocations(zoneIndex: number): WarehouseLocation[] {
     const all = this.getFloorLocations();
     const chunkSize = Math.ceil(all.length / this.zones.length);
     return all.slice(zoneIndex * chunkSize, (zoneIndex + 1) * chunkSize);
@@ -125,7 +129,8 @@ export class WarehouseLocationsComponent implements OnInit {
   saveAllowedProducts(): void {
     if (!this.selectedLocation) return;
     this.selectedLocation.allowedProducts = this.productInput
-      .split(/[,،؛;\n]/).map((item) => item.trim())
+      .split(/[,،؛;
+]/).map((item) => item.trim())
       .filter((item, index, all) => !!item && all.indexOf(item) === index);
     this.notify('کالاهای مجاز این موقعیت ذخیره شد.');
     this.save();
