@@ -273,3 +273,12 @@
  .slot-goods-name{font-size:12px}
  .rack-cell{min-height:130px}
 }
+
+
+/* Multiple warehouse selector */
+.warehouse-header-actions{align-items:end;flex-wrap:wrap}
+.warehouse-picker{display:grid;gap:5px;min-width:170px;color:#59716e;font-size:10px;font-weight:700}
+.warehouse-picker select{min-width:170px;max-width:240px;padding:9px 11px;border:1px solid #dce6e9;border-radius:10px;background:#fff;color:#18323c;font:inherit;font-size:11px}
+.warehouse-delete{border-color:#f1d2cd;background:#fff5f3;color:#b65e52}
+.warehouse-delete:hover{border-color:#e8aaa0;background:#ffe9e5}
+@media(max-width:760px){.warehouse-header-actions{width:100%}.warehouse-picker{flex:1;min-width:100%}.warehouse-picker select{width:100%;max-width:none}}

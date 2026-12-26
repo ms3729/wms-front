@@ -1,9 +1,20 @@
 <div class="location-page" dir="rtl">
   <header class="page-header">
     <div><span class="eyebrow">مدیریت فضای فیزیکی</span><h2>لوکیشن و چیدمان انبار</h2><p>طبقات را بسازید، محل ردیف‌ها را روی نقشه رسم کنید و قفسه‌ها را جابه‌جا کنید.</p></div>
-    <div class="header-actions">
+    <div class="header-actions warehouse-header-actions">
+      <label class="warehouse-picker">انبار فعال
+        <select [ngModel]="activeWarehouseId" (ngModelChange)="selectWarehouse($event)">
+          @for (warehouse of warehouses; track warehouse.id) {
+            <option [value]="warehouse.id">{{ warehouse.name }}</option>
+          }
+        </select>
+      </label>
+      <button class="btn btn-light" type="button" (click)="addWarehouse()">＋ انبار جدید</button>
       <button class="btn btn-light" type="button" (click)="showSettings = !showSettings">⚙ مشخصات انبار</button>
-      <button class="btn btn-primary" type="button" (click)="save()">ذخیره نقشه</button>
+      @if (warehouses.length > 1) {
+        <button class="btn btn-light warehouse-delete" type="button" (click)="deleteActiveWarehouse()">حذف انبار</button>
+      }
+      <button class="btn btn-primary" type="button" (click)="save()">ذخیره تغییرات</button>
     </div>
   </header>
 

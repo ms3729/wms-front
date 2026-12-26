@@ -11,7 +11,7 @@ interface WarehouseRack { id: string; name: string; x: number; y: number; slots:
 interface WarehousePallet { id: string; name: string; x: number; y: number; goods: StoredGoods[]; }
 interface WarehouseRow { id: string; name: string; x1: number; y1: number; x2: number; y2: number; length: number; width: number; height: number; racks: WarehouseRack[]; }
 interface WarehouseFloor { id: number; name: string; rows: WarehouseRow[]; pallets: WarehousePallet[]; goods: StoredGoods[]; }
-interface WarehouseMap { name: string; length: number; width: number; height: number; floors: WarehouseFloor[]; }
+interface WarehouseMap { id: string; name: string; length: number; width: number; height: number; floors: WarehouseFloor[]; }
 interface GoodsTarget { type: 'floor' | 'pallet' | 'rack' | 'slot'; id: string; label: string; goods: StoredGoods[]; rack?: WarehouseRack; }
 
 @Component({
@@ -23,7 +23,9 @@ interface GoodsTarget { type: 'floor' | 'pallet' | 'rack' | 'slot'; id: string; 
 })
 export class WarehouseLocationsComponent implements OnInit {
   private readonly productTree = inject(ProductTreeMockService);
-  private readonly storageKey = 'wms-warehouse-location-editor-v2';
+  private readonly storageKey = 'wms-warehouse-location-editor-v3';
+  warehouses: WarehouseMap[] = [];
+  activeWarehouseId = '';
   warehouseName = 'انبار مرکزی';
   dimensions = { length: 60, width: 32, height: 8 };
   floors: WarehouseFloor[] = [];
@@ -55,28 +57,87 @@ export class WarehouseLocationsComponent implements OnInit {
 
   ngOnInit(): void {
     const saved = this.readSaved();
-    if (saved?.floors?.length) {
-      this.warehouseName = saved.name;
-      this.dimensions = { length: saved.length, width: saved.width, height: saved.height };
-      this.floors = saved.floors.map((floor) => ({
-        ...floor,
-        pallets: (floor.pallets ?? (floor as any).cases ?? []).map((pallet: any, index: number) => ({ ...pallet, name: String(pallet.name ?? '').replace('باکس', 'پالت') || 'پالت ' + (index + 1) })),
-        goods: floor.goods ?? [],
-        rows: floor.rows.map((row) => ({
-          ...row,
-          length: row.length ?? 12,
-          width: row.width ?? 2.4,
-          height: row.height ?? 6,
-          racks: row.racks.map((rack) => {
-            const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: (slot.goods ?? []).map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })), allowedProducts: slot.allowedProducts ?? [] }));
-            if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods.map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })));
-            return { ...rack, capacitySlots: rack.capacitySlots ?? 12, fifoEnabled: rack.fifoEnabled ?? true, goods: [], slots };
-          }),
-        })),
-      }));
-    } else {
-      this.floors = [this.createFloor(1)];
+    const storedWarehouses = Array.isArray(saved) ? saved : saved ? [saved] : [];
+    this.warehouses = storedWarehouses.map((warehouse, index) => this.normalizeWarehouse(warehouse, index));
+    if (!this.warehouses.length) {
+      const initial: WarehouseMap = { id: this.makeId('WH'), name: 'انبار مرکزی', length: 60, width: 32, height: 8, floors: [this.createFloor(1)] };
+      this.warehouses = [initial];
     }
+    this.loadWarehouse(this.warehouses[0]);
+    this.persistWarehouses();
+  }
+
+  get activeWarehouse(): WarehouseMap | undefined {
+    return this.warehouses.find((warehouse) => warehouse.id === this.activeWarehouseId);
+  }
+
+  addWarehouse(): void {
+    this.save();
+    const index = this.warehouses.length + 1;
+    const warehouse: WarehouseMap = {
+      id: this.makeId('WH'), name: 'انبار جدید ' + index,
+      length: 60, width: 32, height: 8, floors: [this.createFloor(1)],
+    };
+    this.warehouses.push(warehouse);
+    this.loadWarehouse(warehouse);
+    this.showSettings = true;
+    this.persistWarehouses();
+    this.notify('انبار جدید ایجاد شد. چیدمان آن مستقل از سایر انبارهاست.');
+  }
+
+  selectWarehouse(id: string): void {
+    if (!id || id === this.activeWarehouseId) return;
+    this.save();
+    const warehouse = this.warehouses.find((item) => item.id === id);
+    if (warehouse) {
+      this.loadWarehouse(warehouse);
+      this.goodsTarget = null;
+      this.showSettings = false;
+      this.drawMode = false;
+    }
+  }
+
+  deleteActiveWarehouse(): void {
+    if (this.warehouses.length <= 1) { this.notify('حداقل یک انبار باید وجود داشته باشد.'); return; }
+    if (!window.confirm('انبار «' + this.warehouseName + '» و تمام چیدمان و اطلاعات کالای آن حذف شود؟')) return;
+    this.warehouses = this.warehouses.filter((item) => item.id !== this.activeWarehouseId);
+    this.loadWarehouse(this.warehouses[0]);
+    this.persistWarehouses();
+    this.notify('انبار حذف شد.');
+  }
+
+  private loadWarehouse(warehouse: WarehouseMap): void {
+    this.activeWarehouseId = warehouse.id;
+    this.warehouseName = warehouse.name;
+    this.dimensions = { length: warehouse.length, width: warehouse.width, height: warehouse.height };
+    this.floors = warehouse.floors;
+    this.activeFloorId = this.floors[0]?.id ?? 1;
+    this.selectedRowId = null;
+    this.selectedRackId = null;
+    this.selectedSlot = null;
+    this.zoom = 1;
+  }
+
+  private normalizeWarehouse(warehouse: WarehouseMap, index: number): WarehouseMap {
+    const floors = (warehouse.floors ?? []).map((floor) => ({
+      ...floor,
+      pallets: (floor.pallets ?? (floor as any).cases ?? []).map((pallet: any, palletIndex: number) => ({ ...pallet, name: String(pallet.name ?? '').replace('باکس', 'پالت') || 'پالت ' + (palletIndex + 1) })),
+      goods: floor.goods ?? [],
+      rows: (floor.rows ?? []).map((row) => ({
+        ...row,
+        length: row.length ?? 12, width: row.width ?? 2.4, height: row.height ?? 6,
+        racks: (row.racks ?? []).map((rack) => {
+          const slots = (rack.slots ?? []).map((slot, slotIndex) => ({
+            ...slot, row: slot.row ?? 1, column: slot.column ?? slotIndex + 1,
+            goods: (slot.goods ?? []).map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })),
+            allowedProducts: slot.allowedProducts ?? [],
+          }));
+          if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods.map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })));
+          return { ...rack, capacitySlots: rack.capacitySlots ?? slots.length ?? 12, fifoEnabled: rack.fifoEnabled ?? true, goods: [], slots };
+        }),
+      })),
+    }));
+    return { ...warehouse, id: warehouse.id || 'WH-LEGACY-' + (index + 1), name: warehouse.name || 'انبار ' + (index + 1), length: warehouse.length ?? 60, width: warehouse.width ?? 32, height: warehouse.height ?? 8, floors: floors.length ? floors : [this.createFloor(1)] };
   }
 
   get activeFloor(): WarehouseFloor {
@@ -387,7 +448,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.save();
   }
   slotLocation(row: WarehouseRow, rack: WarehouseRack, slot: WarehouseSlot): string {
-    return this.activeFloor.name + ' / ' + row.name + ' / ' + rack.name + ' / سطر ' + slot.row + ' / ستون ' + slot.column;
+    return this.warehouseName + ' / ' + this.activeFloor.name + ' / ' + row.name + ' / ' + rack.name + ' / سطر ' + slot.row + ' / ستون ' + slot.column;
   }
   toggleBatchProduct(product: ProductOption): void {
     const exists = this.batchSelectedProducts.some((item) => item.code === product.code);
@@ -465,12 +526,22 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   changeZoom(delta: number): void { this.zoom = this.clamp(this.zoom + delta, 0.7, 1.4); }
   save(): void {
-    const data: WarehouseMap = { name: this.warehouseName, length: this.dimensions.length, width: this.dimensions.width, height: this.dimensions.height, floors: this.floors };
-    localStorage.setItem(this.storageKey, JSON.stringify(data));
+    const active = this.activeWarehouse;
+    if (!active) return;
+    active.name = this.warehouseName.trim() || 'انبار بدون نام';
+    active.length = Number(this.dimensions.length) || 1;
+    active.width = Number(this.dimensions.width) || 1;
+    active.height = Number(this.dimensions.height) || 1;
+    active.floors = this.floors;
+    this.persistWarehouses();
+  }
+  private persistWarehouses(): void {
+    localStorage.setItem(this.storageKey, JSON.stringify(this.warehouses));
   }
   private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], pallets: [], goods: [] }; }
   private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
-    const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
+    const warehousePrefix = this.activeWarehouseId ? this.activeWarehouseId.slice(-6) + '-' : '';
+    const rackId = warehousePrefix + 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
     return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], capacitySlots: 12, fifoEnabled: true, slots: Array.from({ length: 12 }, (_, i) => this.createRackSlot(rackId, i)) };
   }
   private createRackSlot(rackId: string, index: number): WarehouseSlot {
@@ -484,9 +555,14 @@ export class WarehouseLocationsComponent implements OnInit {
     const rect = svg.getBoundingClientRect();
     return { x: ((event.clientX - rect.left) / rect.width) * 1000, y: ((event.clientY - rect.top) / rect.height) * 600 };
   }
-  private readSaved(): WarehouseMap | null {
-    try { const raw = localStorage.getItem(this.storageKey); return raw ? JSON.parse(raw) as WarehouseMap : null; }
-    catch { return null; }
+  private readSaved(): WarehouseMap | WarehouseMap[] | null {
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      if (raw) return JSON.parse(raw) as WarehouseMap | WarehouseMap[];
+      // Migrate data saved by the previous single-warehouse version.
+      const legacy = localStorage.getItem('wms-warehouse-location-editor-v2');
+      return legacy ? JSON.parse(legacy) as WarehouseMap : null;
+    } catch { return null; }
   }
   private makeId(prefix: string): string { return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
   private clamp(value: number, min: number, max: number): number { return Math.max(min, Math.min(max, value)); }
