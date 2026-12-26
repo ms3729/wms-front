@@ -36,6 +36,7 @@ export class WarehouseLocationsComponent implements OnInit {
   drawingCurrent: { x: number; y: number } | null = null;
   private movingRack: { rowId: string; rackId: string } | null = null;
   private movingRow: { rowId: string; last: { x: number; y: number } } | null = null;
+  private resizingRow: { rowId: string; end: 1 | 2 } | null = null;
   private rackDragOffset = { x: 0, y: 0 };
 
   ngOnInit(): void {
@@ -130,6 +131,14 @@ export class WarehouseLocationsComponent implements OnInit {
     (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
   }
 
+  beginRowResize(event: PointerEvent, row: WarehouseRow, end: 1 | 2): void {
+    if (this.drawMode) return;
+    event.stopPropagation();
+    this.selectRow(row);
+    this.resizingRow = { rowId: row.id, end };
+    (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
+  }
+
   beginRackMove(event: PointerEvent, row: WarehouseRow, rack: WarehouseRack): void {
     if (this.drawMode) return;
     event.stopPropagation();
@@ -143,6 +152,30 @@ export class WarehouseLocationsComponent implements OnInit {
       this.drawingCurrent = this.mapPoint(event);
       return;
     }
+    const resizingRow = this.resizingRow;
+    if (resizingRow) {
+      const point = this.mapPoint(event);
+      const row = this.activeFloor.rows.find((item) => item.id === resizingRow.rowId);
+      if (!row) return;
+      const old = { x1: row.x1, y1: row.y1, x2: row.x2, y2: row.y2 };
+      if (resizingRow.end === 1) {
+        row.x1 = this.clamp(point.x, 0, 1000);
+        row.y1 = this.clamp(point.y, 0, 600);
+      } else {
+        row.x2 = this.clamp(point.x, 0, 1000);
+        row.y2 = this.clamp(point.y, 0, 600);
+      }
+      const oldDx = old.x2 - old.x1, oldDy = old.y2 - old.y1;
+      const oldLength2 = oldDx * oldDx + oldDy * oldDy;
+      if (oldLength2 > 0) {
+        row.racks.forEach((rack) => {
+          const t = this.clamp(((rack.x - old.x1) * oldDx + (rack.y - old.y1) * oldDy) / oldLength2, 0, 1);
+          rack.x = this.clamp(row.x1 + (row.x2 - row.x1) * t, 35, 965);
+          rack.y = this.clamp(row.y1 + (row.y2 - row.y1) * t, 35, 565);
+        });
+      }
+      return;
+    }
     const movingRow = this.movingRow;
     if (movingRow) {
       const point = this.mapPoint(event);
@@ -150,13 +183,15 @@ export class WarehouseLocationsComponent implements OnInit {
       const dy = point.y - movingRow.last.y;
       const row = this.activeFloor.rows.find((item) => item.id === movingRow.rowId);
       if (!row) return;
-      row.x1 = this.clamp(row.x1 + dx, 0, 1000);
-      row.x2 = this.clamp(row.x2 + dx, 0, 1000);
-      row.y1 = this.clamp(row.y1 + dy, 0, 600);
-      row.y2 = this.clamp(row.y2 + dy, 0, 600);
+      const minX = Math.min(row.x1, row.x2), maxX = Math.max(row.x1, row.x2);
+      const minY = Math.min(row.y1, row.y2), maxY = Math.max(row.y1, row.y2);
+      const safeDx = this.clamp(dx, -minX, 1000 - maxX);
+      const safeDy = this.clamp(dy, -minY, 600 - maxY);
+      row.x1 += safeDx; row.x2 += safeDx;
+      row.y1 += safeDy; row.y2 += safeDy;
       row.racks.forEach((rack) => {
-        rack.x = this.clamp(rack.x + dx, 35, 965);
-        rack.y = this.clamp(rack.y + dy, 35, 565);
+        rack.x = this.clamp(rack.x + safeDx, 35, 965);
+        rack.y = this.clamp(rack.y + safeDy, 35, 565);
       });
       movingRow.last = point;
       return;
@@ -170,9 +205,10 @@ export class WarehouseLocationsComponent implements OnInit {
     rack.y = this.clamp(point.y - this.rackDragOffset.y, 35, 565);
   }
   endRackMove(): void {
-    if (!this.movingRack && !this.movingRow) return;
+    if (!this.movingRack && !this.movingRow && !this.resizingRow) return;
     this.movingRack = null;
     this.movingRow = null;
+    this.resizingRow = null;
     this.save();
   }
   deleteRow(row: WarehouseRow): void {
