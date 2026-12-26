@@ -17,24 +17,52 @@
 } @else if (data) {
   <section class="kpi-grid">
     <article class="card kpi kpi-warn">
+      <div class="kpi-topline">
+        <span class="kpi-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" /><path d="M15 7h4v4" /></svg>
+        </span>
+        <span class="kpi-trend">نیازمند توجه</span>
+      </div>
       <span class="kpi-label">نزدیک نقطه سفارش</span>
-      <strong>{{ data.kpis.nearReorder }}</strong>
+      <strong>{{ data.kpis.nearReorder | number }}</strong>
       <span class="kpi-hint">کالا نیازمند تأمین</span>
+      <div class="kpi-visual"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </article>
     <article class="card kpi kpi-crit">
+      <div class="kpi-topline">
+        <span class="kpi-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 19H3L12 3Z" /><path d="M12 9v4m0 3h.01" /></svg>
+        </span>
+        <span class="kpi-trend">وضعیت فوری</span>
+      </div>
       <span class="kpi-label">وضعیت بحرانی</span>
-      <strong>{{ data.kpis.critical }}</strong>
+      <strong>{{ data.kpis.critical | number }}</strong>
       <span class="kpi-hint">موجودی برابر یا کمتر از نقطه سفارش</span>
+      <div class="kpi-visual"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </article>
-    <article class="card kpi">
+    <article class="card kpi kpi-stock">
+      <div class="kpi-topline">
+        <span class="kpi-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4v10l-8 4-8-4V7Z" /><path d="m4 7 8 4 8-4M12 11v10M8 5l8 4" /></svg>
+        </span>
+        <span class="kpi-trend">موجودی انبار</span>
+      </div>
       <span class="kpi-label">اقلام موجود در انبار</span>
       <strong>{{ data.kpis.inStockCount | number }}</strong>
       <span class="kpi-hint">از {{ data.kpis.trackedItems | number }} کالای تعریف‌شده</span>
+      <div class="kpi-progress"><span [style.width.%]="data.kpis.trackedItems ? (data.kpis.inStockCount / data.kpis.trackedItems * 100) : 0"></span></div>
     </article>
     <article class="card kpi kpi-accent">
+      <div class="kpi-topline">
+        <span class="kpi-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /><path d="M4 4v16m16-16v16" opacity=".35" /></svg>
+        </span>
+        <span class="kpi-trend">۳۰ روز اخیر</span>
+      </div>
       <span class="kpi-label">مصرف ۳۰ روز</span>
       <strong>{{ data.kpis.monthlyUsage | number }}</strong>
       <span class="kpi-hint">مجموع خروج ثبت‌شده</span>
+      <div class="kpi-visual"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </article>
   </section>
 

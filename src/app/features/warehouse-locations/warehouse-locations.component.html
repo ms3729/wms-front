@@ -68,7 +68,7 @@
             </g>
           }
           @for (row of activeFloor.rows; track row.id) {
-            <g class="row-shape" (click)="selectRow(row)">
+            <g class="row-shape" (pointerdown)="beginRowMove($event, row)" (click)="selectRow(row)">
               <line [attr.x1]="row.x1" [attr.y1]="row.y1" [attr.x2]="row.x2" [attr.y2]="row.y2"
                 stroke="#c7d8d1" stroke-width="74" stroke-linecap="round"/>
               <line [attr.x1]="row.x1" [attr.y1]="row.y1" [attr.x2]="row.x2" [attr.y2]="row.y2"
