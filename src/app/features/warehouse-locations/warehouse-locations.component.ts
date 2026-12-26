@@ -63,7 +63,7 @@ export class WarehouseLocationsComponent implements OnInit {
           ...row,
           racks: row.racks.map((rack) => {
             const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: (slot.goods ?? []).map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })), allowedProducts: slot.allowedProducts ?? [] }));
-            if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods);
+            if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods.map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })));
             return { ...rack, capacitySlots: rack.capacitySlots ?? 12, fifoEnabled: rack.fifoEnabled ?? true, goods: [], slots };
           }),
         })),
