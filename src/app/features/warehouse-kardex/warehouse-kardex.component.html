@@ -44,14 +44,60 @@
         }
       </select>
     </label>
-    <label class="field">
+    <div class="field date-field">
       <span>از تاریخ</span>
-      <input type="text" [(ngModel)]="dateFrom" placeholder="۱۴۰۳/۰۹/۰۱" dir="ltr" />
-    </label>
-    <label class="field">
+      <div class="persian-datepicker">
+        <button type="button" class="date-input" (click)="showDatePicker('from')" [attr.aria-expanded]="openDatePicker === 'from'">
+          <span>{{ dateFrom ? displayPersianDate(dateFrom) : 'انتخاب تاریخ' }}</span>
+          <span class="calendar-icon">▦</span>
+        </button>
+        @if (openDatePicker === 'from') {
+          <div class="calendar-popover" dir="rtl">
+            <div class="calendar-toolbar">
+              <button type="button" aria-label="ماه قبل" (click)="shiftCalendarMonth(-1)">‹</button>
+              <strong>{{ calendarTitle }}</strong>
+              <button type="button" aria-label="ماه بعد" (click)="shiftCalendarMonth(1)">›</button>
+            </div>
+            <div class="calendar-grid calendar-weekdays">
+              @for (weekday of calendarWeekdays; track weekday) { <span>{{ weekday }}</span> }
+            </div>
+            <div class="calendar-grid">
+              @for (day of calendarDays; track day.value) {
+                <button type="button" class="calendar-day" [class.outside-month]="!day.inMonth" [class.selected]="day.value === dateFrom" [disabled]="day.disabled" (click)="selectCalendarDate(day.value)">{{ day.label }}</button>
+              }
+            </div>
+            <button type="button" class="calendar-clear" (click)="dateFrom = ''; openDatePicker = null">پاک کردن تاریخ</button>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="field date-field">
       <span>تا تاریخ</span>
-      <input type="text" [(ngModel)]="dateTo" placeholder="۱۴۰۳/۰۹/۳۰" dir="ltr" />
-    </label>
+      <div class="persian-datepicker">
+        <button type="button" class="date-input" (click)="showDatePicker('to')" [attr.aria-expanded]="openDatePicker === 'to'">
+          <span>{{ dateTo ? displayPersianDate(dateTo) : 'انتخاب تاریخ' }}</span>
+          <span class="calendar-icon">▦</span>
+        </button>
+        @if (openDatePicker === 'to') {
+          <div class="calendar-popover" dir="rtl">
+            <div class="calendar-toolbar">
+              <button type="button" aria-label="ماه قبل" (click)="shiftCalendarMonth(-1)">‹</button>
+              <strong>{{ calendarTitle }}</strong>
+              <button type="button" aria-label="ماه بعد" (click)="shiftCalendarMonth(1)">›</button>
+            </div>
+            <div class="calendar-grid calendar-weekdays">
+              @for (weekday of calendarWeekdays; track weekday) { <span>{{ weekday }}</span> }
+            </div>
+            <div class="calendar-grid">
+              @for (day of calendarDays; track day.value) {
+                <button type="button" class="calendar-day" [class.outside-month]="!day.inMonth" [class.selected]="day.value === dateTo" [disabled]="day.disabled" (click)="selectCalendarDate(day.value)">{{ day.label }}</button>
+              }
+            </div>
+            <button type="button" class="calendar-clear" (click)="dateTo = ''; openDatePicker = null">پاک کردن تاریخ</button>
+          </div>
+        }
+      </div>
+    </div>
     <label class="field search-field">
       <span>جستجو در اسناد</span>
       <input type="search" [(ngModel)]="searchTerm" placeholder="شماره سند، شرح یا کد کالا..." />
