@@ -55,3 +55,7 @@
 .drawing-selection-line { stroke:#147b6c; stroke-width:5; stroke-linecap:round; stroke-dasharray:11 7; }
 .drawing-anchor { fill:#fff; stroke:#147b6c; stroke-width:4; }
 .map-stage.drawing .map-hint { background:#e4f4ef; border-color:#9acdbd; color:#146d5d; font-weight:800; }
+
+.row-shape { cursor: grab; touch-action: none; }
+.row-shape:active { cursor: grabbing; }
+.row-shape text { pointer-events: none; user-select: none; }
