@@ -1,0 +1,155 @@
+<div class="page-head kardex-page-head">
+  <div>
+    <div class="eyebrow">گزارش‌های موجودی</div>
+    <h2>کاردکس انبار</h2>
+    <p>گردش تعدادی و ریالی کالا به تفکیک انبار، سند و بازه زمانی.</p>
+  </div>
+  <div class="head-actions">
+    <button class="btn btn-ghost" type="button" (click)="print()">چاپ گزارش</button>
+    <button class="btn btn-primary" type="button" (click)="exportCsv()">خروجی Excel / CSV</button>
+  </div>
+</div>
+
+<section class="card filter-card">
+  <div class="filter-heading">
+    <div>
+      <h3>فیلتر گزارش</h3>
+      <p>مانده تعدادی و ریالی برای کالای انتخاب‌شده محاسبه می‌شود.</p>
+    </div>
+    <button type="button" class="text-action" (click)="resetFilters()">پاک کردن فیلترها</button>
+  </div>
+  <div class="filter-grid">
+    <label class="field">
+      <span>انبار</span>
+      <select [(ngModel)]="selectedWarehouse">
+        <option [value]="allWarehouses">{{ allWarehouses }}</option>
+        @for (warehouse of warehouses; track warehouse) {
+          <option [value]="warehouse">{{ warehouse }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span>کالا</span>
+      <select [(ngModel)]="selectedProductCode">
+        @for (product of products; track product.code) {
+          <option [value]="product.code">{{ product.name }} — {{ product.code }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span>نوع عملیات</span>
+      <select [(ngModel)]="selectedMovementType">
+        @for (type of movementTypes; track type.value) {
+          <option [value]="type.value">{{ type.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      <span>از تاریخ</span>
+      <input type="text" [(ngModel)]="dateFrom" placeholder="۱۴۰۳/۰۹/۰۱" dir="ltr" />
+    </label>
+    <label class="field">
+      <span>تا تاریخ</span>
+      <input type="text" [(ngModel)]="dateTo" placeholder="۱۴۰۳/۰۹/۳۰" dir="ltr" />
+    </label>
+    <label class="field search-field">
+      <span>جستجو در اسناد</span>
+      <input type="search" [(ngModel)]="searchTerm" placeholder="شماره سند، شرح یا کد کالا..." />
+    </label>
+  </div>
+</section>
+
+<section class="summary-grid">
+  <article class="summary-card">
+    <span class="summary-icon neutral">▤</span>
+    <div><small>تعداد اسناد</small><strong>{{ movementCount | number }}</strong></div>
+  </article>
+  <article class="summary-card">
+    <span class="summary-icon positive">↓</span>
+    <div><small>مجموع وارده</small><strong>{{ totalIncoming | number }} <small>{{ selectedProduct?.unit || 'واحد' }}</small></strong></div>
+  </article>
+  <article class="summary-card">
+    <span class="summary-icon negative">↑</span>
+    <div><small>مجموع صادره</small><strong>{{ totalOutgoing | number }} <small>{{ selectedProduct?.unit || 'واحد' }}</small></strong></div>
+  </article>
+  <article class="summary-card highlight-card">
+    <span class="summary-icon accent">▣</span>
+    <div><small>مانده نهایی</small><strong>{{ currentBalance | number }} <small>{{ selectedProduct?.unit || 'واحد' }}</small></strong><em>{{ currentBalanceValue | number }} ریال</em></div>
+  </article>
+</section>
+
+<section class="card ledger-card">
+  <header class="ledger-header">
+    <div>
+      <h3>گردش کالا</h3>
+      <p>
+        {{ selectedProduct?.name || 'کالا انتخاب نشده' }}
+        @if (selectedProduct) { <span class="mono">({{ selectedProduct.code }})</span> }
+        <span class="header-separator">•</span>
+        {{ selectedWarehouse }}
+      </p>
+    </div>
+    <span class="count-pill">{{ movementCount }} ردیف</span>
+  </header>
+
+  @if (rows.length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon">⌕</span>
+      <strong>گردشی با فیلترهای انتخاب‌شده یافت نشد</strong>
+      <p>فیلتر انبار، کالا یا بازه زمانی را تغییر دهید.</p>
+    </div>
+  } @else {
+    <div class="table-scroll">
+      <table class="kardex-table">
+        <thead>
+          <tr>
+            <th>ردیف</th>
+            <th>تاریخ</th>
+            <th>شماره سند</th>
+            <th>نوع عملیات</th>
+            <th class="description-col">شرح</th>
+            <th>وارده</th>
+            <th>صادره</th>
+            <th>مانده</th>
+            <th>نرخ واحد (ریال)</th>
+            <th>ارزش مانده (ریال)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows; track row.id; let i = $index) {
+            <tr>
+              <td class="row-index">{{ i + 1 }}</td>
+              <td class="date-cell" dir="ltr">{{ row.date }}</td>
+              <td class="document-cell" dir="ltr">{{ row.documentNumber }}</td>
+              <td><span class="movement-badge" [class.in]="movementTone(row.documentType) === 'in'" [class.out]="movementTone(row.documentType) === 'out'">{{ movementTypeLabel(row.documentType) }}</span></td>
+              <td class="description-cell">{{ row.description }}</td>
+              <td class="number-cell incoming">{{ row.quantityIn ? (row.quantityIn | number) : '—' }}</td>
+              <td class="number-cell outgoing">{{ row.quantityOut ? (row.quantityOut | number) : '—' }}</td>
+              <td class="number-cell balance-cell">{{ row.balance | number }} {{ selectedProduct?.unit || '' }}</td>
+              <td class="number-cell">{{ row.unitCost | number }}</td>
+              <td class="number-cell value-cell">{{ row.balanceValue | number }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="5">جمع گردش / مانده نهایی</td>
+            <td class="number-cell incoming">{{ totalIncoming | number }}</td>
+            <td class="number-cell outgoing">{{ totalOutgoing | number }}</td>
+            <td class="number-cell balance-cell">{{ currentBalance | number }}</td>
+            <td>—</td>
+            <td class="number-cell value-cell">{{ currentBalanceValue | number }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <footer class="ledger-footer">
+      <span>مانده به ترتیب تاریخ اسناد محاسبه شده است.</span>
+      <span>واحد مبالغ: ریال</span>
+    </footer>
+  }
+</section>
+
+@if (toast) {
+  <div class="toast">{{ toast }}</div>
+}

@@ -23,6 +23,7 @@ export class AppComponent {
     { prefix: '/goods-exit-request', group: 'تامین کنندگان و انبار', title: 'درخواست خروج کالا' },
     { prefix: '/goods-warehouse-request', group: 'تامین کنندگان و انبار', title: 'درخواست کالا از انبار' },
     { prefix: '/warehouse-receipt', group: 'تامین کنندگان و انبار', title: 'رسید انبار' },
+    { prefix: '/warehouse-kardex', group: 'تامین کنندگان و انبار', title: 'کاردکس انبار' },
     { prefix: '/measurement-units', group: 'اطلاعات پایه', title: 'واحدهای شمارش' },
     { prefix: '/warehouse-locations', group: 'اطلاعات پایه', title: 'لوکیشن انبار' },
   ];
