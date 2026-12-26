@@ -1090,3 +1090,49 @@ a {
     height: 54px;
   }
 }
+
+
+/* Shiprova-inspired Harbour palette */
+:root {
+  color-scheme: light;
+  --bg:#f2f6f7; --bg-deep:#e7eef0;
+  --surface:#fff; --surface-solid:#fff; --surface-2:#f7fafb; --surface-3:#edf2f4;
+  --ink:#142b35; --ink-soft:#667b83;
+  --line:rgba(25,55,66,.09); --line-strong:rgba(25,55,66,.16);
+  --accent:#0e9488; --accent-hover:#08786f; --accent-soft:rgba(14,148,136,.10); --accent-glow:rgba(14,148,136,.22);
+  --cyan:#278fa8; --emerald:#159b79; --emerald-soft:rgba(21,155,121,.10);
+  --amber:#e3a23a; --amber-soft:rgba(227,162,58,.13); --rose:#d65b69; --rose-soft:rgba(214,91,105,.09);
+  --sidebar-bg:#102a35; --sidebar-ink:#e7f1f3; --sidebar-muted:#9ab0b7;
+  --sidebar-line:rgba(202,224,229,.10); --sidebar-hover:rgba(226,245,246,.07); --sidebar-active:rgba(14,148,136,.22);
+  --gradient-accent:linear-gradient(135deg,#13a797 0%,#087b78 100%);
+  --radius:16px; --radius-sm:11px; --radius-xs:8px;
+  --shadow:0 2px 6px rgba(18,49,59,.035),0 14px 34px -22px rgba(18,49,59,.22);
+  --shadow-sm:0 5px 16px -10px rgba(18,49,59,.18); --shadow-lg:0 28px 60px -26px rgba(9,32,42,.35);
+  --font:'Vazirmatn','Plus Jakarta Sans','Segoe UI',Tahoma,sans-serif;
+  --sidebar:264px; --topbar:68px;
+}
+body{background:var(--bg);color:var(--ink)}
+.app-shell{background:var(--bg)}
+.sidebar{background:linear-gradient(180deg,#102d38 0%,#102631 100%);border-left:1px solid rgba(183,218,222,.10);padding:22px 15px 18px}
+.brand{padding:5px 9px 13px;gap:11px}
+.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#20b8a5,#087a78);box-shadow:0 7px 18px rgba(8,148,136,.24)}
+.brand h1{font-size:14px;letter-spacing:-.02em}
+.nav{gap:4px}
+.nav-section{margin:17px 11px 7px;color:#77949c;font-size:10px;letter-spacing:.08em}
+.nav a,.menu-header{min-height:42px;padding:7px 10px;border-radius:11px;font-size:12.5px}
+.nav-ico{width:30px;height:30px;border-radius:9px;background:rgba(222,244,245,.07);color:#c6d9dc}
+.nav a.active{color:#fff;background:linear-gradient(90deg,rgba(17,161,146,.26),rgba(17,161,146,.10));border-color:rgba(72,198,181,.13);box-shadow:inset -2px 0 #28b6a4}
+.nav a.active .nav-ico{background:#11998e;color:#fff}
+.sidebar-footer{border-radius:13px;background:rgba(222,244,245,.055);border-color:rgba(222,244,245,.09)}
+.avatar{background:linear-gradient(145deg,#1aa99b,#087b78)}
+.topbar{height:var(--topbar);padding:0 28px;background:rgba(255,255,255,.92);border-bottom:1px solid rgba(25,55,66,.08);box-shadow:0 3px 14px rgba(25,55,66,.025)}
+.crumb{font-size:12px}.topbar-user{gap:10px;font-size:12px}.content{padding:27px 30px 34px}
+.card,.panel,.settings-panel,.floor-workspace{border-radius:var(--radius);border-color:var(--line);box-shadow:var(--shadow)}
+.btn,.chip,.pager-btn{transition:all .18s ease}
+.btn-primary,.btn.btn-primary{background:var(--gradient-accent);color:#fff;border:1px solid transparent;box-shadow:0 6px 15px rgba(14,148,136,.16)}
+.btn-primary:hover,.btn.btn-primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.btn-ghost,.btn-light{border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:rgba(14,148,136,.55)!important;box-shadow:0 0 0 3px rgba(14,148,136,.10)}
+table th{background:#f4f8f9}
+@media(max-width:1100px){.content{padding:22px}}
+@media(max-width:640px){.content{padding:16px 13px 22px}}
