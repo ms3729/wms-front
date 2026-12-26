@@ -203,3 +203,40 @@
 .row-dimensions label{display:grid;gap:6px;color:#59716e;font-size:10px}
 .row-dimensions input{width:100%;min-width:0;padding:8px;border:1px solid #d5e2e0;border-radius:7px;background:#fff;font:inherit;color:#18323c}
 @media(max-width:480px){.row-dimensions{grid-template-columns:1fr}}
+
+
+/* Responsive full-width row/rack workspace: no side inspector or horizontal rack scrolling */
+.map-and-details{display:flex;flex-direction:column;min-width:0}
+.map-stage{width:100%;border-left:0;border-bottom:1px solid #e4ecef}
+.row-inspector{width:100%;min-width:0;padding:20px 22px;background:#fff}
+.row-inspector,.row-inspector *{box-sizing:border-box}
+.row-inspector .inspector-head{flex-wrap:wrap}
+.row-inspector .inspector-head>div:first-child{min-width:0}
+.row-inspector .inspector-head strong{overflow-wrap:anywhere}
+.row-rack-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;max-height:none;overflow:visible;padding:2px}
+.rack-overview-card{width:100%;min-width:0;max-width:100%;flex:none;white-space:normal;overflow-wrap:anywhere}
+.rack-overview-card .rack-side-title{min-width:0;gap:8px}
+.rack-overview-card .rack-side-title>span{min-width:0;overflow-wrap:anywhere}
+.rack-front-preview{min-width:0}
+.rack-card-action{white-space:normal;line-height:1.8}
+.rack-cell-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rack-cell-wrap,.rack-cell{min-width:0}
+.rack-cell{height:100%;min-height:110px;white-space:normal;overflow-wrap:anywhere}
+.goods-place-label{white-space:normal;overflow-wrap:anywhere;line-height:1.7}
+.goods-place-label small{overflow-wrap:anywhere}
+.row-dimensions{max-width:680px}
+@media(max-width:760px){
+  .map-stage{min-height:430px}
+  .row-inspector{padding:16px}
+  .row-rack-strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+  .rack-cell-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .row-inspector{padding:12px}
+  .row-inspector .inspector-head{align-items:flex-start;flex-direction:column}
+  .row-inspector .inspector-actions{width:100%;justify-content:space-between;flex-wrap:wrap}
+  .row-rack-strip{grid-template-columns:minmax(0,1fr)}
+  .rack-cell-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rack-capacity-panel{align-items:stretch}
+  .rack-capacity-panel label{min-width:0;flex:1}
+}
