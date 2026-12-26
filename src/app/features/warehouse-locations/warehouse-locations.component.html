@@ -50,7 +50,7 @@
           <button type="button" (click)="changeZoom(-.1)" aria-label="کوچک‌نمایی">－</button>
           <button type="button" (click)="zoom = 1" aria-label="بازنشانی بزرگ‌نمایی">⛶</button>
         </div>
-        <div class="map-hint">{{ drawMode ? 'برای رسم، روی نقشه بکشید' : 'ردیف را انتخاب کنید؛ باکس‌ها و قفسه‌ها قابل انتخاب هستند' }}</div>
+        <div class="map-hint">{{ drawMode ? 'برای رسم، روی نقشه بکشید' : 'ردیف را انتخاب کنید؛ پالت‌ها را با Drag & Drop جابه‌جا کنید' }}</div>
         <svg class="floor-map" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"
           [style.transform]="'scale(' + zoom + ')'"
           (pointerdown)="onMapPointerDown($event)"
@@ -70,7 +70,7 @@
             </g>
           }
           @for (pallet of activeFloor.pallets; track pallet.id) {
-            <g class="pallet-object" (pointerdown)="beginPalletMove($event, pallet)" (click)="openGoodsEditor('pallet', pallet, pallet.name)" role="button">
+            <g class="pallet-object" (pointerdown)="beginPalletMove($event, pallet)" (click)="openPalletEditor(pallet)" role="button">
               <rect [attr.x]="pallet.x - 48" [attr.y]="pallet.y - 31" width="96" height="62" rx="6" class="pallet-base"/>
               <path [attr.d]="'M ' + (pallet.x - 38) + ' ' + (pallet.y - 19) + ' V ' + (pallet.y + 19) + ' M ' + pallet.x + ' ' + (pallet.y - 19) + ' V ' + (pallet.y + 19) + ' M ' + (pallet.x + 38) + ' ' + (pallet.y - 19) + ' V ' + (pallet.y + 19)" class="pallet-slats"/>
               <text [attr.x]="pallet.x" [attr.y]="pallet.y + 4" text-anchor="middle" class="pallet-label">{{ pallet.name }}</text>
