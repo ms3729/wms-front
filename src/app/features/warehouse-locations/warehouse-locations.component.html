@@ -77,7 +77,7 @@
                     </button>
                   }
                 </div>
-                <div class="zone-foot"><span>کالاهای مجاز</span><strong>{{ getZoneLocations(zoneIndex).filter(l => l.allowedProducts.length).length }} / {{ getZoneLocations(zoneIndex).length }}</strong></div>
+                <div class="zone-foot"><span>کالاهای مجاز</span><strong>{{ getZoneRestrictedCount(zoneIndex) }} / {{ getZoneLocations(zoneIndex).length }}</strong></div>
               </section>
             }
           </div>
