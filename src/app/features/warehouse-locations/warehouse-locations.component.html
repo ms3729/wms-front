@@ -82,26 +82,24 @@
           <div class="rack-row">
             <div class="row-label">ردیف {{ row.number }}</div>
             <div class="rack-list">
-              @for (rack of [].constructor(row.racks); track $index; let rackIndex = $index) {
+              @for (rackIndex of [].constructor(row.racks); track $index; let rackIndex = $index) {
                 <div class="rack">
                   <div class="rack-label">قفسه {{ rackIndex + 1 }}</div>
                   <div class="levels">
-                    @for (level of [].constructor(levelsPerRack); track $index; let levelIndex = $index) {
-                      @let locId = 'R' + (row.number < 10 ? '0' : '') + row.number + '-S' + (rackIndex + 1 < 10 ? '0' : '') + (rackIndex + 1) + '-L' + (levelIndex + 1 < 10 ? '0' : '') + (levelIndex + 1);
-                      @let location = locations.find(item => item.id === locId);
+                    @for (location of getRackLocations(row.number, rackIndex + 1); track location.id) {
                       <button type="button" class="location-cell"
-                        [class.selected]="selectedLocation?.id === locId"
-                        [class.restricted]="(location?.allowedProducts?.length ?? 0) > 0"
-                        (click)="location && selectLocation(location)"
-                        [attr.aria-label]="'موقعیت ' + locId">
-                        <span>{{ levelIndex + 1 }}</span>
-                        @if ((location?.allowedProducts?.length ?? 0) > 0) { <i></i> }
+                        [class.selected]="selectedLocation?.id === location.id"
+                        [class.restricted]="location.allowedProducts.length > 0"
+                        (click)="selectLocation(location)"
+                        [attr.aria-label]="'موقعیت ' + location.id">
+                        <span>{{ location.level }}</span>
+                        @if (location.allowedProducts.length > 0) { <i></i> }
                       </button>
                     }
                   </div>
                 </div>
               }
-            </div>
+            </div>            </div>
           </div>
         }
         <div class="plan-legend">
