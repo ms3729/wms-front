@@ -115,10 +115,12 @@ export class WarehouseKardexComponent {
 
   get filteredMovements(): KardexMovement[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
+    const from = this.normalizeDate(this.dateFrom);
+    const to = this.normalizeDate(this.dateTo);
     return this.scopedMovements
       .filter((movement) => this.selectedMovementType === 'all' || movement.documentType === this.selectedMovementType)
-      .filter((movement) => !this.dateFrom || movement.date >= this.dateFrom)
-      .filter((movement) => !this.dateTo || movement.date <= this.dateTo)
+      .filter((movement) => !from || movement.date >= from)
+      .filter((movement) => !to || movement.date <= to)
       .filter((movement) => !term || [movement.documentNumber, movement.productCode, movement.productName, movement.description, movement.warehouse]
         .some((value) => value.toLocaleLowerCase().includes(term)));
   }
@@ -137,7 +139,8 @@ export class WarehouseKardexComponent {
   }
 
   get closingRow(): KardexRow | undefined {
-    const eligibleRows = this.allRows.filter((row) => !this.dateTo || row.date <= this.dateTo);
+    const to = this.normalizeDate(this.dateTo);
+    const eligibleRows = this.allRows.filter((row) => !to || row.date <= to);
     return eligibleRows[eligibleRows.length - 1];
   }
 
@@ -192,6 +195,12 @@ export class WarehouseKardexComponent {
 
   print(): void {
     window.print();
+  }
+
+  private normalizeDate(value: string): string {
+    return value.replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+      .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+      .replace(/-/g, '/').trim();
   }
 
   private loadWarehouses(): void {
