@@ -66,6 +66,103 @@ export class WarehouseKardexComponent {
   dateFrom = '';
   dateTo = '';
   toast = '';
+  openDatePicker: 'from' | 'to' | null = null;
+  calendarYear = 1403;
+  calendarMonth = 1;
+  readonly calendarWeekdays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+  private readonly persianPartsFormatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
+    year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC',
+  });
+  private readonly persianMonthFormatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    month: 'long', timeZone: 'UTC',
+  });
+  private readonly persianNumberFormatter = new Intl.NumberFormat('fa-IR');
+
+  get calendarTitle(): string {
+    return `${this.persianMonthFormatter.format(this.persianMonthStart(this.calendarYear, this.calendarMonth))} ${this.persianNumberFormatter.format(this.calendarYear)}`;
+  }
+
+  get calendarDays(): { value: string; label: string; inMonth: boolean; disabled: boolean }[] {
+    const firstDay = this.persianMonthStart(this.calendarYear, this.calendarMonth);
+    const offset = (firstDay.getUTCDay() + 1) % 7;
+    const start = new Date(firstDay.getTime() - offset * 86400000);
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(start.getTime() + index * 86400000);
+      const parts = this.getPersianDateParts(date);
+      const value = this.formatDate(parts.year, parts.month, parts.day);
+      return {
+        value,
+        label: this.persianNumberFormatter.format(parts.day),
+        inMonth: parts.year === this.calendarYear && parts.month === this.calendarMonth,
+        disabled: this.isCalendarDayDisabled(value),
+      };
+    });
+  }
+
+  showDatePicker(which: 'from' | 'to'): void {
+    if (this.openDatePicker === which) {
+      this.openDatePicker = null;
+      return;
+    }
+    this.openDatePicker = which;
+    const currentValue = which === 'from' ? this.dateFrom : this.dateTo;
+    const referenceValue = currentValue || (which === 'from' ? this.dateTo : this.dateFrom);
+    const parts = referenceValue ? this.parseDate(referenceValue) : this.getPersianDateParts(new Date());
+    const initial = parts ?? this.getPersianDateParts(new Date());
+    this.calendarYear = initial.year;
+    this.calendarMonth = initial.month;
+  }
+
+  shiftCalendarMonth(delta: number): void {
+    this.calendarMonth += delta;
+    if (this.calendarMonth < 1) {
+      this.calendarMonth = 12;
+      this.calendarYear--;
+    } else if (this.calendarMonth > 12) {
+      this.calendarMonth = 1;
+      this.calendarYear++;
+    }
+  }
+
+  selectCalendarDate(value: string): void {
+    if (!this.openDatePicker || this.isCalendarDayDisabled(value)) return;
+    if (this.openDatePicker === 'from') this.dateFrom = value;
+    else this.dateTo = value;
+    this.openDatePicker = null;
+  }
+
+  private isCalendarDayDisabled(value: string): boolean {
+    const from = this.normalizeDate(this.dateFrom);
+    const to = this.normalizeDate(this.dateTo);
+    return this.openDatePicker === 'from' ? !!to && value > to
+      : this.openDatePicker === 'to' ? !!from && value < from : false;
+  }
+
+  private persianMonthStart(year: number, month: number): Date {
+    const approximate = Date.UTC(year + 621, 2, 20) + (month - 1) * 31 * 86400000;
+    for (let offset = -40; offset <= 40; offset++) {
+      const candidate = new Date(approximate + offset * 86400000);
+      const parts = this.getPersianDateParts(candidate);
+      if (parts.year === year && parts.month === month && parts.day === 1) return candidate;
+    }
+    return new Date(approximate);
+  }
+
+  private getPersianDateParts(date: Date): { year: number; month: number; day: number } {
+    const parts = this.persianPartsFormatter.formatToParts(date);
+    const value = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+    return { year: value('year'), month: value('month'), day: value('day') };
+  }
+
+  private parseDate(value: string): { year: number; month: number; day: number } | null {
+    const match = this.normalizeDate(value).match(/^(\\d{3,4})\\/(\\d{1,2})\\/(\\d{1,2})$/);
+    return match ? { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) } : null;
+  }
+
+  private formatDate(year: number, month: number, day: number): string {
+    return `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+  }
+
 
   // Demo ledger rows; replace this collection with the inventory movement API.
   movements: KardexMovement[] = [
