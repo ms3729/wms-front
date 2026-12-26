@@ -148,3 +148,40 @@
 
 .exact-location { margin:8px 0 0; padding:8px 10px; border-radius:8px; background:#f0f7f2; color:#39765e; font-size:10px; }
 .goods-place-label small { display:block; width:100%; color:#668777; font-family:'Inter','Vazirmatn',sans-serif; font-size:7px; direction:ltr; text-align:center; }
+
+
+/* Shiprova-inspired warehouse planning surface */
+:host{color:#18323c}
+.location-page{color:#18323c}
+.eyebrow{color:#0e9488;letter-spacing:.06em}
+.page-header h2{color:#142b35;font-size:25px;letter-spacing:-.04em}
+.page-header p{color:#71858c}
+.btn{border-radius:10px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.btn-primary{background:linear-gradient(135deg,#13a797,#087b78);box-shadow:0 6px 16px rgba(14,148,136,.16)}
+.btn-light{border-color:#dfe8eb;background:#fff;color:#506a73}
+.btn-light:hover{border-color:#9acdc5;background:#f3faf9;color:#087b78}
+.settings-panel,.floor-workspace{border-color:#e1e9ec;box-shadow:0 10px 30px rgba(18,49,59,.045);border-radius:17px}
+.settings-grid input{border-color:#dce6e9;border-radius:9px}
+.stats{gap:12px}
+.stats>div{border-color:#e3ebee;border-radius:14px;box-shadow:0 4px 14px rgba(18,49,59,.025)}
+.stat-icon{background:#e8f5f2;color:#0d9488;border-radius:10px}
+.stat-icon.green{background:#eaf6ef;color:#19936f}
+.floor-workspace{overflow:hidden}
+.workspace-head{padding:18px 20px}
+.workspace-head strong{color:#17333d;font-size:14px}
+.floor-tabs{background:#fbfdfd;border-bottom-color:#e7eef0}
+.floor-tabs button{border-color:#e1e9ec;color:#6b8088}
+.floor-tabs button.active{background:#e9f6f3;border-color:#9fd2c8;color:#087b78}
+.map-stage{background:#f5f9fa;border-left-color:#e4ecef}
+.map-hint,.map-controls button{border-color:#dce7ea;box-shadow:0 3px 10px rgba(18,49,59,.04)}
+.row-inspector{background:#fff}
+.rack-side{border-color:#e1eaec;border-radius:12px;background:#fbfdfd}
+.rack-face{border-color:#a9bdc1;border-top-color:#e6a14a;background:#edf3f4}
+.shelf-slot,.rack-cell{border-color:#d8e4e6;border-radius:7px}
+.rack-cell.has-products{background:#eaf7f1;border-color:#8bc9aa}
+.rack-cell:hover{border-color:#0e9488;box-shadow:0 0 0 3px rgba(14,148,136,.10)}
+.goods-location-badge,.exact-location{background:#e9f6f3;color:#087b78}
+.batch-product.selected{border-color:#80c8b7;background:#eff9f6}
+.pallet-base{fill:#d5a35f;stroke:#9b6b36}
+.pallet-slats{stroke:#9b6b36}
+@media(max-width:760px){.page-header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}}
