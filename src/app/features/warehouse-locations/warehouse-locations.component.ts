@@ -115,6 +115,11 @@ export class WarehouseLocationsComponent implements OnInit {
     localStorage.setItem(this.storageKey, JSON.stringify(config));
   }
 
+  getRackLocations(row: number, rack: number): WarehouseLocation[] {
+    return this.locations.filter((location) => location.row === row && location.rack === rack)
+      .sort((a, b) => a.level - b.level);
+  }
+
   get locationCount(): number {
     return this.locations.length;
   }
