@@ -21,7 +21,7 @@
 
   <section class="stats">
     <div><span class="stat-icon">▦</span><small>تعداد طبقات</small><strong>{{ floors.length }}</strong></div>
-    <div><span class="stat-icon">▤</span><small>تعداد ردیف‌ها</small><strong>{{ floors.reduce((sum, floor) => sum + floor.rows.length, 0) }}</strong></div>
+    <div><span class="stat-icon">▤</span><small>تعداد ردیف‌ها</small><strong>{{ totalRows }}</strong></div>
     <div><span class="stat-icon">▥</span><small>تعداد قفسه‌ها</small><strong>{{ totalRacks }}</strong></div>
     <div><span class="stat-icon">⌗</span><small>موقعیت‌های کالا</small><strong>{{ totalSlots }}</strong></div>
     <div><span class="stat-icon green">✓</span><small>موقعیت‌های دارای کالای مجاز</small><strong>{{ restrictedSlots }}</strong></div>
