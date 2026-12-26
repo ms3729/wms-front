@@ -35,6 +35,7 @@ export class WarehouseLocationsComponent implements OnInit {
   private pointerStart: { x: number; y: number } | null = null;
   drawingCurrent: { x: number; y: number } | null = null;
   private movingRack: { rowId: string; rackId: string } | null = null;
+  private movingRow: { rowId: string; last: { x: number; y: number } } | null = null;
   private rackDragOffset = { x: 0, y: 0 };
 
   ngOnInit(): void {
@@ -121,6 +122,14 @@ export class WarehouseLocationsComponent implements OnInit {
     this.save();
     this.notify('ردیف و چهار قفسه اولیه ایجاد شد. قفسه‌ها را می‌توانید جابه‌جا کنید.');
   }
+  beginRowMove(event: PointerEvent, row: WarehouseRow): void {
+    if (this.drawMode) return;
+    event.stopPropagation();
+    this.selectRow(row);
+    this.movingRow = { rowId: row.id, last: this.mapPoint(event) };
+    (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
+  }
+
   beginRackMove(event: PointerEvent, row: WarehouseRow, rack: WarehouseRack): void {
     if (this.drawMode) return;
     event.stopPropagation();
@@ -134,6 +143,23 @@ export class WarehouseLocationsComponent implements OnInit {
       this.drawingCurrent = this.mapPoint(event);
       return;
     }
+    if (this.movingRow) {
+      const point = this.mapPoint(event);
+      const dx = point.x - this.movingRow.last.x;
+      const dy = point.y - this.movingRow.last.y;
+      const row = this.activeFloor.rows.find((item) => item.id === this.movingRow?.rowId);
+      if (!row) return;
+      row.x1 = this.clamp(row.x1 + dx, 0, 1000);
+      row.x2 = this.clamp(row.x2 + dx, 0, 1000);
+      row.y1 = this.clamp(row.y1 + dy, 0, 600);
+      row.y2 = this.clamp(row.y2 + dy, 0, 600);
+      row.racks.forEach((rack) => {
+        rack.x = this.clamp(rack.x + dx, 35, 965);
+        rack.y = this.clamp(rack.y + dy, 35, 565);
+      });
+      this.movingRow.last = point;
+      return;
+    }
     if (!this.movingRack) return;
     const point = this.mapPoint(event);
     const row = this.activeFloor.rows.find((item) => item.id === this.movingRack?.rowId);
@@ -143,8 +169,9 @@ export class WarehouseLocationsComponent implements OnInit {
     rack.y = this.clamp(point.y - this.rackDragOffset.y, 35, 565);
   }
   endRackMove(): void {
-    if (!this.movingRack) return;
+    if (!this.movingRack && !this.movingRow) return;
     this.movingRack = null;
+    this.movingRow = null;
     this.save();
   }
   deleteRow(row: WarehouseRow): void {
