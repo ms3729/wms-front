@@ -304,7 +304,8 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   removeStoredGoods(goodsId: string): void {
     if (!this.goodsTarget) return;
-    const index = this.goodsTarget.goods.findIndex((item) => item.id === goodsId);\n    if (index >= 0) this.goodsTarget.goods.splice(index, 1);
+    const index = this.goodsTarget.goods.findIndex((item) => item.id === goodsId);
+    if (index >= 0) this.goodsTarget.goods.splice(index, 1);
     this.save();
   }
   openSlot(slot: WarehouseSlot): void {
