@@ -97,8 +97,8 @@
               <g class="rack-object" [class.rack-selected]="selectedRackId === rack.id"
                 (pointerdown)="beginRackMove($event, row, rack)" (click)="selectRack(row, rack)">
                 <rect [attr.x]="rack.x - 39" [attr.y]="rack.y - 26" width="78" height="52" rx="8"
-                  [attr.fill]="selectedRowId === row.id ? '#d8efea' : '#ffffff'"
-                  [attr.stroke]="selectedRowId === row.id ? '#3d9288' : '#9eb6ad'" stroke-width="2"/>
+                  [attr.fill]="selectedRackId === rack.id ? '#d8efea' : '#ffffff'"
+                  [attr.stroke]="selectedRackId === rack.id ? '#3d9288' : '#9eb6ad'" stroke-width="2"/>
                 <path [attr.d]="'M ' + (rack.x - 30) + ' ' + (rack.y - 9) + ' H ' + (rack.x + 30) + ' M ' + (rack.x - 30) + ' ' + (rack.y + 8) + ' H ' + (rack.x + 30)" stroke="#8ca79e" stroke-width="3"/>
                 <text [attr.x]="rack.x" [attr.y]="rack.y + 3" text-anchor="middle" class="rack-label">{{ rack.name }}</text>
                 <circle [attr.cx]="rack.x + 29" [attr.cy]="rack.y - 17" r="5" fill="#42a58f"/>
