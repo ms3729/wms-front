@@ -120,3 +120,7 @@
 .case-goods-card>div>strong { color:#43584f; font-size:10px; }
 .case-goods-card>div>small { color:#8c9a92; font-size:8px; }
 .case-product-label { color:#4f6e5e; font-family:'Inter','Vazirmatn',sans-serif; font-size:8px; overflow-wrap:anywhere; }
+
+.case-goods-count { fill:#326b4d; font-family:'Inter','Vazirmatn',sans-serif; font-size:10px; font-weight:700; }
+.case-card-actions { display:flex; flex-direction:column; gap:5px; }
+.case-card-actions .delete-row-btn { padding:5px 7px; font-size:8px; }
