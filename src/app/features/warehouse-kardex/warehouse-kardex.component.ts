@@ -93,35 +93,39 @@ export class WarehouseKardexComponent {
     return this.products.find((product) => product.code === this.selectedProductCode);
   }
 
-  get filteredMovements(): KardexMovement[] {
-    const term = this.searchTerm.trim().toLocaleLowerCase();
+  get scopedMovements(): KardexMovement[] {
     return this.movements
-      .filter((movement) => !this.selectedProductCode || movement.productCode === this.selectedProductCode)
+      .filter((movement) => this.selectedProductCode && movement.productCode === this.selectedProductCode)
       .filter((movement) => this.selectedWarehouse === this.allWarehouses || movement.warehouse === this.selectedWarehouse)
-      .filter((movement) => this.selectedMovementType === 'all' || movement.documentType === this.selectedMovementType)
-      .filter((movement) => !this.dateFrom || movement.date >= this.dateFrom)
-      .filter((movement) => !this.dateTo || movement.date <= this.dateTo)
-      .filter((movement) => !term || [
-        movement.documentNumber, movement.productCode, movement.productName,
-        movement.description, movement.warehouse,
-      ].some((value) => value.toLocaleLowerCase().includes(term)))
       .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
   }
 
-  get rows(): KardexRow[] {
+  get allRows(): KardexRow[] {
     let balance = 0;
-    return this.filteredMovements.map((movement) => {
-      balance += movement.quantityIn - movement.quantityOut;
+    let balanceValue = 0;
+    return this.scopedMovements.map((movement) => {
+      const averageCost = balance > 0 ? balanceValue / balance : movement.unitCost;
       const incomingValue = movement.quantityIn * movement.unitCost;
-      const outgoingValue = movement.quantityOut * movement.unitCost;
-      return {
-        ...movement,
-        balance,
-        incomingValue,
-        outgoingValue,
-        balanceValue: balance * movement.unitCost,
-      };
+      const outgoingValue = movement.quantityOut * averageCost;
+      balance += movement.quantityIn - movement.quantityOut;
+      balanceValue += incomingValue - outgoingValue;
+      return { ...movement, balance, incomingValue, outgoingValue, balanceValue };
     });
+  }
+
+  get filteredMovements(): KardexMovement[] {
+    const term = this.searchTerm.trim().toLocaleLowerCase();
+    return this.scopedMovements
+      .filter((movement) => this.selectedMovementType === 'all' || movement.documentType === this.selectedMovementType)
+      .filter((movement) => !this.dateFrom || movement.date >= this.dateFrom)
+      .filter((movement) => !this.dateTo || movement.date <= this.dateTo)
+      .filter((movement) => !term || [movement.documentNumber, movement.productCode, movement.productName, movement.description, movement.warehouse]
+        .some((value) => value.toLocaleLowerCase().includes(term)));
+  }
+
+  get rows(): KardexRow[] {
+    const visibleIds = new Set(this.filteredMovements.map((movement) => movement.id));
+    return this.allRows.filter((row) => visibleIds.has(row.id));
   }
 
   get totalIncoming(): number {
@@ -132,14 +136,16 @@ export class WarehouseKardexComponent {
     return this.filteredMovements.reduce((sum, movement) => sum + movement.quantityOut, 0);
   }
 
+  get closingRow(): KardexRow | undefined {
+    return this.allRows.filter((row) => !this.dateTo || row.date <= this.dateTo).at(-1);
+  }
+
   get currentBalance(): number {
-    const openingAndMovements = this.filteredMovements.reduce((sum, movement) => sum + movement.quantityIn - movement.quantityOut, 0);
-    return openingAndMovements;
+    return this.closingRow?.balance ?? 0;
   }
 
   get currentBalanceValue(): number {
-    const latest = this.rows[this.rows.length - 1];
-    return latest?.balanceValue ?? 0;
+    return this.closingRow?.balanceValue ?? 0;
   }
 
   get movementCount(): number {
@@ -158,7 +164,7 @@ export class WarehouseKardexComponent {
 
   resetFilters(): void {
     this.selectedWarehouse = this.allWarehouses;
-    this.selectedProductCode = '';
+    this.selectedProductCode = this.products[0]?.code ?? '';
     this.selectedMovementType = 'all';
     this.searchTerm = '';
     this.dateFrom = '';
