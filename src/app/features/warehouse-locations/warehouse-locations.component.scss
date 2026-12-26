@@ -113,3 +113,10 @@
 .batch-action-row>span { margin-inline-start:auto; color:#7e9086; font-size:9px; }
 .batch-action-row button:disabled { opacity:.45; cursor:not-allowed; }
 @media(max-width:760px) { .rack-side-list { grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); }.floor-goods-head { align-items:flex-start; flex-direction:column; }.batch-action-row>span { margin-inline-start:0; } }
+
+.case-goods-section { margin-top:15px; padding-top:13px; border-top:1px solid #e8eeea; }
+.case-goods-section>strong { display:block; margin-bottom:9px; color:#40564c; font-size:11px; }
+.case-goods-card>div { display:grid; gap:4px; min-width:0; flex:1; }
+.case-goods-card>div>strong { color:#43584f; font-size:10px; }
+.case-goods-card>div>small { color:#8c9a92; font-size:8px; }
+.case-product-label { color:#4f6e5e; font-family:'Inter','Vazirmatn',sans-serif; font-size:8px; overflow-wrap:anywhere; }
