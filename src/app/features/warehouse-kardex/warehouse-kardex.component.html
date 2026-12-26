@@ -14,7 +14,7 @@
   <div class="filter-heading">
     <div>
       <h3>فیلتر گزارش</h3>
-      <p>برای مشاهده مانده صحیح، یک کالا را انتخاب کنید.</p>
+      <p>مانده تعدادی و ریالی برای کالای انتخاب‌شده محاسبه می‌شود.</p>
     </div>
     <button type="button" class="text-action" (click)="resetFilters()">پاک کردن فیلترها</button>
   </div>
@@ -31,7 +31,6 @@
     <label class="field">
       <span>کالا</span>
       <select [(ngModel)]="selectedProductCode">
-        <option value="">همه کالاها</option>
         @for (product of products; track product.code) {
           <option [value]="product.code">{{ product.name }} — {{ product.code }}</option>
         }
@@ -84,7 +83,7 @@
     <div>
       <h3>گردش کالا</h3>
       <p>
-        {{ selectedProduct?.name || 'تمام کالاها' }}
+        {{ selectedProduct?.name || 'کالا انتخاب نشده' }}
         @if (selectedProduct) { <span class="mono">({{ selectedProduct.code }})</span> }
         <span class="header-separator">•</span>
         {{ selectedWarehouse }}
