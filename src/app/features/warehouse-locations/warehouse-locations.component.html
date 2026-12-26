@@ -163,6 +163,22 @@
           }
         </div>
       } @else { <p class="empty-goods">هنوز کالایی مستقیماً روی کف این طبقه ثبت نشده است.</p> }
+      @if (activeFloor.cases.length) {
+        <div class="case-goods-section">
+          <strong>موجودی باکس‌ها / کارتن‌ها</strong>
+          <div class="floor-goods-grid">
+            @for (box of activeFloor.cases; track box.id) {
+              <article class="floor-goods-card case-goods-card">
+                <span class="goods-box-icon">▧</span>
+                <div><strong>{{ box.name }}</strong><small>{{ box.goods.length }} قلم کالا</small>
+                  @for (goods of box.goods; track goods.id) { <span class="case-product-label">{{ goods.name }} ×{{ goods.quantity }}</span> }
+                </div>
+                <button type="button" class="mini-add-btn" (click)="openGoodsEditor('case', box, box.name)">مدیریت</button>
+              </article>
+            }
+          </div>
+        </div>
+      }
     </section>
   </section>
 
