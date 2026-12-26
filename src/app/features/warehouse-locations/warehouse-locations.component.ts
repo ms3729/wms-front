@@ -39,7 +39,6 @@ export class WarehouseLocationsComponent implements OnInit {
   productResults: ProductOption[] = [];
   goodsTarget: GoodsTarget | null = null;
   batchSelectedProducts: ProductOption[] = [];
-  goodsQuantity: number | null = null;
   goodsWeight: number | null = null;
   goodsPackagingType = '';
   rackCellId = '';
@@ -321,7 +320,6 @@ export class WarehouseLocationsComponent implements OnInit {
     this.productSearch = '';
     this.productResults = [];
     this.batchSelectedProducts = [];
-    this.goodsQuantity = null;
     this.goodsWeight = null;
     this.goodsPackagingType = '';
   }
@@ -359,7 +357,31 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   occupiedRackSlots(rack: WarehouseRack): number { return rack.slots.filter((slot) => slot.goods.length > 0).length; }
   updateRackCapacity(rack: WarehouseRack, value: number): void {
-    rack.capacitySlots = this.clamp(Math.floor(Number(value) || 1), Math.max(1, this.occupiedRackSlots(rack)), rack.slots.length);
+    const nextCapacity = this.clamp(Math.floor(Number(value) || 1), 1, 48);
+    const currentSlots = [...rack.slots];
+
+    if (nextCapacity < currentSlots.length) {
+      const removedSlots = currentSlots.slice(nextCapacity);
+      const remainingSlots = currentSlots.slice(0, nextCapacity);
+      const destination = remainingSlots[remainingSlots.length - 1];
+
+      // Preserve stock and allowed-product rules when reducing the number of boxes.
+      for (const removed of removedSlots) {
+        destination.goods.push(...removed.goods);
+        for (const product of removed.allowedProducts) {
+          if (!destination.allowedProducts.some((item) => item.code === product.code)) {
+            destination.allowedProducts.push(product);
+          }
+        }
+      }
+      rack.slots = remainingSlots;
+    } else if (nextCapacity > currentSlots.length) {
+      for (let index = currentSlots.length; index < nextCapacity; index++) {
+        rack.slots.push(this.createRackSlot(rack.id, index));
+      }
+    }
+
+    rack.capacitySlots = nextCapacity;
     this.save();
   }
   slotLocation(row: WarehouseRow, rack: WarehouseRack, slot: WarehouseSlot): string {
@@ -376,7 +398,6 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   addBatchGoods(): void {
     if (!this.goodsTarget || !this.batchSelectedProducts.length) return;
-    const quantity = this.goodsQuantity && this.goodsQuantity > 0 ? this.goodsQuantity : undefined;
     const weight = this.goodsWeight !== null && Number(this.goodsWeight) > 0 ? Number(this.goodsWeight) : undefined;
     const packagingType = this.goodsPackagingType.trim() || undefined;
     const batchId = this.makeId('BATCH');
@@ -392,10 +413,9 @@ export class WarehouseLocationsComponent implements OnInit {
     for (const product of this.batchSelectedProducts) {
       const current = destination.goods.find((item) => item.code === product.code);
       if (current) {
-        if (quantity) current.quantity = (current.quantity ?? 0) + quantity;
         if (weight !== undefined) current.weight = weight;
         if (packagingType) current.packagingType = packagingType;
-      } else destination.goods.push({ ...product, id: this.makeId('GOOD'), receivedAt: new Date().toISOString(), ...(quantity ? { quantity, unit: 'عدد' } : {}), ...(weight !== undefined ? { weight } : {}), ...(packagingType ? { packagingType } : {}), batchId });
+      } else destination.goods.push({ ...product, id: this.makeId('GOOD'), receivedAt: new Date().toISOString(), ...(weight !== undefined ? { weight } : {}), ...(packagingType ? { packagingType } : {}), batchId });
     }
     const count = this.batchSelectedProducts.length;
     this.save();
@@ -447,7 +467,12 @@ export class WarehouseLocationsComponent implements OnInit {
   private createFloor(id: number): WarehouseFloor { return { id, name: 'طبقه ' + id, rows: [], pallets: [], goods: [] }; }
   private createRack(row: number, index: number, x: number, y: number): WarehouseRack {
     const rackId = 'R' + String(row).padStart(2, '0') + '-S' + String(index).padStart(2, '0');
-    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], capacitySlots: 12, fifoEnabled: true, slots: Array.from({ length: 12 }, (_, i) => ({ id: rackId + '-R' + (Math.floor(i / 4) + 1) + '-C' + (i % 4 + 1), level: i + 1, row: Math.floor(i / 4) + 1, column: i % 4 + 1, allowedProducts: [], goods: [] })) };
+    return { id: rackId, name: 'قفسه ' + index, x, y, goods: [], capacitySlots: 12, fifoEnabled: true, slots: Array.from({ length: 12 }, (_, i) => this.createRackSlot(rackId, i)) };
+  }
+  private createRackSlot(rackId: string, index: number): WarehouseSlot {
+    const row = Math.floor(index / 4) + 1;
+    const column = index % 4 + 1;
+    return { id: rackId + '-R' + row + '-C' + column, level: index + 1, row, column, allowedProducts: [], goods: [] };
   }
   private mapPoint(event: PointerEvent): { x: number; y: number } {
     const target = event.currentTarget as Element;
