@@ -129,7 +129,7 @@
                           [title]="slotLocation(row, rack, slot)">
                           <span class="cell-coordinate">R{{ slot.row }} · C{{ slot.column }}</span>
                           @for (goods of fifoGoods(slot.goods); track goods.id) {
-                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small>@if (rack.fifoEnabled && isNextFifoGoods(goods, rack)) { <small class="fifo-next-label">FIFO · خروج بعدی</small> }<small class="goods-barcode">{{ productBarcode(goods, rack) }}</small></em>
+                            <em class="goods-place-label">{{ goods.name }}{{ goods.quantity ? ' ×' + goods.quantity : '' }}<small>{{ goods.batchId ? 'Batch ' + goods.batchId.slice(-4) : '' }}</small>@if (rack.fifoEnabled && isNextFifoGoods(goods, rack)) { <small class="fifo-next-label">FIFO · خروج بعدی</small> }<small class="goods-barcode">{{ productBarcode(goods, rack) }}</small><svg class="goods-barcode-svg" [attr.viewBox]="'0 0 ' + productBarcodeWidth(goods, rack) + ' 22'" role="img" [attr.aria-label]="'بارکد ' + goods.name"><rect x="0" y="0" width="100%" height="22" fill="#fff"/>@for (bar of productBarcodeBars(goods, rack); track $index) { <rect [attr.x]="bar.x" y="1" [attr.width]="bar.w" height="20" fill="#18323c"/> }</svg></em>
                           }
                           @if (!slot.goods.length) { <small>＋ کالا</small> }
                         </button>
