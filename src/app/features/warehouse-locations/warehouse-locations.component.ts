@@ -268,7 +268,7 @@ export class WarehouseLocationsComponent implements OnInit {
     this.selectedSlot = null;
   }
   openGoodsEditor(type: GoodsTarget['type'], entity: WarehouseFloor | WarehouseCase | WarehouseRack | WarehouseSlot, label: string): void {
-    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : entity.id, label, goods: entity.goods };
+    this.goodsTarget = { type, id: entity === this.activeFloor ? 'FLOOR-' + this.activeFloor.id : String(entity.id), label, goods: entity.goods };
     this.productSearch = '';
     this.productResults = [];
     this.batchSelectedProducts = [];
@@ -304,7 +304,7 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   removeStoredGoods(goodsId: string): void {
     if (!this.goodsTarget) return;
-    this.goodsTarget.goods = this.goodsTarget.goods.filter((item) => item.id !== goodsId);
+    const index = this.goodsTarget.goods.findIndex((item) => item.id === goodsId);\n    if (index >= 0) this.goodsTarget.goods.splice(index, 1);
     this.save();
   }
   openSlot(slot: WarehouseSlot): void {
