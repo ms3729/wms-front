@@ -143,11 +143,12 @@ export class WarehouseLocationsComponent implements OnInit {
       this.drawingCurrent = this.mapPoint(event);
       return;
     }
-    if (this.movingRow) {
+    const movingRow = this.movingRow;
+    if (movingRow) {
       const point = this.mapPoint(event);
-      const dx = point.x - this.movingRow.last.x;
-      const dy = point.y - this.movingRow.last.y;
-      const row = this.activeFloor.rows.find((item) => item.id === this.movingRow?.rowId);
+      const dx = point.x - movingRow.last.x;
+      const dy = point.y - movingRow.last.y;
+      const row = this.activeFloor.rows.find((item) => item.id === movingRow.rowId);
       if (!row) return;
       row.x1 = this.clamp(row.x1 + dx, 0, 1000);
       row.x2 = this.clamp(row.x2 + dx, 0, 1000);
@@ -157,7 +158,7 @@ export class WarehouseLocationsComponent implements OnInit {
         rack.x = this.clamp(rack.x + dx, 35, 965);
         rack.y = this.clamp(rack.y + dy, 35, 565);
       });
-      this.movingRow.last = point;
+      movingRow.last = point;
       return;
     }
     if (!this.movingRack) return;
