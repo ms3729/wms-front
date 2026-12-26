@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { CodingSearchHit } from '../../core/models/coding.models';
-import { productLocationBarcode } from '../../shared/barcode';
+import { barcodeWidth, code39Bars, productLocationBarcode } from '../../shared/barcode';
 
 interface ProductOption { code: string; name: string; }
 interface StoredGoods extends ProductOption { id: string; quantity?: number; unit?: string; batchId?: string; receivedAt?: string; }
@@ -63,7 +63,7 @@ export class WarehouseLocationsComponent implements OnInit {
         rows: floor.rows.map((row) => ({
           ...row,
           racks: row.racks.map((rack) => {
-            const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: slot.goods ?? [], allowedProducts: slot.allowedProducts ?? [] }));
+            const slots = rack.slots.map((slot, index) => ({ ...slot, row: slot.row ?? 1, column: slot.column ?? index + 1, goods: (slot.goods ?? []).map((goods) => ({ ...goods, receivedAt: goods.receivedAt ?? new Date(0).toISOString() })), allowedProducts: slot.allowedProducts ?? [] }));
             if (rack.goods?.length && slots[0]) slots[0].goods.push(...rack.goods);
             return { ...rack, capacitySlots: rack.capacitySlots ?? 12, fifoEnabled: rack.fifoEnabled ?? true, goods: [], slots };
           }),
@@ -321,6 +321,12 @@ export class WarehouseLocationsComponent implements OnInit {
   }
   productBarcode(goods: StoredGoods, rack?: WarehouseRack): string {
     return productLocationBarcode(goods.code, rack?.id ?? 'NO-RACK');
+  }
+  productBarcodeBars(goods: StoredGoods, rack?: WarehouseRack) {
+    return code39Bars(this.productBarcode(goods, rack), 0.65);
+  }
+  productBarcodeWidth(goods: StoredGoods, rack?: WarehouseRack): number {
+    return barcodeWidth(this.productBarcodeBars(goods, rack));
   }
   occupiedRackSlots(rack: WarehouseRack): number { return rack.slots.filter((slot) => slot.goods.length > 0).length; }
   updateRackCapacity(rack: WarehouseRack, value: number): void {
