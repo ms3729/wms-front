@@ -56,5 +56,12 @@ export const routes: Routes = [
         (m) => m.WarehouseReceiptComponent,
       ),
   },
+  {
+    path: 'warehouse-kardex',
+    loadComponent: () =>
+      import('./features/warehouse-kardex/warehouse-kardex.component').then(
+        (m) => m.WarehouseKardexComponent,
+      ),
+  },
   { path: '**', redirectTo: '/dashboard' },
 ];
