@@ -74,7 +74,10 @@
               <rect [attr.x]="box.x - 42" [attr.y]="box.y - 28" width="84" height="56" rx="8" class="case-rect"/>
               <path [attr.d]="'M ' + (box.x - 42) + ' ' + (box.y - 8) + ' H ' + (box.x + 42)" class="case-seam"/>
               <text [attr.x]="box.x" [attr.y]="box.y + 12" text-anchor="middle" class="case-label">{{ box.name }}</text>
-              @if (box.goods.length) { <circle [attr.cx]="box.x + 34" [attr.cy]="box.y - 20" r="7" class="case-indicator"/> }
+              @if (box.goods.length) {
+                <circle [attr.cx]="box.x + 34" [attr.cy]="box.y - 20" r="7" class="case-indicator"/>
+                <text [attr.x]="box.x" [attr.y]="box.y + 43" text-anchor="middle" class="case-goods-count">{{ box.goods.length }} قلم</text>
+              }
             </g>
           }
           @for (row of activeFloor.rows; track row.id) {
@@ -173,7 +176,7 @@
                 <div><strong>{{ box.name }}</strong><small>{{ box.goods.length }} قلم کالا</small>
                   @for (goods of box.goods; track goods.id) { <span class="case-product-label">{{ goods.name }} ×{{ goods.quantity }}</span> }
                 </div>
-                <button type="button" class="mini-add-btn" (click)="openGoodsEditor('case', box, box.name)">مدیریت</button>
+                <span class="case-card-actions"><button type="button" class="mini-add-btn" (click)="openGoodsEditor('case', box, box.name)">مدیریت</button><button type="button" class="delete-row-btn" (click)="removeCase(box)">حذف</button></span>
               </article>
             }
           </div>
