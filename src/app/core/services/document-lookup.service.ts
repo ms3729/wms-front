@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 
-export type DocumentLookupKind = 'order' | 'receipt';
-
 @Injectable({ providedIn: 'root' })
 export class DocumentLookupService {
   private readonly orderKey = 'wms-document-order-index-v1';
@@ -33,8 +31,10 @@ export class DocumentLookupService {
 
   private read(key: string, defaults: string[]): string[] {
     try {
-      const stored = JSON.parse(localStorage.getItem(key) ?? '[]');
-      return [...new Set([...defaults, ...(Array.isArray(stored) ? stored : [])]
+      const raw = localStorage.getItem(key);
+      if (raw === null) return [...defaults];
+      const stored = JSON.parse(raw);
+      return [...new Set((Array.isArray(stored) ? stored : [])
         .map((value) => String(value).trim()).filter(Boolean))];
     } catch { return [...defaults]; }
   }
