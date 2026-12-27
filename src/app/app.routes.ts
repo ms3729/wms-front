@@ -113,10 +113,5 @@ export const routes: Routes = [
     data: { kind: 'quality' },
     loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
   },
-  {
-    path: 'warehouse/labels',
-    data: { kind: 'labels' },
-    loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
-  },
   { path: '**', redirectTo: '/dashboard' },
 ];

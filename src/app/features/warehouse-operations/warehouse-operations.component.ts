@@ -4,8 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { CodingSearchHit } from '../../core/models/coding.models';
+import { DocumentLookupService } from '../../core/services/document-lookup.service';
 
-type OperationKind = 'putaway' | 'picking' | 'packing' | 'quality' | 'labels';
+type OperationKind = 'putaway' | 'picking' | 'packing' | 'quality';
 type QualityDecision = 'pending' | 'accepted' | 'quarantine' | 'rejected';
 
 interface OperationConfig {
@@ -38,15 +39,6 @@ interface OperationRecord {
   status: string;
 }
 
-interface LabelRecord {
-  id: string;
-  code: string;
-  targetType: string;
-  title: string;
-  location: string;
-  createdAt: string;
-}
-
 @Component({
   selector: 'app-warehouse-operations',
   standalone: true,
@@ -58,7 +50,7 @@ export class WarehouseOperationsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly productService = inject(ProductTreeMockService);
   private readonly operationStorageKey = 'wms-priority2-operations-v1';
-  private readonly labelStorageKey = 'wms-label-registry-v1';
+  private readonly documentLookup = inject(DocumentLookupService);
   private nextId = 1;
 
   readonly configs: Record<OperationKind, OperationConfig> = {
@@ -66,14 +58,12 @@ export class WarehouseOperationsComponent implements OnInit {
     picking: { kind: 'picking', title: 'برداشت کالا (Picking)', description: 'جمع‌آوری اقلام سفارش از لوکیشن‌های انبار برای آماده‌سازی خروج.', prefix: 'PK', action: 'ثبت عملیات برداشت' },
     packing: { kind: 'packing', title: 'بسته‌بندی و ارسال', description: 'تجمیع اقلام برداشت‌شده، ثبت بسته‌ها و اطلاعات تحویل به حمل‌کننده.', prefix: 'SH', action: 'ثبت بسته‌بندی و ارسال' },
     quality: { kind: 'quality', title: 'کنترل کیفیت و قرنطینه', description: 'ثبت نتیجه بازرسی اقلام ورودی و تعیین وضعیت پذیرش، قرنطینه یا رد کالا.', prefix: 'QC', action: 'ثبت نتیجه کنترل کیفیت' },
-    labels: { kind: 'labels', title: 'مدیریت بارکد و برچسب', description: 'تعریف شناسه کالا، لوکیشن یا پالت و ایجاد سوابق برچسب قابل چاپ.', prefix: 'LB', action: 'ایجاد برچسب‌ها' },
   };
 
   config = this.configs.putaway;
   warehouses: string[] = [];
   locations: string[] = [];
   records: OperationRecord[] = [];
-  labels: LabelRecord[] = [];
   items: OperationItem[] = [];
   header: Record<string, string> = {};
   productQuery = '';
@@ -83,7 +73,8 @@ export class WarehouseOperationsComponent implements OnInit {
   searchTerm = '';
   toast = '';
   showForm = true;
-  labelPreview: LabelRecord[] = [];
+  orderSuggestions: string[] = [];
+  receiptSuggestions: string[] = [];
   readonly sampleProducts = [
     { code: '02010101', name: 'فیلتر اصلی', unit: 'عدد' },
     { code: '02010201', name: 'فیلتر هوا', unit: 'عدد' },
@@ -94,7 +85,6 @@ export class WarehouseOperationsComponent implements OnInit {
   ngOnInit(): void {
     this.loadWarehousesAndLocations();
     this.loadRecords();
-    this.loadLabels();
     this.route.data.subscribe((data) => {
       const kind = data['kind'] as OperationKind;
       this.config = this.configs[kind] ?? this.configs.putaway;
@@ -109,10 +99,29 @@ export class WarehouseOperationsComponent implements OnInit {
         .some((value) => String(value).toLocaleLowerCase().includes(term)));
   }
 
-  get filteredLabels(): LabelRecord[] {
-    const term = this.searchTerm.trim().toLocaleLowerCase();
-    return this.labels.filter((label) => !term || [label.code, label.title, label.location, label.targetType]
-      .some((value) => String(value).toLocaleLowerCase().includes(term)));
+  onOrderNumberChange(): void {
+    this.orderSuggestions = this.documentLookup.searchOrders(this.header['orderNumber'] ?? '');
+  }
+
+  onReceiptNumberChange(): void {
+    this.receiptSuggestions = this.documentLookup.searchReceipts(this.header['sourceDocument'] ?? '');
+  }
+
+  selectOrder(number: string): void {
+    this.header['orderNumber'] = number;
+    this.orderSuggestions = [];
+  }
+
+  selectReceipt(number: string): void {
+    this.header['sourceDocument'] = number;
+    this.receiptSuggestions = [];
+  }
+
+  closeDocumentSuggestions(): void {
+    window.setTimeout(() => {
+      this.orderSuggestions = [];
+      this.receiptSuggestions = [];
+    }, 150);
   }
 
   get totalQuantity(): number {
@@ -120,14 +129,11 @@ export class WarehouseOperationsComponent implements OnInit {
   }
 
   get canSubmit(): boolean {
-    if (this.config.kind === 'labels') {
-      return !!this.header['labelTitle']?.trim() && Number.isInteger(Number(this.header['labelCount'])) && Number(this.header['labelCount']) > 0 && Number(this.header['labelCount']) <= 200;
-    }
     if (!this.items.length || this.items.some((item) => !item.productCode || Number(item.quantity) <= 0)) return false;
-    if (this.config.kind === 'putaway' && (!this.header['sourceDocument']?.trim() || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
-    if (this.config.kind === 'picking' && (!this.header['orderNumber']?.trim() || !this.header['picker']?.trim())) return false;
-    if (this.config.kind === 'packing' && (!this.header['orderNumber']?.trim() || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
-    if (this.config.kind === 'quality' && (!this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
+    if (this.config.kind === 'putaway' && (!this.documentLookup.hasReceipt(this.header['sourceDocument'] ?? '') || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
+    if (this.config.kind === 'picking' && (!this.documentLookup.hasOrder(this.header['orderNumber'] ?? '') || !this.header['picker']?.trim())) return false;
+    if (this.config.kind === 'packing' && (!this.documentLookup.hasOrder(this.header['orderNumber'] ?? '') || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
+    if (this.config.kind === 'quality' && (!this.documentLookup.hasReceipt(this.header['sourceDocument'] ?? '') || !this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
     return true;
   }
 
@@ -177,26 +183,18 @@ export class WarehouseOperationsComponent implements OnInit {
       picker: '',
       packer: '',
       inspector: '',
-      labelTitle: '',
-      labelCount: '1',
-      labelPrefix: 'WMS',
-      labelTarget: 'product',
-      labelFormat: 'CODE',
       packageType: 'کارتن',
     };
     this.items = [];
+    this.orderSuggestions = [];
+    this.receiptSuggestions = [];
     this.productQuery = '';
     this.productHits = [];
-    this.labelPreview = [];
   }
 
   saveOperation(): void {
     if (!this.canSubmit) {
       this.notify('فیلدهای اجباری را تکمیل کنید و اقلام معتبر را وارد کنید.');
-      return;
-    }
-    if (this.config.kind === 'labels') {
-      this.createLabels();
       return;
     }
     const id = String(this.nextId++).padStart(5, '0');
@@ -215,41 +213,10 @@ export class WarehouseOperationsComponent implements OnInit {
     this.notify('عملیات در حافظه مرورگر ثبت شد؛ موجودی واقعی هنوز تغییر نمی‌کند.');
   }
 
-  private createLabels(): void {
-    const count = Number(this.header['labelCount']);
-    const prefix = (this.header['labelPrefix'] || 'WMS').trim().toUpperCase();
-    const start = this.labels.reduce((max, label) => Math.max(max, Number(label.code.split('-').pop()) || 0), 0) + 1;
-    const targetType = this.header['labelTarget'];
-    const created = Array.from({ length: count }, (_, index) => {
-      const serial = String(start + index).padStart(6, '0');
-      const code = `${prefix}-${serial}`;
-      return {
-        id: code, code, targetType, title: this.header['labelTitle'],
-        location: this.header['warehouse'] || '', createdAt: new Date().toISOString(),
-      };
-    });
-    this.labels = [...created, ...this.labels];
-    this.labelPreview = created;
-    this.persistLabels();
-    this.notify(`${count} شناسه برچسب ایجاد شد. برای چاپ از دکمه چاپ استفاده کنید.`);
-  }
-
-  printLabels(): void {
-    if (!this.labelPreview.length) return;
-    window.print();
-  }
-
   deleteRecord(record: OperationRecord): void {
     if (!window.confirm(`سند ${record.number} حذف شود؟`)) return;
     this.records = this.records.filter((item) => item.id !== record.id);
     this.persistRecords();
-  }
-
-  deleteLabel(label: LabelRecord): void {
-    if (!window.confirm(`برچسب ${label.code} حذف شود؟`)) return;
-    this.labels = this.labels.filter((item) => item.id !== label.id);
-    this.labelPreview = this.labelPreview.filter((item) => item.id !== label.id);
-    this.persistLabels();
   }
 
   qualityStatusLabel(): string {
@@ -298,15 +265,7 @@ export class WarehouseOperationsComponent implements OnInit {
     } catch { this.records = []; }
   }
 
-  private loadLabels(): void {
-    try {
-      const saved = JSON.parse(localStorage.getItem(this.labelStorageKey) ?? '[]');
-      this.labels = Array.isArray(saved) ? saved : [];
-    } catch { this.labels = []; }
-  }
-
   private persistRecords(): void { localStorage.setItem(this.operationStorageKey, JSON.stringify(this.records)); }
-  private persistLabels(): void { localStorage.setItem(this.labelStorageKey, JSON.stringify(this.labels)); }
 
   private notify(message: string): void {
     this.toast = message;
