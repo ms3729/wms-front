@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { CodingSearchHit } from '../../core/models/coding.models';
-import { DocumentLookupService } from '../../core/services/document-lookup.service';
+import { DocumentLookupService, type DocumentLineItem } from '../../core/services/document-lookup.service';
 
 type OperationKind = 'putaway' | 'picking' | 'packing' | 'quality';
 type QualityDecision = 'pending' | 'accepted' | 'quarantine' | 'rejected';
@@ -75,6 +75,8 @@ export class WarehouseOperationsComponent implements OnInit {
   showForm = true;
   orderSuggestions: string[] = [];
   receiptSuggestions: string[] = [];
+  supplierSuggestions: string[] = [];
+  private loadedDocumentKey = '';
   readonly sampleProducts = [
     { code: '02010101', name: 'فیلتر اصلی', unit: 'عدد' },
     { code: '02010201', name: 'فیلتر هوا', unit: 'عدد' },
@@ -100,27 +102,67 @@ export class WarehouseOperationsComponent implements OnInit {
   }
 
   onOrderNumberChange(): void {
-    this.orderSuggestions = this.documentLookup.searchOrders(this.header['orderNumber'] ?? '');
+    const number = this.header['orderNumber'] ?? '';
+    if (this.loadedDocumentKey !== `order:${number}`) this.clearLoadedDocumentItems();
+    this.orderSuggestions = this.documentLookup.searchOrders(number);
   }
 
   onReceiptNumberChange(): void {
-    this.receiptSuggestions = this.documentLookup.searchReceipts(this.header['sourceDocument'] ?? '');
+    const number = this.header['sourceDocument'] ?? '';
+    if (this.loadedDocumentKey !== `receipt:${number}`) this.clearLoadedDocumentItems();
+    this.receiptSuggestions = this.documentLookup.searchReceipts(number);
+  }
+
+  onSupplierSearch(query: string): void {
+    this.supplierSuggestions = this.documentLookup.searchSuppliers(query);
+  }
+
+  selectSupplier(name: string): void {
+    this.header['supplier'] = name;
+    this.supplierSuggestions = [];
   }
 
   selectOrder(number: string): void {
     this.header['orderNumber'] = number;
     this.orderSuggestions = [];
+    this.loadedDocumentKey = `order:${number}`;
+    this.loadDocumentItems(this.documentLookup.getOrderItems(number));
   }
 
   selectReceipt(number: string): void {
     this.header['sourceDocument'] = number;
     this.receiptSuggestions = [];
+    this.loadedDocumentKey = `receipt:${number}`;
+    this.loadDocumentItems(this.documentLookup.getReceiptItems(number));
+  }
+
+  private loadDocumentItems(sourceItems: DocumentLineItem[]): void {
+    this.items = sourceItems.map((item) => ({
+      productCode: item.productCode,
+      productName: item.productName,
+      unit: item.unit ?? 'عدد',
+      quantity: Number(item.quantity) || 0,
+      location: this.locations[0] ?? 'محل دریافت',
+      lotNumber: '',
+      expiryDate: '',
+      decision: 'pending' as QualityDecision,
+      note: '',
+    }));
+    this.productQuery = '';
+    this.productHits = [];
+  }
+
+  private clearLoadedDocumentItems(): void {
+    if (!this.loadedDocumentKey) return;
+    this.loadedDocumentKey = '';
+    this.items = [];
   }
 
   closeDocumentSuggestions(): void {
     window.setTimeout(() => {
       this.orderSuggestions = [];
       this.receiptSuggestions = [];
+      this.supplierSuggestions = [];
     }, 150);
   }
 
@@ -188,6 +230,8 @@ export class WarehouseOperationsComponent implements OnInit {
     this.items = [];
     this.orderSuggestions = [];
     this.receiptSuggestions = [];
+    this.supplierSuggestions = [];
+    this.loadedDocumentKey = '';
     this.productQuery = '';
     this.productHits = [];
   }
