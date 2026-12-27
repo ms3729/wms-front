@@ -122,14 +122,14 @@
           <span>مجموع تعداد: {{ totalQuantity | number }}</span>
         </div>
         <div class="items-table">
-          <div class="items-row items-header">
+          <div class="items-row items-header" [class.stocktake-row]="config.kind === 'stocktake'">
             <span>ردیف</span><span>کد کالا</span><span>نام کالا</span>
             @if (config.kind === 'stocktake') { <span>موجودی سیستم</span><span>شمارش فیزیکی</span><span>مغایرت</span> }
             @else { <span>تعداد</span> }
             <span>واحد</span><span>بهای واحد</span><span>شرح</span><span></span>
           </div>
           @for (item of items; track item.productCode; let i = $index) {
-            <div class="items-row">
+            <div class="items-row" [class.stocktake-row]="config.kind === 'stocktake'">
               <span class="row-index">{{ i + 1 }}</span>
               <span class="mono">{{ item.productCode }}</span>
               <span>{{ item.productName }}</span>
