@@ -48,7 +48,6 @@
     }
   </div>
 
-  {
     <div class="section-heading item-heading"><div><h3>اقلام عملیات</h3><p>کالاها را اضافه و مقادیر موردنیاز را تکمیل کنید.</p></div><span class="step-number">۲</span></div>
     <div class="product-picker">
       <div class="field product-search"><label>جستجوی کالا با کد یا نام</label><input [(ngModel)]="productQuery" (ngModelChange)="onProductQueryChange()" placeholder="کد یا نام کالا..." autocomplete="off" />
@@ -81,7 +80,6 @@
         </div>
       </div>
     } @else {<div class="empty-items">هنوز کالایی به عملیات اضافه نشده است.</div>}
-  }
 
   <div class="form-footer"><p>ثبت این فرم در نسخه فعلی نمایشی است و به‌تنهایی موجودی قابل‌استفاده را تغییر نمی‌دهد.</p><div><button class="btn btn-ghost" type="button" (click)="resetForm()">پاک کردن</button><button class="btn btn-primary" type="button" [disabled]="!canSubmit" (click)="saveOperation()">{{ config.action }}</button></div></div>
 </section>
@@ -91,7 +89,6 @@
 <section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در سوابق..." /></div>
   @if (!filteredRecords.length) {<div class="empty-items">سابقه‌ای برای این عملیات ثبت نشده است.</div>} @else {
     @for (record of filteredRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
-  }
 </section>
 }
 
