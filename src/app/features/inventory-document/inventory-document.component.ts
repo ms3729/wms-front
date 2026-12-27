@@ -23,6 +23,7 @@ interface InventoryDocumentItem {
   unit: string;
   quantity: number;
   countedQuantity: number;
+  systemQuantity: number;
   unitCost: number;
   note: string;
 }
@@ -106,7 +107,7 @@ export class InventoryDocumentComponent implements OnInit {
   }
 
   get totalQuantity(): number {
-    return this.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+    return this.items.reduce((sum, item) => sum + Number(this.config.kind === 'stocktake' ? item.countedQuantity || 0 : item.quantity || 0), 0);
   }
 
   get canSubmit(): boolean {
@@ -148,7 +149,7 @@ export class InventoryDocumentComponent implements OnInit {
       this.notify('این کالا قبلاً به سند اضافه شده است.');
       return;
     }
-    this.items.push({ productCode: code, productName: name, unit, quantity: 1, countedQuantity: 0, unitCost: 0, note: '' });
+    this.items.push({ productCode: code, productName: name, unit, quantity: 1, countedQuantity: 0, systemQuantity: 0, unitCost: 0, note: '' });
     this.productQuery = '';
     this.productHits = [];
   }
