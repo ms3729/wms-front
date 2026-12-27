@@ -130,10 +130,10 @@ export class WarehouseOperationsComponent implements OnInit {
 
   get canSubmit(): boolean {
     if (!this.items.length || this.items.some((item) => !item.productCode || Number(item.quantity) <= 0)) return false;
-    if (this.config.kind === 'putaway' && (!this.header['sourceDocument']?.trim() || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
-    if (this.config.kind === 'picking' && (!this.header['orderNumber']?.trim() || !this.header['picker']?.trim())) return false;
-    if (this.config.kind === 'packing' && (!this.header['orderNumber']?.trim() || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
-    if (this.config.kind === 'quality' && (!this.header['sourceDocument']?.trim() || !this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
+    if (this.config.kind === 'putaway' && (!this.documentLookup.hasReceipt(this.header['sourceDocument'] ?? '') || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
+    if (this.config.kind === 'picking' && (!this.documentLookup.hasOrder(this.header['orderNumber'] ?? '') || !this.header['picker']?.trim())) return false;
+    if (this.config.kind === 'packing' && (!this.documentLookup.hasOrder(this.header['orderNumber'] ?? '') || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
+    if (this.config.kind === 'quality' && (!this.documentLookup.hasReceipt(this.header['sourceDocument'] ?? '') || !this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
     return true;
   }
 
