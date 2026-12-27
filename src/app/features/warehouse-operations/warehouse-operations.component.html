@@ -85,7 +85,6 @@
 </section>
 }
 
-{
 <section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در سوابق..." /></div>
   @if (!filteredRecords.length) {<div class="empty-items">سابقه‌ای برای این عملیات ثبت نشده است.</div>} @else {
     @for (record of filteredRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
