@@ -1,0 +1,188 @@
+<div class="page-head">
+  <div>
+    <h2>{{ config.title }}</h2>
+    <p>{{ config.description }}</p>
+  </div>
+  <div class="head-actions">
+    <span class="local-badge">حالت نمایشی · ذخیره در مرورگر</span>
+    <button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'بستن فرم' : 'ثبت سند جدید' }}</button>
+  </div>
+</div>
+
+@if (showForm) {
+  <section class="card document-form">
+    <div class="section-heading">
+      <div>
+        <h3>مشخصات سند</h3>
+        <p>اطلاعات سند و مسئولیت‌های مرتبط را وارد کنید.</p>
+      </div>
+      <span class="step-number">۱</span>
+    </div>
+
+    <div class="form-grid">
+      @if (config.kind === 'transfer') {
+        <div class="field">
+          <label>انبار مبدا *</label>
+          <select [(ngModel)]="header['sourceWarehouse']">
+            @for (warehouse of warehouses; track warehouse) { <option [value]="warehouse">{{ warehouse }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label>انبار مقصد *</label>
+          <select [(ngModel)]="header['destinationWarehouse']">
+            @for (warehouse of warehouses; track warehouse) { <option [value]="warehouse">{{ warehouse }}</option> }
+          </select>
+        </div>
+      } @else {
+        <div class="field">
+          <label>{{ config.warehouseLabel }} *</label>
+          <select [(ngModel)]="header['warehouse']">
+            @for (warehouse of warehouses; track warehouse) { <option [value]="warehouse">{{ warehouse }}</option> }
+          </select>
+        </div>
+      }
+
+      <div class="field">
+        <label>تاریخ سند</label>
+        <input type="date" [(ngModel)]="header['documentDate']" />
+      </div>
+
+      @if (config.kind === 'issue') {
+        <div class="field"><label>درخواست‌کننده *</label><input [(ngModel)]="header['requester']" placeholder="نام شخص درخواست‌کننده" /></div>
+        <div class="field"><label>تحویل‌گیرنده *</label><input [(ngModel)]="header['receiver']" placeholder="نام تحویل‌گیرنده" /></div>
+        <div class="field"><label>واحد مصرف‌کننده</label><input [(ngModel)]="header['department']" placeholder="مثلاً واحد تعمیرات" /></div>
+        <div class="field"><label>تأییدکننده</label><input [(ngModel)]="header['approvedBy']" placeholder="نام تأییدکننده" /></div>
+        <div class="field"><label>شماره درخواست مرتبط</label><input [(ngModel)]="header['sourceDocument']" placeholder="شماره درخواست خروج" /></div>
+      }
+
+      @if (config.kind === 'adjustment') {
+        <div class="field"><label>جهت تعدیل *</label><select [(ngModel)]="adjustmentDirection"><option value="increase">افزایش موجودی</option><option value="decrease">کاهش موجودی</option></select></div>
+        <div class="field wide"><label>علت تعدیل *</label><input [(ngModel)]="header['reason']" placeholder="علت و مستند اصلاح موجودی" /></div>
+      }
+
+      @if (config.kind === 'stocktake') {
+        <div class="field"><label>مسئول شمارش *</label><input [(ngModel)]="header['countedBy']" placeholder="نام مسئول انبارگردانی" /></div>
+        <div class="field"><label>تاریخ شمارش</label><input type="date" [(ngModel)]="header['countDate']" /></div>
+        <div class="field"><label>کد/دوره انبارگردانی</label><input [(ngModel)]="header['sourceDocument']" placeholder="مثلاً ST-1405-01" /></div>
+      }
+
+      @if (config.kind === 'return-consumption') {
+        <div class="field"><label>واحد برگشت‌دهنده</label><input [(ngModel)]="header['department']" placeholder="واحد مصرف‌کننده" /></div>
+        <div class="field"><label>شماره حواله خروج مبدا</label><input [(ngModel)]="header['sourceDocument']" placeholder="شماره حواله قبلی" /></div>
+        <div class="field wide"><label>علت برگشت *</label><input [(ngModel)]="header['returnReason']" placeholder="مثلاً مصرف نشدن کالا" /></div>
+      }
+
+      @if (config.kind === 'return-supplier') {
+        <div class="field"><label>تأمین‌کننده *</label><input [(ngModel)]="header['supplier']" placeholder="نام تأمین‌کننده" /></div>
+        <div class="field"><label>شماره فاکتور/رسید خرید</label><input [(ngModel)]="header['supplierInvoice']" placeholder="شماره سند خرید" /></div>
+        <div class="field"><label>شماره رسید انبار مبدا</label><input [(ngModel)]="header['sourceDocument']" placeholder="شماره رسید انبار" /></div>
+        <div class="field wide"><label>علت برگشت *</label><input [(ngModel)]="header['returnReason']" placeholder="علت مرجوعی کالا" /></div>
+      }
+    </div>
+
+    @if (config.kind === 'transfer' && header['sourceWarehouse'] === header['destinationWarehouse']) {
+      <div class="validation-note">انبار مبدا و مقصد باید متفاوت باشند.</div>
+    }
+
+    <div class="section-heading item-heading">
+      <div>
+        <h3>اقلام سند</h3>
+        <p>کالا را از درختواره انتخاب کنید یا از اقلام نمونه برای مشاهده فرم استفاده کنید.</p>
+      </div>
+      <span class="step-number">۲</span>
+    </div>
+
+    <div class="product-picker">
+      <div class="field product-search">
+        <label>جستجوی کالا با کد یا نام</label>
+        <input [(ngModel)]="productQuery" (ngModelChange)="onProductQueryChange()" placeholder="کد یا نام کالا را وارد کنید..." autocomplete="off" />
+        @if (searchBusy) { <span class="search-hint">در حال جستجو...</span> }
+        @if (productHits.length) {
+          <div class="product-results">
+            @for (hit of productHits; track hit.item.code) {
+              <button type="button" (click)="addProduct(hit)">
+                <span class="mono">{{ hit.item.code }}</span><span>{{ hit.item.name }}</span><span>افزودن +</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="sample-products">
+        <span>نمونه:</span>
+        @for (product of sampleProducts; track product.code) {
+          <button type="button" class="sample-chip" (click)="addSampleProduct(product)">{{ product.name }}</button>
+        }
+      </div>
+    </div>
+
+    @if (items.length) {
+      <div class="items-table-wrap">
+        <div class="table-head">
+          <strong>{{ items.length }} قلم کالا</strong>
+          <span>مجموع تعداد: {{ totalQuantity | number }}</span>
+        </div>
+        <div class="items-table">
+          <div class="items-row items-header">
+            <span>ردیف</span><span>کد کالا</span><span>نام کالا</span>
+            @if (config.kind === 'stocktake') { <span>موجودی شمارش‌شده</span> }
+            @else { <span>تعداد</span> }
+            <span>واحد</span><span>بهای واحد</span><span>شرح</span><span></span>
+          </div>
+          @for (item of items; track item.productCode; let i = $index) {
+            <div class="items-row">
+              <span class="row-index">{{ i + 1 }}</span>
+              <span class="mono">{{ item.productCode }}</span>
+              <span>{{ item.productName }}</span>
+              @if (config.kind === 'stocktake') {
+                <span><input type="number" min="0" [(ngModel)]="item.countedQuantity" /></span>
+              } @else {
+                <span><input type="number" min="0.001" step="any" [(ngModel)]="item.quantity" /></span>
+              }
+              <span><input class="unit-input" [(ngModel)]="item.unit" /></span>
+              <span><input type="number" min="0" [(ngModel)]="item.unitCost" /></span>
+              <span><input class="note-input" [(ngModel)]="item.note" placeholder="توضیحات" /></span>
+              <span><button type="button" class="remove-btn" (click)="removeItem(i)" aria-label="حذف قلم">×</button></span>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="empty-items">هنوز کالایی به سند اضافه نشده است.</div>
+    }
+
+    <div class="form-footer">
+      <p>اطلاعات در این نسخه به‌صورت آزمایشی در مرورگر ذخیره می‌شود و موجودی واقعی را تغییر نمی‌دهد.</p>
+      <div>
+        <button class="btn btn-ghost" type="button" (click)="resetForm()">پاک کردن فرم</button>
+        <button class="btn btn-primary" type="button" [disabled]="!canSubmit" (click)="saveDocument()">{{ config.submitLabel }}</button>
+      </div>
+    </div>
+  </section>
+}
+
+<section class="card history-card">
+  <div class="history-header">
+    <div><h3>سوابق {{ config.title }}</h3><p>اسناد ثبت‌شده در همین مرورگر</p></div>
+    <input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در اسناد..." />
+  </div>
+  @if (!filteredDocuments.length) {
+    <div class="empty-items">برای این نوع سند، سابقه‌ای ثبت نشده است.</div>
+  } @else {
+    <div class="history-list">
+      @for (document of filteredDocuments; track document.id) {
+        <article class="history-row">
+          <div class="document-icon">{{ config.numberPrefix }}</div>
+          <div class="document-info">
+            <strong>{{ document.number }}</strong>
+            <span>{{ documentSummary(document) }}</span>
+            <small>{{ document.createdAt | date:'yyyy/MM/dd HH:mm' }} · {{ document.items.length }} قلم · مجموع {{ document.totalQuantity | number }}</small>
+          </div>
+          <span class="status-pill">ثبت محلی</span>
+          <button class="remove-btn" type="button" (click)="deleteDocument(document)" aria-label="حذف سند">×</button>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (toast) { <div class="toast">{{ toast }}</div> }
