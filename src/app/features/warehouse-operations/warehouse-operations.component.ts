@@ -109,16 +109,22 @@ export class WarehouseOperationsComponent implements OnInit {
         .some((value) => String(value).toLocaleLowerCase().includes(term)));
   }
 
+  get filteredLabels(): LabelRecord[] {
+    const term = this.searchTerm.trim().toLocaleLowerCase();
+    return this.labels.filter((label) => !term || [label.code, label.title, label.location, label.targetType]
+      .some((value) => String(value).toLocaleLowerCase().includes(term)));
+  }
+
   get totalQuantity(): number {
     return this.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   }
 
   get canSubmit(): boolean {
     if (this.config.kind === 'labels') {
-      return !!this.header['labelTitle']?.trim() && Number(this.header['labelCount']) > 0 && Number(this.header['labelCount']) <= 200;
+      return !!this.header['labelTitle']?.trim() && Number.isInteger(Number(this.header['labelCount'])) && Number(this.header['labelCount']) > 0 && Number(this.header['labelCount']) <= 200;
     }
     if (!this.items.length || this.items.some((item) => !item.productCode || Number(item.quantity) <= 0)) return false;
-    if (this.config.kind === 'putaway' && this.items.some((item) => !item.location)) return false;
+    if (this.config.kind === 'putaway' && (!this.header['sourceDocument']?.trim() || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
     if (this.config.kind === 'picking' && (!this.header['orderNumber']?.trim() || !this.header['picker']?.trim())) return false;
     if (this.config.kind === 'packing' && (!this.header['orderNumber']?.trim() || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
     if (this.config.kind === 'quality' && (!this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
@@ -212,7 +218,7 @@ export class WarehouseOperationsComponent implements OnInit {
   private createLabels(): void {
     const count = Number(this.header['labelCount']);
     const prefix = (this.header['labelPrefix'] || 'WMS').trim().toUpperCase();
-    const start = this.labels.length + 1;
+    const start = this.labels.reduce((max, label) => Math.max(max, Number(label.code.split('-').pop()) || 0), 0) + 1;
     const targetType = this.header['labelTarget'];
     const created = Array.from({ length: count }, (_, index) => {
       const serial = String(start + index).padStart(6, '0');
