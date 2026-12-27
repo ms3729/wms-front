@@ -1,0 +1,114 @@
+<div class="page-head no-print">
+  <div><h2>{{ config.title }}</h2><p>{{ config.description }}</p></div>
+  <div class="head-actions">
+    <span class="local-badge">نسخه نمایشی · ذخیره در مرورگر</span>
+    <button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'بستن فرم' : 'ثبت عملیات جدید' }}</button>
+  </div>
+</div>
+
+@if (showForm) {
+<section class="card operation-card no-print">
+  <div class="section-heading"><div><h3>اطلاعات عملیات</h3><p>مشخصات سند و مسئول اجرا را وارد کنید.</p></div><span class="step-number">۱</span></div>
+  <div class="form-grid">
+    <div class="field"><label>انبار *</label><select [(ngModel)]="header['warehouse']">@for (warehouse of warehouses; track warehouse) {<option [value]="warehouse">{{ warehouse }}</option>}</select></div>
+    <div class="field"><label>تاریخ عملیات</label><input type="date" [(ngModel)]="header['documentDate']" /></div>
+
+    @if (config.kind === 'putaway') {
+      <div class="field"><label>شماره رسید ورودی *</label><input [(ngModel)]="header['sourceDocument']" placeholder="شماره رسید انبار" /></div>
+      <div class="field"><label>مسئول جانمایی *</label><input [(ngModel)]="header['operator']" placeholder="نام اپراتور" /></div>
+      <div class="field"><label>محل موقت دریافت</label><input [(ngModel)]="header['sourceLocation']" /></div>
+    }
+    @if (config.kind === 'picking') {
+      <div class="field"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" placeholder="شماره سند مبنا" /></div>
+      <div class="field"><label>مسئول برداشت *</label><input [(ngModel)]="header['picker']" placeholder="نام مسئول برداشت" /></div>
+      <div class="field"><label>اولویت</label><select [(ngModel)]="header['priority']"><option value="normal">عادی</option><option value="urgent">فوری</option></select></div>
+    }
+    @if (config.kind === 'packing') {
+      <div class="field"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" placeholder="شماره سند مبنا" /></div>
+      <div class="field"><label>بسته‌بند *</label><input [(ngModel)]="header['packer']" placeholder="نام مسئول بسته‌بندی" /></div>
+      <div class="field"><label>نوع بسته *</label><select [(ngModel)]="header['packageType']"><option>کارتن</option><option>پالت</option><option>کیسه</option><option>بشکه</option><option>بسته ویژه</option></select></div>
+      <div class="field"><label>تعداد بسته</label><input type="number" min="1" [(ngModel)]="header['packageCount']" /></div>
+      <div class="field"><label>وزن کل (کیلوگرم)</label><input type="number" min="0" step="any" [(ngModel)]="header['grossWeight']" /></div>
+      <div class="field"><label>شرکت حمل</label><input [(ngModel)]="header['carrier']" placeholder="نام شرکت حمل" /></div>
+      <div class="field"><label>کد رهگیری</label><input [(ngModel)]="header['trackingCode']" placeholder="کد رهگیری مرسوله" /></div>
+    }
+    @if (config.kind === 'quality') {
+      <div class="field"><label>شماره رسید/سفارش *</label><input [(ngModel)]="header['sourceDocument']" placeholder="سند مبنای کنترل" /></div>
+      <div class="field"><label>بازرس کنترل کیفیت *</label><input [(ngModel)]="header['inspector']" placeholder="نام بازرس" /></div>
+      <div class="field"><label>تأمین‌کننده</label><input [(ngModel)]="header['supplier']" placeholder="نام تأمین‌کننده" /></div>
+      <div class="field wide"><label>شرح کلی بازرسی</label><input [(ngModel)]="header['inspectionNote']" placeholder="شرح آزمون یا معیار کنترل" /></div>
+    }
+    @if (config.kind === 'labels') {
+      <div class="field"><label>عنوان برچسب *</label><input [(ngModel)]="header['labelTitle']" placeholder="نام کالا، لوکیشن یا پالت" /></div>
+      <div class="field"><label>نوع شناسه</label><select [(ngModel)]="header['labelTarget']"><option value="product">کالا</option><option value="location">لوکیشن</option><option value="pallet">پالت</option><option value="package">بسته</option></select></div>
+      <div class="field"><label>پیشوند شناسه</label><input [(ngModel)]="header['labelPrefix']" maxlength="8" /></div>
+      <div class="field"><label>تعداد برچسب (حداکثر ۲۰۰)</label><input type="number" min="1" max="200" [(ngModel)]="header['labelCount']" /></div>
+      <div class="field"><label>قالب خروجی</label><select [(ngModel)]="header['labelFormat']"><option value="CODE">شناسه متنی</option><option value="QR">آماده اتصال به QR</option><option value="CODE128">آماده اتصال به Code 128</option></select></div>
+    }
+  </div>
+
+  @if (config.kind !== 'labels') {
+    <div class="section-heading item-heading"><div><h3>اقلام عملیات</h3><p>کالاها را اضافه و مقادیر موردنیاز را تکمیل کنید.</p></div><span class="step-number">۲</span></div>
+    <div class="product-picker">
+      <div class="field product-search"><label>جستجوی کالا با کد یا نام</label><input [(ngModel)]="productQuery" (ngModelChange)="onProductQueryChange()" placeholder="کد یا نام کالا..." autocomplete="off" />
+        @if (searchBusy) {<span class="search-hint">در حال جستجو...</span>}
+        @if (productHits.length) {<div class="product-results">@for (hit of productHits; track hit.item.code) {<button type="button" (click)="addProduct(hit)"><span class="mono">{{ hit.item.code }}</span><span>{{ hit.item.name }}</span><b>افزودن +</b></button>}</div>}
+      </div>
+      <div class="sample-products"><span>نمونه:</span>@for (product of sampleProducts; track product.code) {<button class="sample-chip" type="button" (click)="addSampleProduct(product)">{{ product.name }}</button>}</div>
+    </div>
+    @if (items.length) {
+      <div class="table-wrap"><div class="table-summary"><strong>{{ items.length }} قلم</strong><span>جمع مقدار: {{ totalQuantity | number }}</span></div>
+        <div class="items-table">
+          <div class="items-row items-header"><span>کد کالا</span><span>نام کالا</span><span>مقدار</span>
+            @if (config.kind === 'putaway' || config.kind === 'picking') {<span>لوکیشن</span>}
+            @if (config.kind === 'quality') {<span>بچ/سری ساخت</span><span>انقضا</span><span>نتیجه</span>}
+            <span>واحد</span><span>توضیحات</span><span></span></div>
+          @for (item of items; track item.productCode; let i = $index) {
+            <div class="items-row">
+              <span class="mono">{{ item.productCode }}</span><span>{{ item.productName }}</span>
+              <span><input type="number" min="0.001" step="any" [(ngModel)]="item.quantity" /></span>
+              @if (config.kind === 'putaway' || config.kind === 'picking') {<span><select [(ngModel)]="item.location">@for (location of locations; track location) {<option [value]="location">{{ location }}</option>}</select></span>}
+              @if (config.kind === 'quality') {
+                <span><input [(ngModel)]="item.lotNumber" placeholder="شماره بچ" /></span>
+                <span><input type="date" [(ngModel)]="item.expiryDate" /></span>
+                <span><select [(ngModel)]="item.decision"><option value="pending">در انتظار</option><option value="accepted">تأیید</option><option value="quarantine">قرنطینه</option><option value="rejected">رد</option></select></span>
+              }
+              <span><input [(ngModel)]="item.unit" /></span><span><input [(ngModel)]="item.note" placeholder="شرح" /></span>
+              <span><button class="remove-btn" type="button" (click)="removeItem(i)">×</button></span>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {<div class="empty-items">هنوز کالایی به عملیات اضافه نشده است.</div>}
+  } @else {
+    <div class="label-note">شناسه‌های یکتا ایجاد و در فهرست برچسب‌ها نگهداری می‌شوند. تولید تصویر بارکد قابل اسکن (QR یا Code 128) پس از افزودن کتابخانه/سرویس بارکد انجام می‌شود؛ در این نسخه برچسب متنی چاپ می‌شود.</div>
+  }
+
+  <div class="form-footer"><p>ثبت این فرم در نسخه فعلی نمایشی است و به‌تنهایی موجودی قابل‌استفاده را تغییر نمی‌دهد.</p><div><button class="btn btn-ghost" type="button" (click)="resetForm()">پاک کردن</button><button class="btn btn-primary" type="button" [disabled]="!canSubmit" (click)="saveOperation()">{{ config.action }}</button></div></div>
+</section>
+}
+
+@if (config.kind === 'labels' && labelPreview.length) {
+<section class="card label-preview-card no-print"><div class="history-header"><div><h3>پیش‌نمایش برچسب‌های ایجادشده</h3><p>{{ labelPreview.length }} شناسه جدید</p></div><button class="btn btn-primary" type="button" (click)="printLabels()">چاپ برچسب‌ها</button></div></section>
+}
+@if (config.kind === 'labels') {
+<section class="card history-card no-print"><div class="history-header"><div><h3>فهرست شناسه‌های برچسب</h3><p>شناسه‌های ایجادشده در این مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجوی شناسه..." /></div>
+  @if (!labels.length) {<div class="empty-items">هنوز برچسبی ایجاد نشده است.</div>} @else {
+    @for (label of labels | slice:0:100; track label.id) {<div class="history-row"><div class="document-icon">LBL</div><div class="document-info"><strong>{{ label.code }}</strong><span>{{ label.title }} · {{ label.location }}</span><small>{{ label.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteLabel(label)">×</button></div>}
+  }
+</section>
+}
+@if (config.kind !== 'labels') {
+<section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در سوابق..." /></div>
+  @if (!filteredRecords.length) {<div class="empty-items">سابقه‌ای برای این عملیات ثبت نشده است.</div>} @else {
+    @for (record of filteredRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
+  }
+</section>
+}
+
+@if (labelPreview.length) {
+<div class="print-sheet">
+  @for (label of labelPreview; track label.id) {<article class="print-label"><strong>{{ label.title }}</strong><div class="label-code">{{ label.code }}</div><small>{{ label.location }}</small></article>}
+</div>
+}
+@if (toast) {<div class="toast no-print">{{ toast }}</div>}
