@@ -67,6 +67,11 @@ export class WarehouseReceiptComponent {
   private readonly documentLookup = inject(DocumentLookupService);
   private codeTimer: ReturnType<typeof setTimeout> | null = null;
 
+  constructor() {
+    this.suppliers.forEach((supplier) => this.documentLookup.registerSupplier(supplier));
+    this.receipts.forEach((receipt) => this.documentLookup.registerReceipt(receipt.receiptNumber, receipt.items, receipt.supplier));
+  }
+
   readonly purchaseTypes: { value: PurchaseType; label: string }[] = [
     { value: 'internal', label: 'داخلی' },
     { value: 'imported', label: 'وارداتی' },
@@ -264,8 +269,7 @@ export class WarehouseReceiptComponent {
 
   get filteredSuppliers(): string[] {
     const term = this.supplierSearch.trim().toLowerCase();
-    if (!term) return this.suppliers;
-    return this.suppliers.filter((supplier) => supplier.toLowerCase().includes(term));
+    return this.documentLookup.searchSuppliers(term);
   }
 
   invoiceLabel(invoice: PurchaseInvoice): string {
@@ -541,11 +545,11 @@ export class WarehouseReceiptComponent {
       const target = this.receipts.find((item) => item.id === this.currentReceipt?.id);
       if (target) Object.assign(target, payload);
       this.documentLookup.removeReceipt(previousNumber);
-      this.documentLookup.addReceipt(payload.receiptNumber);
+      this.documentLookup.registerReceipt(payload.receiptNumber, payload.items, payload.supplier);
       this.notify('رسید انبار به‌روزرسانی شد.');
     } else {
       this.receipts = [{ id: this.nextId++, ...payload }, ...this.receipts];
-      this.documentLookup.addReceipt(payload.receiptNumber);
+      this.documentLookup.registerReceipt(payload.receiptNumber, payload.items, payload.supplier);
       this.listPage = 1;
       this.notify('رسید انبار ثبت شد.');
     }
