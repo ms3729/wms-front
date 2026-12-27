@@ -51,3 +51,6 @@
 .toast { position: fixed; z-index: 100; bottom: 22px; left: 22px; max-width: min(440px, calc(100vw - 44px)); padding: 12px 16px; border-radius: 10px; background: var(--sidebar-bg); color: #fff; box-shadow: var(--shadow-lg); font-size: 12px; }
 @media (max-width: 900px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .product-picker { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .document-form, .history-card { padding: 15px; } .form-grid { grid-template-columns: 1fr; } .wide { grid-column: auto; } .form-footer, .history-header { align-items: stretch; flex-direction: column; } .form-footer > div { flex-direction: column; } .head-actions { width: 100%; } .head-actions .btn { flex: 1; } .history-header input { width: 100%; } .history-row { align-items: flex-start; } .status-pill { display: none; } }
+
+.variance-positive { color: var(--emerald); font-weight: 800; }
+.variance-negative { color: var(--rose); font-weight: 800; }
