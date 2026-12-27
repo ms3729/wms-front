@@ -219,13 +219,6 @@ export class WarehouseOperationsComponent implements OnInit {
     this.persistRecords();
   }
 
-  deleteLabel(label: LabelRecord): void {
-    if (!window.confirm(`برچسب ${label.code} حذف شود؟`)) return;
-    this.labels = this.labels.filter((item) => item.id !== label.id);
-    this.labelPreview = this.labelPreview.filter((item) => item.id !== label.id);
-    this.persistLabels();
-  }
-
   qualityStatusLabel(): string {
     const decisions = this.items.map((item) => item.decision);
     if (decisions.every((value) => value === 'accepted')) return 'تأیید کامل';
