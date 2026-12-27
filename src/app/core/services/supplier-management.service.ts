@@ -23,6 +23,7 @@ export interface Supplier {
 @Injectable({ providedIn: 'root' })
 export class SupplierManagementService {
   private readonly storageKey = 'wms-suppliers-v1';
+  private readonly activeNamesKey = 'wms-supplier-active-name-index-v1';
 
   private readonly samples: Supplier[] = [
     { id: 1, code: 'SUP-0001', name: 'شرکت پخش بهران', type: 'company', nationalId: '', economicCode: '', contactPerson: '', phone: '', mobile: '', email: '', address: '', paymentTermDays: 30, status: 'active', notes: '' },
@@ -33,7 +34,9 @@ export class SupplierManagementService {
   ];
 
   constructor() {
-    if (localStorage.getItem(this.storageKey) === null) this.persist(this.samples.map((item) => ({ ...item })));
+    if (localStorage.getItem(this.storageKey) === null) {
+      this.persist(this.samples.map((item) => ({ ...item })));
+    }
     this.syncActiveNames(this.getAll());
   }
 
@@ -52,23 +55,31 @@ export class SupplierManagementService {
     const values = this.getAll();
     const duplicate = values.find((item) =>
       item.id !== supplier.id &&
-      ((supplier.nationalId.trim() && item.nationalId.trim() === supplier.nationalId.trim()) ||
-       item.name.trim().toLocaleLowerCase() === supplier.name.trim().toLocaleLowerCase())
+      ((!!supplier.nationalId.trim() && item.nationalId.trim() === supplier.nationalId.trim()) ||
+        item.name.trim().toLocaleLowerCase() === supplier.name.trim().toLocaleLowerCase())
     );
-    if (duplicate) throw new Error(duplicate.nationalId && duplicate.nationalId === supplier.nationalId
-      ? 'تأمین‌کننده‌ای با این شناسه ملی قبلاً ثبت شده است.'
-      : 'تأمین‌کننده‌ای با این نام قبلاً ثبت شده است.');
+    if (duplicate) {
+      throw new Error(
+        supplier.nationalId.trim() && duplicate.nationalId === supplier.nationalId
+          ? 'تأمین‌کننده‌ای با این شناسه ملی قبلاً ثبت شده است.'
+          : 'تأمین‌کننده‌ای با این نام قبلاً ثبت شده است.',
+      );
+    }
 
     const index = values.findIndex((item) => item.id === supplier.id);
     const saved = { ...supplier, name: supplier.name.trim(), code: supplier.code.trim() };
     if (index >= 0) values[index] = saved;
     else values.unshift(saved);
+
     this.persist(values);
+    this.syncActiveNames(values);
     return { ...saved };
   }
 
   setStatus(id: number, status: SupplierStatus): void {
-    const values = this.getAll().map((item) => item.id === id ? { ...item, status } : item);\n    this.persist(values);\n    this.syncActiveNames(values);
+    const values = this.getAll().map((item) => item.id === id ? { ...item, status } : item);
+    this.persist(values);
+    this.syncActiveNames(values);
   }
 
   nextId(): number {
@@ -76,13 +87,19 @@ export class SupplierManagementService {
   }
 
   nextCode(): string {
-    const next = Math.max(0, ...this.getAll().map((item) => Number(item.code.match(/\\d+$/)?.[0] ?? 0))) + 1;
+    const next = Math.max(
+      0,
+      ...this.getAll().map((item) => Number(item.code.match(/\d+$/)?.[0] ?? 0)),
+    ) + 1;
     return `SUP-${String(next).padStart(4, '0')}`;
   }
 
   private syncActiveNames(values: Supplier[]): void {
-    const names = values.filter((item) => item.status === 'active').map((item) => item.name.trim()).filter(Boolean);
-    localStorage.setItem('wms-supplier-active-name-index-v1', JSON.stringify([...new Set(names)]));
+    const names = values
+      .filter((item) => item.status === 'active')
+      .map((item) => item.name.trim())
+      .filter(Boolean);
+    localStorage.setItem(this.activeNamesKey, JSON.stringify([...new Set(names)]));
   }
 
   private persist(values: Supplier[]): void {
