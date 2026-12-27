@@ -51,7 +51,7 @@ export class DocumentLookupService {
 
   searchOrders(query: string): string[] { return this.search(this.readNames(this.orderKey, Object.keys(this.sampleOrders)), query); }
   searchReceipts(query: string): string[] { return this.search(this.readNames(this.receiptKey, Object.keys(this.sampleReceipts)), query); }
-  searchSuppliers(query: string): string[] { return this.search(this.readNames(this.supplierKey, this.sampleSuppliers), query); }
+  searchSuppliers(query: string): string[] { const values = this.readNames(this.supplierKey, this.sampleSuppliers); return query.trim() ? this.search(values, query) : values; }
 
   hasOrder(number: string): boolean { return this.searchOrders(number).some((item) => item.toLowerCase() === number.trim().toLowerCase()); }
   hasReceipt(number: string): boolean { return this.searchReceipts(number).some((item) => item.toLowerCase() === number.trim().toLowerCase()); }
@@ -72,12 +72,12 @@ export class DocumentLookupService {
 
   removeOrder(number: string): void {
     this.removeName(this.orderKey, Object.keys(this.sampleOrders), number);
-    this.removeItems(this.orderItemsKey, this.sampleOrders, number);
+    this.removeItems(this.orderItemsKey, number);
   }
 
   removeReceipt(number: string): void {
     this.removeName(this.receiptKey, Object.keys(this.sampleReceipts), number);
-    this.removeItems(this.receiptItemsKey, this.sampleReceipts, number);
+    this.removeItems(this.receiptItemsKey, number);
   }
 
   registerSupplier(name: string): void { this.addName(this.supplierKey, this.sampleSuppliers, name); }
@@ -139,7 +139,7 @@ export class DocumentLookupService {
     localStorage.setItem(key, JSON.stringify(stored));
   }
 
-  private removeItems(key: string, defaults: DocumentItemsIndex, number: string): void {
+  private removeItems(key: string, number: string): void {
     const target = number.trim().toLocaleLowerCase();
     let stored: DocumentItemsIndex = {};
     try {
