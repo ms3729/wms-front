@@ -124,7 +124,7 @@
         <div class="items-table">
           <div class="items-row items-header">
             <span>ردیف</span><span>کد کالا</span><span>نام کالا</span>
-            @if (config.kind === 'stocktake') { <span>موجودی شمارش‌شده</span> }
+            @if (config.kind === 'stocktake') { <span>موجودی سیستم</span><span>شمارش فیزیکی</span><span>مغایرت</span> }
             @else { <span>تعداد</span> }
             <span>واحد</span><span>بهای واحد</span><span>شرح</span><span></span>
           </div>
@@ -134,7 +134,9 @@
               <span class="mono">{{ item.productCode }}</span>
               <span>{{ item.productName }}</span>
               @if (config.kind === 'stocktake') {
+                <span>{{ item.systemQuantity | number }}</span>
                 <span><input type="number" min="0" [(ngModel)]="item.countedQuantity" /></span>
+                <span [class.variance-positive]="item.countedQuantity > item.systemQuantity" [class.variance-negative]="item.countedQuantity < item.systemQuantity">{{ item.countedQuantity - item.systemQuantity | number }}</span>
               } @else {
                 <span><input type="number" min="0.001" step="any" [(ngModel)]="item.quantity" /></span>
               }
