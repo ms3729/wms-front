@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { CodingSearchHit } from '../../core/models/coding.models';
-import { DocumentLineItem, DocumentLookupService } from '../../core/services/document-lookup.service';
+import { DocumentLookupService, type DocumentLineItem } from '../../core/services/document-lookup.service';
 
 type OperationKind = 'putaway' | 'picking' | 'packing' | 'quality';
 type QualityDecision = 'pending' | 'accepted' | 'quarantine' | 'rejected';
@@ -145,7 +145,7 @@ export class WarehouseOperationsComponent implements OnInit {
       location: this.locations[0] ?? 'محل دریافت',
       lotNumber: '',
       expiryDate: '',
-      decision: 'pending',
+      decision: 'pending' as QualityDecision,
       note: '',
     }));
     this.productQuery = '';
