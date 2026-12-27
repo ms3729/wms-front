@@ -94,7 +94,7 @@
 @if (config.kind === 'labels') {
 <section class="card history-card no-print"><div class="history-header"><div><h3>فهرست شناسه‌های برچسب</h3><p>شناسه‌های ایجادشده در این مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجوی شناسه..." /></div>
   @if (!labels.length) {<div class="empty-items">هنوز برچسبی ایجاد نشده است.</div>} @else {
-    @for (label of labels | slice:0:100; track label.id) {<div class="history-row"><div class="document-icon">LBL</div><div class="document-info"><strong>{{ label.code }}</strong><span>{{ label.title }} · {{ label.location }}</span><small>{{ label.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteLabel(label)">×</button></div>}
+    @for (label of filteredLabels | slice:0:100; track label.id) {<div class="history-row"><div class="document-icon">LBL</div><div class="document-info"><strong>{{ label.code }}</strong><span>{{ label.title }} · {{ label.location }}</span><small>{{ label.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteLabel(label)">×</button></div>}
   }
 </section>
 }
