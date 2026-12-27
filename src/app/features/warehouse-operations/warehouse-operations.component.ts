@@ -133,7 +133,7 @@ export class WarehouseOperationsComponent implements OnInit {
     if (this.config.kind === 'putaway' && (!this.header['sourceDocument']?.trim() || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
     if (this.config.kind === 'picking' && (!this.header['orderNumber']?.trim() || !this.header['picker']?.trim())) return false;
     if (this.config.kind === 'packing' && (!this.header['orderNumber']?.trim() || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
-    if (this.config.kind === 'quality' && (!this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
+    if (this.config.kind === 'quality' && (!this.header['sourceDocument']?.trim() || !this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
     return true;
   }
 
