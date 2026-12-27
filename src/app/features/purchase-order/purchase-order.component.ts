@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CodingSearchHit } from '../../core/models/coding.models';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
+import { DocumentLookupService } from '../../core/services/document-lookup.service';
 
 interface PurchaseItem {
   productCode: string;
@@ -29,6 +30,7 @@ interface PurchaseOrder {
 export class PurchaseOrderComponent {
   private readonly fb = inject(FormBuilder);
   private readonly treeService = inject(ProductTreeMockService);
+  private readonly documentLookup = inject(DocumentLookupService);
   private codeTimer: ReturnType<typeof setTimeout> | null = null;
 
   orders: PurchaseOrder[] = [
@@ -165,12 +167,15 @@ export class PurchaseOrderComponent {
     const formValue = this.orderForm.getRawValue();
 
     if (this.currentOrder) {
+      const previousNumber = this.currentOrder.orderNumber;
       const target = this.orders.find((order) => order.id === this.currentOrder?.id);
       if (target) {
         target.orderNumber = formValue.orderNumber;
         target.orderDate = formValue.orderDate;
         target.items = this.currentItems.map((item) => ({ ...item }));
       }
+      this.documentLookup.removeOrder(previousNumber);
+      this.documentLookup.addOrder(formValue.orderNumber);
       this.notify('سفارش با موفقیت به‌روزرسانی شد.');
     } else {
       const newOrder: PurchaseOrder = {
@@ -181,6 +186,7 @@ export class PurchaseOrderComponent {
         items: this.currentItems.map((item) => ({ ...item })),
       };
       this.orders = [newOrder, ...this.orders];
+      this.documentLookup.addOrder(newOrder.orderNumber);
       this.notify(`سفارش ${newOrder.orderNumber} ثبت شد و در لیست درخواست‌های کالا نمایش داده می‌شود.`);
     }
 
@@ -232,7 +238,9 @@ export class PurchaseOrderComponent {
 
   deleteOrder(id: number): void {
     if (!confirm('آیا از حذف این سفارش مطمئن هستید؟')) return;
+    const removed = this.orders.find((order) => order.id === id);
     this.orders = this.orders.filter((order) => order.id !== id);
+    if (removed) this.documentLookup.removeOrder(removed.orderNumber);
     if (this.currentOrder?.id === id) this.closeForm();
     this.notify('سفارش حذف شد.');
   }

@@ -3,6 +3,7 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CodingSearchHit } from '../../core/models/coding.models';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
+import { DocumentLookupService } from '../../core/services/document-lookup.service';
 import { PersianDatepickerComponent } from '../../shared/persian-datepicker/persian-datepicker.component';
 import { formatJalali, todayJalali } from '../../shared/jalali';
 import { BarSeg, barcodeWidth, code39Bars, uniqueItemBarcode } from '../../shared/barcode';
@@ -63,6 +64,7 @@ interface WarehouseReceipt {
 export class WarehouseReceiptComponent {
   private readonly fb = inject(FormBuilder);
   private readonly treeService = inject(ProductTreeMockService);
+  private readonly documentLookup = inject(DocumentLookupService);
   private codeTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly purchaseTypes: { value: PurchaseType; label: string }[] = [
@@ -535,11 +537,15 @@ export class WarehouseReceiptComponent {
     };
 
     if (this.currentReceipt) {
+      const previousNumber = this.currentReceipt.receiptNumber;
       const target = this.receipts.find((item) => item.id === this.currentReceipt?.id);
       if (target) Object.assign(target, payload);
+      this.documentLookup.removeReceipt(previousNumber);
+      this.documentLookup.addReceipt(payload.receiptNumber);
       this.notify('رسید انبار به‌روزرسانی شد.');
     } else {
       this.receipts = [{ id: this.nextId++, ...payload }, ...this.receipts];
+      this.documentLookup.addReceipt(payload.receiptNumber);
       this.listPage = 1;
       this.notify('رسید انبار ثبت شد.');
     }
@@ -549,7 +555,9 @@ export class WarehouseReceiptComponent {
 
   deleteReceipt(id: number): void {
     if (!confirm('آیا از حذف این رسید مطمئن هستید؟')) return;
+    const removed = this.receipts.find((receipt) => receipt.id === id);
     this.receipts = this.receipts.filter((receipt) => receipt.id !== id);
+    if (removed) this.documentLookup.removeReceipt(removed.receiptNumber);
     this.listPage = Math.min(this.listPage, this.listTotalPages);
     if (this.currentReceipt?.id === id) this.closeForm();
     this.notify('رسید حذف شد.');

@@ -14,17 +14,23 @@
     <div class="field"><label>تاریخ عملیات</label><input type="date" [(ngModel)]="header['documentDate']" /></div>
 
     @if (config.kind === 'putaway') {
-      <div class="field"><label>شماره رسید ورودی *</label><input [(ngModel)]="header['sourceDocument']" placeholder="شماره رسید انبار" /></div>
+      <div class="field document-lookup"><label>شماره رسید ورودی *</label><input [(ngModel)]="header['sourceDocument']" (ngModelChange)="onReceiptNumberChange()" (blur)="closeDocumentSuggestions()" placeholder="برای جستجو شماره رسید را وارد کنید" autocomplete="off" />
+        @if (receiptSuggestions.length) {<div class="product-results">@for (number of receiptSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectReceipt(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
+      </div>
       <div class="field"><label>مسئول جانمایی *</label><input [(ngModel)]="header['operator']" placeholder="نام اپراتور" /></div>
       <div class="field"><label>محل موقت دریافت</label><input [(ngModel)]="header['sourceLocation']" /></div>
     }
     @if (config.kind === 'picking') {
-      <div class="field"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" placeholder="شماره سند مبنا" /></div>
+      <div class="field document-lookup"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" (ngModelChange)="onOrderNumberChange()" (blur)="closeDocumentSuggestions()" placeholder="برای جستجو شماره سفارش را وارد کنید" autocomplete="off" />
+        @if (orderSuggestions.length) {<div class="product-results">@for (number of orderSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectOrder(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
+      </div>
       <div class="field"><label>مسئول برداشت *</label><input [(ngModel)]="header['picker']" placeholder="نام مسئول برداشت" /></div>
       <div class="field"><label>اولویت</label><select [(ngModel)]="header['priority']"><option value="normal">عادی</option><option value="urgent">فوری</option></select></div>
     }
     @if (config.kind === 'packing') {
-      <div class="field"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" placeholder="شماره سند مبنا" /></div>
+      <div class="field document-lookup"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" (ngModelChange)="onOrderNumberChange()" (blur)="closeDocumentSuggestions()" placeholder="برای جستجو شماره سفارش را وارد کنید" autocomplete="off" />
+        @if (orderSuggestions.length) {<div class="product-results">@for (number of orderSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectOrder(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
+      </div>
       <div class="field"><label>بسته‌بند *</label><input [(ngModel)]="header['packer']" placeholder="نام مسئول بسته‌بندی" /></div>
       <div class="field"><label>نوع بسته *</label><select [(ngModel)]="header['packageType']"><option>کارتن</option><option>پالت</option><option>کیسه</option><option>بشکه</option><option>بسته ویژه</option></select></div>
       <div class="field"><label>تعداد بسته</label><input type="number" min="1" [(ngModel)]="header['packageCount']" /></div>
@@ -33,21 +39,15 @@
       <div class="field"><label>کد رهگیری</label><input [(ngModel)]="header['trackingCode']" placeholder="کد رهگیری مرسوله" /></div>
     }
     @if (config.kind === 'quality') {
-      <div class="field"><label>شماره رسید/سفارش *</label><input [(ngModel)]="header['sourceDocument']" placeholder="سند مبنای کنترل" /></div>
+      <div class="field document-lookup"><label>شماره رسید *</label><input [(ngModel)]="header['sourceDocument']" (ngModelChange)="onReceiptNumberChange()" (blur)="closeDocumentSuggestions()" placeholder="برای جستجو شماره رسید را وارد کنید" autocomplete="off" />
+        @if (receiptSuggestions.length) {<div class="product-results">@for (number of receiptSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectReceipt(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
+      </div>
       <div class="field"><label>بازرس کنترل کیفیت *</label><input [(ngModel)]="header['inspector']" placeholder="نام بازرس" /></div>
       <div class="field"><label>تأمین‌کننده</label><input [(ngModel)]="header['supplier']" placeholder="نام تأمین‌کننده" /></div>
       <div class="field wide"><label>شرح کلی بازرسی</label><input [(ngModel)]="header['inspectionNote']" placeholder="شرح آزمون یا معیار کنترل" /></div>
     }
-    @if (config.kind === 'labels') {
-      <div class="field"><label>عنوان برچسب *</label><input [(ngModel)]="header['labelTitle']" placeholder="نام کالا، لوکیشن یا پالت" /></div>
-      <div class="field"><label>نوع شناسه</label><select [(ngModel)]="header['labelTarget']"><option value="product">کالا</option><option value="location">لوکیشن</option><option value="pallet">پالت</option><option value="package">بسته</option></select></div>
-      <div class="field"><label>پیشوند شناسه</label><input [(ngModel)]="header['labelPrefix']" maxlength="8" /></div>
-      <div class="field"><label>تعداد برچسب (حداکثر ۲۰۰)</label><input type="number" min="1" max="200" [(ngModel)]="header['labelCount']" /></div>
-      <div class="field"><label>قالب خروجی</label><select [(ngModel)]="header['labelFormat']"><option value="CODE">شناسه متنی</option><option value="QR">آماده اتصال به QR</option><option value="CODE128">آماده اتصال به Code 128</option></select></div>
-    }
   </div>
 
-  @if (config.kind !== 'labels') {
     <div class="section-heading item-heading"><div><h3>اقلام عملیات</h3><p>کالاها را اضافه و مقادیر موردنیاز را تکمیل کنید.</p></div><span class="step-number">۲</span></div>
     <div class="product-picker">
       <div class="field product-search"><label>جستجوی کالا با کد یا نام</label><input [(ngModel)]="productQuery" (ngModelChange)="onProductQueryChange()" placeholder="کد یا نام کالا..." autocomplete="off" />
@@ -80,35 +80,15 @@
         </div>
       </div>
     } @else {<div class="empty-items">هنوز کالایی به عملیات اضافه نشده است.</div>}
-  } @else {
-    <div class="label-note">شناسه‌های یکتا ایجاد و در فهرست برچسب‌ها نگهداری می‌شوند. تولید تصویر بارکد قابل اسکن (QR یا Code 128) پس از افزودن کتابخانه/سرویس بارکد انجام می‌شود؛ در این نسخه برچسب متنی چاپ می‌شود.</div>
-  }
 
   <div class="form-footer"><p>ثبت این فرم در نسخه فعلی نمایشی است و به‌تنهایی موجودی قابل‌استفاده را تغییر نمی‌دهد.</p><div><button class="btn btn-ghost" type="button" (click)="resetForm()">پاک کردن</button><button class="btn btn-primary" type="button" [disabled]="!canSubmit" (click)="saveOperation()">{{ config.action }}</button></div></div>
 </section>
 }
 
-@if (config.kind === 'labels' && labelPreview.length) {
-<section class="card label-preview-card no-print"><div class="history-header"><div><h3>پیش‌نمایش برچسب‌های ایجادشده</h3><p>{{ labelPreview.length }} شناسه جدید</p></div><button class="btn btn-primary" type="button" (click)="printLabels()">چاپ برچسب‌ها</button></div></section>
-}
-@if (config.kind === 'labels') {
-<section class="card history-card no-print"><div class="history-header"><div><h3>فهرست شناسه‌های برچسب</h3><p>شناسه‌های ایجادشده در این مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجوی شناسه..." /></div>
-  @if (!labels.length) {<div class="empty-items">هنوز برچسبی ایجاد نشده است.</div>} @else {
-    @for (label of filteredLabels | slice:0:100; track label.id) {<div class="history-row"><div class="document-icon">LBL</div><div class="document-info"><strong>{{ label.code }}</strong><span>{{ label.title }} · {{ label.location }}</span><small>{{ label.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteLabel(label)">×</button></div>}
-  }
-</section>
-}
-@if (config.kind !== 'labels') {
 <section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در سوابق..." /></div>
   @if (!filteredRecords.length) {<div class="empty-items">سابقه‌ای برای این عملیات ثبت نشده است.</div>} @else {
     @for (record of filteredRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
   }
 </section>
-}
 
-@if (labelPreview.length) {
-<div class="print-sheet">
-  @for (label of labelPreview; track label.id) {<article class="print-label"><strong>{{ label.title }}</strong><div class="label-code">{{ label.code }}</div><small>{{ label.location }}</small></article>}
-</div>
-}
 @if (toast) {<div class="toast no-print">{{ toast }}</div>}

@@ -30,7 +30,6 @@ export class AppComponent {
     { prefix: '/warehouse/picking', group: 'اجرای عملیات انبار', title: 'برداشت کالا' },
     { prefix: '/warehouse/packing', group: 'اجرای عملیات انبار', title: 'بسته‌بندی و ارسال' },
     { prefix: '/warehouse/quality', group: 'اجرای عملیات انبار', title: 'کنترل کیفیت و قرنطینه' },
-    { prefix: '/warehouse/labels', group: 'اجرای عملیات انبار', title: 'مدیریت بارکد و برچسب' },
     { prefix: '/inventory/issue', group: 'عملیات موجودی', title: 'حواله خروج قطعی کالا' },
     { prefix: '/inventory/transfer', group: 'عملیات موجودی', title: 'انتقال بین انبارها' },
     { prefix: '/inventory/adjustment', group: 'عملیات موجودی', title: 'تعدیل موجودی' },
