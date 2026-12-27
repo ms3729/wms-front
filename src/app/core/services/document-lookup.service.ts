@@ -18,6 +18,9 @@ export class DocumentLookupService {
     return this.search(this.read(this.receiptKey, this.sampleReceipts), query);
   }
 
+  hasOrder(number: string): boolean { return this.read(this.orderKey, this.sampleOrders).some((item) => item.toLocaleLowerCase() === number.trim().toLocaleLowerCase()); }
+  hasReceipt(number: string): boolean { return this.read(this.receiptKey, this.sampleReceipts).some((item) => item.toLocaleLowerCase() === number.trim().toLocaleLowerCase()); }
+
   addOrder(number: string): void { this.add(this.orderKey, this.sampleOrders, number); }
   removeOrder(number: string): void { this.remove(this.orderKey, this.sampleOrders, number); }
   addReceipt(number: string): void { this.add(this.receiptKey, this.sampleReceipts, number); }
@@ -26,7 +29,7 @@ export class DocumentLookupService {
   private search(values: string[], query: string): string[] {
     const term = query.trim().toLocaleLowerCase();
     if (!term) return [];
-    return values.filter((value) => value.toLocaleLowerCase().includes(term)).slice(0, 12);
+    return values.filter((value) => value.toLocaleLowerCase().includes(term));
   }
 
   private read(key: string, defaults: string[]): string[] {
