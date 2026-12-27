@@ -13,13 +13,6 @@
     <div class="field"><label>انبار *</label><select [(ngModel)]="header['warehouse']">@for (warehouse of warehouses; track warehouse) {<option [value]="warehouse">{{ warehouse }}</option>}</select></div>
     <div class="field"><label>تاریخ عملیات</label><input type="date" [(ngModel)]="header['documentDate']" /></div>
 
-    @if (config.kind === 'putaway') {
-      <div class="field document-lookup"><label>شماره رسید ورودی *</label><input [(ngModel)]="header['sourceDocument']" (ngModelChange)="onReceiptNumberChange()" (blur)="closeDocumentSuggestions()" placeholder="برای جستجو شماره رسید را وارد کنید" autocomplete="off" />
-        @if (receiptSuggestions.length) {<div class="product-results">@for (number of receiptSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectReceipt(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
-      </div>
-      <div class="field"><label>مسئول جانمایی *</label><input [(ngModel)]="header['operator']" placeholder="نام اپراتور" /></div>
-      <div class="field"><label>محل موقت دریافت</label><input [(ngModel)]="header['sourceLocation']" /></div>
-    }
     @if (config.kind === 'picking') {
       <div class="field document-lookup"><label>شماره سفارش/حواله *</label><input [(ngModel)]="header['orderNumber']" (ngModelChange)="onOrderNumberChange()" (blur)="closeDocumentSuggestions()" placeholder="برای جستجو شماره سفارش را وارد کنید" autocomplete="off" />
         @if (orderSuggestions.length) {<div class="product-results">@for (number of orderSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectOrder(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
@@ -62,7 +55,7 @@
       <div class="table-wrap"><div class="table-summary"><strong>{{ items.length }} قلم</strong><span>جمع مقدار: {{ totalQuantity | number }}</span></div>
         <div class="items-table">
           <div class="items-row items-header"><span>کد کالا</span><span>نام کالا</span><span>مقدار</span>
-            @if (config.kind === 'putaway' || config.kind === 'picking') {<span>لوکیشن</span>}
+            @if (config.kind === 'picking') {<span>لوکیشن</span>}
             @if (config.kind === 'quality') {<span>بچ/سری ساخت</span><span>انقضا</span><span>نتیجه</span>}
             <span>واحد</span><span>توضیحات</span><span></span></div>
           @for (item of items; track item.productCode; let i = $index) {
