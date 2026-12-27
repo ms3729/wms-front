@@ -48,7 +48,7 @@ export class WarehouseLocationsComponent implements OnInit {
   private movingPallet: string | null = null;
   private palletMoved = false;
   private palletDragOffset = { x: 0, y: 0 };
-  private pointerStart: { x: number; y: number } | null = null;
+  protected pointerStart: { x: number; y: number } | null = null;
   drawingCurrent: { x: number; y: number } | null = null;
   private movingRack: { rowId: string; rackId: string } | null = null;
   private movingRow: { rowId: string; last: { x: number; y: number } } | null = null;

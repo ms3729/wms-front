@@ -198,6 +198,14 @@
           </div>
 
           <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              (click)="openBarcodesFromForm()"
+              [disabled]="currentItems.length === 0"
+            >
+              ایجاد بارکد کالا
+            </button>
             <button type="button" class="btn btn-ghost" (click)="closeForm()">انصراف</button>
             <button type="submit" class="btn btn-primary" [disabled]="receiptForm.invalid || currentItems.length === 0">
               {{ currentReceipt ? 'به‌روزرسانی رسید' : 'ثبت رسید' }}
@@ -329,6 +337,7 @@
           </div>
         </div>
         <div class="invoice-actions">
+          <button type="button" class="btn btn-ghost" (click)="openBarcodes(viewingReceipt)">ایجاد بارکد کالا</button>
           <button type="button" class="btn btn-ghost" (click)="closeView()">بستن</button>
         </div>
       </article>
@@ -337,12 +346,17 @@
 }
 
 @if (barcodeReceipt) {
-  <div class="overlay" (click)="closeBarcodes()">
+  <div class="overlay barcode-overlay" (click)="closeBarcodes()">
     <section class="modal modal-md barcode-modal" (click)="$event.stopPropagation()">
       <header class="form-header">
         <div>
           <h3>بارکد کالاهای رسید</h3>
-          <p class="request-info">شماره رسید: {{ barcodeReceipt.receiptNumber }}</p>
+          <p class="request-info">
+            شماره رسید: {{ barcodeReceipt.receiptNumber }}
+            @if (barcodeReceipt.warehouse) {
+              — {{ barcodeReceipt.warehouse }}
+            }
+          </p>
         </div>
         <button class="icon-btn" type="button" (click)="closeBarcodes()" title="بستن">×</button>
       </header>
@@ -350,15 +364,39 @@
         @if (barcodeRows.length === 0) {
           <div class="empty">کالایی برای تولید بارکد وجود ندارد.</div>
         } @else {
+          <p class="barcode-hint">
+            برای هر واحد کالا یک بارکد یکتا (کد کالا + شماره سریال) تولید می‌شود. تعداد برچسب به‌صورت پیش‌فرض برابر تعداد رسید است.
+          </p>
+          <div class="barcode-summary">
+            <span>اقلام: {{ barcodeRows.length }}</span>
+            <span>مجموع برچسب: {{ printLabelCount }}</span>
+          </div>
+          @if (printTruncated) {
+            <p class="barcode-warn">
+              برای جلوگیری از کندی، فقط {{ maxPrintLabels }} برچسب اول چاپ می‌شود. تعداد کپی را کمتر کنید یا به‌صورت دسته‌ای چاپ بگیرید.
+            </p>
+          }
           <div class="barcode-list">
-            @for (row of barcodeRows; track row.code; let i = $index) {
+            @for (row of barcodeRows; track row.productCode; let i = $index) {
               <article class="barcode-card">
                 <div class="barcode-meta">
                   <span class="row-num">{{ i + 1 }}</span>
                   <div>
                     <strong>{{ row.name }}</strong>
-                    <p class="mono">{{ row.code }}</p>
+                    <p class="mono">کد کالا: {{ row.productCode }}</p>
                   </div>
+                  <label class="copies-field">
+                    تعداد برچسب
+                    <input
+                      type="number"
+                      min="1"
+                      max="9999"
+                      [(ngModel)]="row.copies"
+                      [ngModelOptions]="{standalone: true}"
+                      (change)="onCopiesChange()"
+                      (blur)="onCopiesChange()"
+                    />
+                  </label>
                 </div>
                 <svg
                   class="barcode-svg"
@@ -370,16 +408,52 @@
                     <rect [attr.x]="bar.x" y="4" [attr.width]="bar.w" height="48" fill="currentColor" />
                   }
                 </svg>
+                <p class="barcode-value mono">{{ row.barcode }}</p>
+                <p class="barcode-sample">نمونه سریال ۱ از {{ row.copies }} برچسب</p>
               </article>
             }
           </div>
         }
         <div class="form-actions">
           <button type="button" class="btn btn-ghost" (click)="closeBarcodes()">بستن</button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="printBarcodes()"
+            [disabled]="printLabels.length === 0"
+          >
+            چاپ برچسب‌ها
+          </button>
         </div>
       </div>
     </section>
   </div>
+
+  <section class="barcode-print-sheet" aria-hidden="true">
+    <header class="print-sheet-head">
+      <strong>برچسب بارکد رسید {{ barcodeReceipt.receiptNumber }}</strong>
+      <span>{{ barcodeReceipt.warehouse }} — {{ barcodeReceipt.date }}</span>
+    </header>
+    <div class="print-labels">
+      @for (label of printLabels; track label.barcode) {
+        <article class="print-label">
+          <strong>{{ label.name }}</strong>
+          <svg
+            class="barcode-svg"
+            [attr.viewBox]="'0 0 ' + label.width + ' 56'"
+            role="img"
+            [attr.aria-label]="'بارکد ' + label.barcode"
+          >
+            @for (bar of label.bars; track $index) {
+              <rect [attr.x]="bar.x" y="4" [attr.width]="bar.w" height="48" fill="#000" />
+            }
+          </svg>
+          <p class="mono">{{ label.barcode }}</p>
+          <span>{{ barcodeReceipt.receiptNumber }} · {{ barcodeReceipt.warehouse }}</span>
+        </article>
+      }
+    </div>
+  </section>
 }
 
 @if (toast) {

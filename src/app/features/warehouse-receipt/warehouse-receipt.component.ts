@@ -5,13 +5,25 @@ import { CodingSearchHit } from '../../core/models/coding.models';
 import { ProductTreeMockService } from '../../core/services/product-tree.mock.service';
 import { PersianDatepickerComponent } from '../../shared/persian-datepicker/persian-datepicker.component';
 import { formatJalali, todayJalali } from '../../shared/jalali';
-import { BarSeg, barcodeWidth, code39Bars } from '../../shared/barcode';
+import { BarSeg, barcodeWidth, code39Bars, uniqueItemBarcode } from '../../shared/barcode';
 
 interface BarcodeRow {
   name: string;
-  code: string;
+  productCode: string;
+  barcode: string;
   bars: BarSeg[];
   width: number;
+  quantity: number;
+  copies: number;
+}
+
+interface BarcodeLabel {
+  name: string;
+  productCode: string;
+  barcode: string;
+  bars: BarSeg[];
+  width: number;
+  serial: number;
 }
 
 type PurchaseType = 'internal' | 'imported' | 'production' | 'other' | 'opening';
@@ -106,6 +118,10 @@ export class WarehouseReceiptComponent {
   viewingReceipt: WarehouseReceipt | null = null;
   barcodeReceipt: WarehouseReceipt | null = null;
   barcodeRows: BarcodeRow[] = [];
+  printLabels: BarcodeLabel[] = [];
+  printLabelCount = 0;
+  printTruncated = false;
+  readonly maxPrintLabels = 96;
   currentItems: ReceiptItem[] = [];
   newItemCode = '';
   toast: string | null = null;
@@ -382,20 +398,93 @@ export class WarehouseReceiptComponent {
 
   openBarcodes(receipt: WarehouseReceipt): void {
     this.barcodeReceipt = receipt;
-    this.barcodeRows = receipt.items.map((item) => {
-      const bars = code39Bars(item.productCode);
-      return {
-        name: item.productName,
-        code: item.productCode,
-        bars,
-        width: barcodeWidth(bars),
-      };
+    this.barcodeRows = receipt.items.map((item) => this.toBarcodeRow(item));
+    this.buildPrintLabels();
+  }
+
+  openBarcodesFromForm(): void {
+    if (this.currentItems.length === 0) {
+      this.notify('ابتدا حداقل یک کالا به رسید اضافه کنید.');
+      return;
+    }
+    const formValue = this.receiptForm.getRawValue();
+    this.openBarcodes({
+      id: this.currentReceipt?.id ?? 0,
+      receiptNumber: String(formValue.receiptNumber || this.nextReceiptNumber()).trim(),
+      purchaseType: formValue.purchaseType,
+      warehouse: formValue.warehouse || '—',
+      date: formValue.date,
+      invoiceNumber: formValue.invoiceNumber?.trim() || null,
+      supplier: formValue.supplier || '—',
+      shippingCost: Number(formValue.shippingCost || 0),
+      items: this.currentItems.map((item) => ({
+        ...item,
+        quantity: Number(item.quantity) || 1,
+        unitPrice: Number(item.unitPrice) || 0,
+      })),
     });
+  }
+
+  onCopiesChange(): void {
+    for (const row of this.barcodeRows) {
+      row.copies = Math.max(1, Math.min(9999, Math.floor(Number(row.copies) || 1)));
+    }
+    this.buildPrintLabels();
+  }
+
+  printBarcodes(): void {
+    if (this.printLabels.length === 0) {
+      this.notify('برچسبی برای چاپ وجود ندارد.');
+      return;
+    }
+    window.print();
   }
 
   closeBarcodes(): void {
     this.barcodeReceipt = null;
     this.barcodeRows = [];
+    this.printLabels = [];
+    this.printLabelCount = 0;
+    this.printTruncated = false;
+  }
+
+  private toBarcodeRow(item: ReceiptItem): BarcodeRow {
+    const quantity = Math.max(1, Math.floor(Number(item.quantity) || 1));
+    const barcode = uniqueItemBarcode(item.productCode, 1);
+    const bars = code39Bars(barcode);
+    return {
+      name: item.productName,
+      productCode: item.productCode,
+      barcode,
+      bars,
+      width: barcodeWidth(bars),
+      quantity,
+      copies: quantity,
+    };
+  }
+
+  private buildPrintLabels(): void {
+    const labels: BarcodeLabel[] = [];
+    let total = 0;
+    for (const row of this.barcodeRows) {
+      const copies = Math.max(1, Math.floor(Number(row.copies) || 1));
+      total += copies;
+      for (let serial = 1; serial <= copies && labels.length < this.maxPrintLabels; serial++) {
+        const barcode = uniqueItemBarcode(row.productCode, serial);
+        const bars = code39Bars(barcode);
+        labels.push({
+          name: row.name,
+          productCode: row.productCode,
+          barcode,
+          bars,
+          width: barcodeWidth(bars),
+          serial,
+        });
+      }
+    }
+    this.printLabels = labels;
+    this.printLabelCount = total;
+    this.printTruncated = total > this.maxPrintLabels;
   }
 
   editReceipt(receipt: WarehouseReceipt): void {
