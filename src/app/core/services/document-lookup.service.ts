@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { SupplierManagementService } from './supplier-management.service';
 
 export interface DocumentLineItem {
   productCode: string;
@@ -18,7 +19,7 @@ export class DocumentLookupService {
   private readonly orderItemsKey = 'wms-document-order-items-v1';
   private readonly receiptItemsKey = 'wms-document-receipt-items-v1';
   private readonly supplierKey = 'wms-supplier-name-index-v1';
-  private readonly activeSupplierKey = 'wms-supplier-active-name-index-v1';
+  private readonly supplierManagement = inject(SupplierManagementService);
 
   private readonly sampleOrders: DocumentItemsIndex = {
     'PO-1403-001': [{ productCode: '0101010101', productName: 'بچ ۱۴۰۳-۰۱', quantity: 5000, unit: 'کیلوگرم', requiredDate: '1403/10/05' }],
@@ -53,8 +54,9 @@ export class DocumentLookupService {
   searchOrders(query: string): string[] { return this.search(this.readNames(this.orderKey, Object.keys(this.sampleOrders)), query); }
   searchReceipts(query: string): string[] { return this.search(this.readNames(this.receiptKey, Object.keys(this.sampleReceipts)), query); }
   searchSuppliers(query: string): string[] {
-    const active = localStorage.getItem(this.activeSupplierKey);
-    const values = active === null ? this.readNames(this.supplierKey, this.sampleSuppliers) : this.readNames(this.activeSupplierKey, []);
+    const values = this.supplierManagement.getAll()
+      .filter((supplier) => supplier.status === 'active')
+      .map((supplier) => supplier.name);
     return query.trim() ? this.search(values, query) : values;
   }
 
