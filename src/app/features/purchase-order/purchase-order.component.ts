@@ -34,7 +34,9 @@ export class PurchaseOrderComponent {
   private codeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    this.orders.forEach((order) => this.documentLookup.registerOrder(order.orderNumber, order.items));
+    this.orders.forEach((order) => {
+      if (!this.documentLookup.hasOrder(order.orderNumber)) this.documentLookup.registerOrder(order.orderNumber, order.items);
+    });
   }
 
   orders: PurchaseOrder[] = [
