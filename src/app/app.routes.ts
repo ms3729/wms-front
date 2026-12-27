@@ -63,5 +63,35 @@ export const routes: Routes = [
         (m) => m.WarehouseKardexComponent,
       ),
   },
+  {
+    path: 'inventory/issue',
+    data: { kind: 'issue' },
+    loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
+  },
+  {
+    path: 'inventory/transfer',
+    data: { kind: 'transfer' },
+    loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
+  },
+  {
+    path: 'inventory/adjustment',
+    data: { kind: 'adjustment' },
+    loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
+  },
+  {
+    path: 'inventory/stocktake',
+    data: { kind: 'stocktake' },
+    loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
+  },
+  {
+    path: 'inventory/return-consumption',
+    data: { kind: 'return-consumption' },
+    loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
+  },
+  {
+    path: 'inventory/return-supplier',
+    data: { kind: 'return-supplier' },
+    loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
+  },
   { path: '**', redirectTo: '/dashboard' },
 ];

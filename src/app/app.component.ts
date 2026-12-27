@@ -26,6 +26,12 @@ export class AppComponent {
     { prefix: '/warehouse-kardex', group: 'تامین کنندگان و انبار', title: 'کاردکس انبار' },
     { prefix: '/measurement-units', group: 'اطلاعات پایه', title: 'واحدهای شمارش' },
     { prefix: '/warehouse-locations', group: 'اطلاعات پایه', title: 'لوکیشن انبار' },
+    { prefix: '/inventory/issue', group: 'عملیات موجودی', title: 'حواله خروج قطعی کالا' },
+    { prefix: '/inventory/transfer', group: 'عملیات موجودی', title: 'انتقال بین انبارها' },
+    { prefix: '/inventory/adjustment', group: 'عملیات موجودی', title: 'تعدیل موجودی' },
+    { prefix: '/inventory/stocktake', group: 'عملیات موجودی', title: 'انبارگردانی' },
+    { prefix: '/inventory/return-consumption', group: 'عملیات موجودی', title: 'برگشت کالا از مصرف' },
+    { prefix: '/inventory/return-supplier', group: 'عملیات موجودی', title: 'برگشت کالا به تأمین‌کننده' },
   ];
 
   constructor() {
