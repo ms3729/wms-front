@@ -93,5 +93,30 @@ export const routes: Routes = [
     data: { kind: 'return-supplier' },
     loadComponent: () => import('./features/inventory-document/inventory-document.component').then((m) => m.InventoryDocumentComponent),
   },
+  {
+    path: 'warehouse/putaway',
+    data: { kind: 'putaway' },
+    loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
+  },
+  {
+    path: 'warehouse/picking',
+    data: { kind: 'picking' },
+    loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
+  },
+  {
+    path: 'warehouse/packing',
+    data: { kind: 'packing' },
+    loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
+  },
+  {
+    path: 'warehouse/quality',
+    data: { kind: 'quality' },
+    loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
+  },
+  {
+    path: 'warehouse/labels',
+    data: { kind: 'labels' },
+    loadComponent: () => import('./features/warehouse-operations/warehouse-operations.component').then((m) => m.WarehouseOperationsComponent),
+  },
   { path: '**', redirectTo: '/dashboard' },
 ];
