@@ -33,6 +33,10 @@ export class PurchaseOrderComponent {
   private readonly documentLookup = inject(DocumentLookupService);
   private codeTimer: ReturnType<typeof setTimeout> | null = null;
 
+  constructor() {
+    this.orders.forEach((order) => this.documentLookup.registerOrder(order.orderNumber, order.items));
+  }
+
   orders: PurchaseOrder[] = [
     {
       id: 1,
@@ -175,7 +179,7 @@ export class PurchaseOrderComponent {
         target.items = this.currentItems.map((item) => ({ ...item }));
       }
       this.documentLookup.removeOrder(previousNumber);
-      this.documentLookup.addOrder(formValue.orderNumber);
+      this.documentLookup.registerOrder(formValue.orderNumber, target?.items ?? this.currentItems);
       this.notify('سفارش با موفقیت به‌روزرسانی شد.');
     } else {
       const newOrder: PurchaseOrder = {
@@ -186,7 +190,7 @@ export class PurchaseOrderComponent {
         items: this.currentItems.map((item) => ({ ...item })),
       };
       this.orders = [newOrder, ...this.orders];
-      this.documentLookup.addOrder(newOrder.orderNumber);
+      this.documentLookup.registerOrder(newOrder.orderNumber, newOrder.items);
       this.notify(`سفارش ${newOrder.orderNumber} ثبت شد و در لیست درخواست‌های کالا نمایش داده می‌شود.`);
     }
 
