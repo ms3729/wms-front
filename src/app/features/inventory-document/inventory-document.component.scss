@@ -54,3 +54,5 @@
 
 .variance-positive { color: var(--emerald); font-weight: 800; }
 .variance-negative { color: var(--rose); font-weight: 800; }
+
+.items-row.stocktake-row { grid-template-columns: 44px 120px minmax(150px, 1.2fr) 100px 120px 90px 90px 130px minmax(130px, 1fr) 36px; }
