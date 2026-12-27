@@ -69,7 +69,9 @@ export class WarehouseReceiptComponent {
 
   constructor() {
     this.suppliers.forEach((supplier) => this.documentLookup.registerSupplier(supplier));
-    this.receipts.forEach((receipt) => this.documentLookup.registerReceipt(receipt.receiptNumber, receipt.items, receipt.supplier));
+    this.receipts.forEach((receipt) => {
+      if (!this.documentLookup.hasReceipt(receipt.receiptNumber)) this.documentLookup.registerReceipt(receipt.receiptNumber, receipt.items, receipt.supplier);
+    });
   }
 
   readonly purchaseTypes: { value: PurchaseType; label: string }[] = [
