@@ -32,6 +32,11 @@ export class SupplierManagementService {
     { id: 5, code: 'SUP-0005', name: 'شرکت تولید نیروگستر', type: 'company', nationalId: '', economicCode: '', contactPerson: '', phone: '', mobile: '', email: '', address: '', paymentTermDays: 30, status: 'active', notes: '' },
   ];
 
+  constructor() {
+    if (localStorage.getItem(this.storageKey) === null) this.persist(this.samples.map((item) => ({ ...item })));
+    this.syncActiveNames(this.getAll());
+  }
+
   getAll(): Supplier[] {
     try {
       const raw = localStorage.getItem(this.storageKey);
@@ -63,7 +68,7 @@ export class SupplierManagementService {
   }
 
   setStatus(id: number, status: SupplierStatus): void {
-    this.persist(this.getAll().map((item) => item.id === id ? { ...item, status } : item));
+    const values = this.getAll().map((item) => item.id === id ? { ...item, status } : item);\n    this.persist(values);\n    this.syncActiveNames(values);
   }
 
   nextId(): number {
@@ -73,6 +78,11 @@ export class SupplierManagementService {
   nextCode(): string {
     const next = Math.max(0, ...this.getAll().map((item) => Number(item.code.match(/\\d+$/)?.[0] ?? 0))) + 1;
     return `SUP-${String(next).padStart(4, '0')}`;
+  }
+
+  private syncActiveNames(values: Supplier[]): void {
+    const names = values.filter((item) => item.status === 'active').map((item) => item.name.trim()).filter(Boolean);
+    localStorage.setItem('wms-supplier-active-name-index-v1', JSON.stringify([...new Set(names)]));
   }
 
   private persist(values: Supplier[]): void {
