@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DocumentLookupService } from '../../core/services/document-lookup.service';
 import { Supplier, SupplierManagementService, SupplierStatus } from '../../core/services/supplier-management.service';
 
 @Component({
@@ -14,7 +13,6 @@ import { Supplier, SupplierManagementService, SupplierStatus } from '../../core/
 export class SupplierManagementComponent {
   private readonly fb = inject(FormBuilder);
   private readonly supplierService = inject(SupplierManagementService);
-  private readonly documentLookup = inject(DocumentLookupService);
 
   suppliers: Supplier[] = this.supplierService.getAll();
   searchTerm = '';
@@ -101,7 +99,6 @@ export class SupplierManagementComponent {
     try {
       this.supplierService.save(supplier);
       this.suppliers = this.supplierService.getAll();
-      if (supplier.status === 'active') this.documentLookup.registerSupplier(supplier.name);
       this.notify(this.currentSupplier ? 'اطلاعات تأمین‌کننده به‌روزرسانی شد.' : 'تأمین‌کننده جدید ثبت شد.');
       this.closeForm();
     } catch (error) {
@@ -113,7 +110,6 @@ export class SupplierManagementComponent {
     const nextStatus: SupplierStatus = supplier.status === 'active' ? 'inactive' : 'active';
     this.supplierService.setStatus(supplier.id, nextStatus);
     this.suppliers = this.supplierService.getAll();
-    if (nextStatus === 'active') this.documentLookup.registerSupplier(supplier.name);
     this.notify(nextStatus === 'active' ? 'تأمین‌کننده فعال شد.' : 'تأمین‌کننده غیرفعال شد.');
   }
 
