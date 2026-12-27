@@ -1073,6 +1073,28 @@ a {
   opacity: 1;
 }
 
+@media print {
+  .sidebar,
+  .topbar,
+  .backdrop,
+  .menu-toggle {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .content {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
 @media (max-width: 480px) {
   .content {
     padding: 14px 12px 18px;

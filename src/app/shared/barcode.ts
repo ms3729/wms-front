@@ -74,6 +74,15 @@ export function barcodeWidth(bars: BarSeg[]): number {
   return last ? last.x + last.w + 2 : 0;
 }
 
+/** Unique unit barcode: product code + serial, e.g. 03010101-0001 */
+export function uniqueItemBarcode(productCode: string, serial: number): string {
+  const code = String(productCode)
+    .toUpperCase()
+    .replace(/[^0-9A-Z.\-/$+% ]/g, '');
+  const seq = String(Math.max(1, Math.floor(Number(serial) || 1))).padStart(4, '0');
+  return `${code}-${seq}`;
+}
+
 /** Barcode payload for a product physically stored in a specific rack. */
 export function productLocationBarcode(productCode: string, rackCode: string): string {
   const product = String(productCode ?? '').trim().toUpperCase();
