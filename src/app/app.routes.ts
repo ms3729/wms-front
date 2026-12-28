@@ -29,6 +29,10 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'suppliers',
+    loadComponent: () => import('./features/supplier-management/supplier-management.component').then((m) => m.SupplierManagementComponent),
+  },
+  {
     path: 'purchase-order',
     loadComponent: () =>
       import('./features/purchase-order/purchase-order.component').then(
