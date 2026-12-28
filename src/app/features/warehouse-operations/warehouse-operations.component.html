@@ -62,7 +62,7 @@
             <div class="items-row">
               <span class="mono">{{ item.productCode }}</span><span>{{ item.productName }}</span>
               <span><input type="number" min="0.001" step="any" [(ngModel)]="item.quantity" /></span>
-              @if (config.kind === 'putaway' || config.kind === 'picking') {<span><select [(ngModel)]="item.location">@for (location of locations; track location) {<option [value]="location">{{ location }}</option>}</select></span>}
+              @if (config.kind === 'picking') {<span><select [(ngModel)]="item.location">@for (location of locations; track location) {<option [value]="location">{{ location }}</option>}</select></span>}
               @if (config.kind === 'quality') {
                 <span><input [(ngModel)]="item.lotNumber" placeholder="شماره بچ" /></span>
                 <span><input type="date" [(ngModel)]="item.expiryDate" /></span>
