@@ -1158,3 +1158,46 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:rgba(14,148,136,.
 table th{background:#f4f8f9}
 @media(max-width:1100px){.content{padding:22px}}
 @media(max-width:640px){.content{padding:16px 13px 22px}}
+
+/* Compact, theme-aligned headers for all modal dialogs */
+.modal .form-header,
+.modal .modal-header,
+.modal .dialog-header,
+.overlay .form-header,
+.overlay .modal-header,
+.overlay .dialog-header {
+  min-height: 0;
+  padding: 9px 16px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.16);
+}
+
+.modal .form-header h3,
+.modal .modal-header h3,
+.modal .dialog-header h3,
+.overlay .form-header h3,
+.overlay .modal-header h3,
+.overlay .dialog-header h3 {
+  margin: 0;
+  color: var(--accent-hover);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.modal .form-header .icon-btn,
+.modal .modal-header .icon-btn,
+.modal .dialog-header .icon-btn,
+.overlay .form-header .icon-btn,
+.overlay .modal-header .icon-btn,
+.overlay .dialog-header .icon-btn {
+  color: var(--accent-hover);
+}
+
+.modal > h3 {
+  padding: 10px 16px;
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-bottom-color: rgba(37, 99, 235, 0.16);
+}
+
