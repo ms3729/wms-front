@@ -6,7 +6,7 @@ import { ProductTreeMockService } from '../../core/services/product-tree.mock.se
 import { CodingSearchHit } from '../../core/models/coding.models';
 import { DocumentLookupService, type DocumentLineItem } from '../../core/services/document-lookup.service';
 
-type OperationKind = 'putaway' | 'picking' | 'packing' | 'quality';
+type OperationKind = 'picking' | 'packing' | 'quality';
 type QualityDecision = 'pending' | 'accepted' | 'quarantine' | 'rejected';
 
 interface OperationConfig {
@@ -54,13 +54,12 @@ export class WarehouseOperationsComponent implements OnInit {
   private nextId = 1;
 
   readonly configs: Record<OperationKind, OperationConfig> = {
-    putaway: { kind: 'putaway', title: 'جانمایی کالا', description: 'انتقال کالای دریافت‌شده از محل موقت دریافت به لوکیشن قطعی انبار.', prefix: 'PA', action: 'ثبت جانمایی' },
     picking: { kind: 'picking', title: 'برداشت کالا (Picking)', description: 'جمع‌آوری اقلام سفارش از لوکیشن‌های انبار برای آماده‌سازی خروج.', prefix: 'PK', action: 'ثبت عملیات برداشت' },
     packing: { kind: 'packing', title: 'بسته‌بندی و ارسال', description: 'تجمیع اقلام برداشت‌شده، ثبت بسته‌ها و اطلاعات تحویل به حمل‌کننده.', prefix: 'SH', action: 'ثبت بسته‌بندی و ارسال' },
     quality: { kind: 'quality', title: 'کنترل کیفیت و قرنطینه', description: 'ثبت نتیجه بازرسی اقلام ورودی و تعیین وضعیت پذیرش، قرنطینه یا رد کالا.', prefix: 'QC', action: 'ثبت نتیجه کنترل کیفیت' },
   };
 
-  config = this.configs.putaway;
+  config = this.configs.picking;
   warehouses: string[] = [];
   locations: string[] = [];
   records: OperationRecord[] = [];
@@ -89,7 +88,7 @@ export class WarehouseOperationsComponent implements OnInit {
     this.loadRecords();
     this.route.data.subscribe((data) => {
       const kind = data['kind'] as OperationKind;
-      this.config = this.configs[kind] ?? this.configs.putaway;
+      this.config = this.configs[kind] ?? this.configs.picking;
       this.resetForm();
     });
   }
@@ -172,7 +171,6 @@ export class WarehouseOperationsComponent implements OnInit {
 
   get canSubmit(): boolean {
     if (!this.items.length || this.items.some((item) => !item.productCode || Number(item.quantity) <= 0)) return false;
-    if (this.config.kind === 'putaway' && (!this.documentLookup.hasReceipt(this.header['sourceDocument'] ?? '') || !this.header['operator']?.trim() || this.items.some((item) => !item.location))) return false;
     if (this.config.kind === 'picking' && (!this.documentLookup.hasOrder(this.header['orderNumber'] ?? '') || !this.header['picker']?.trim())) return false;
     if (this.config.kind === 'packing' && (!this.documentLookup.hasOrder(this.header['orderNumber'] ?? '') || !this.header['packer']?.trim() || !this.header['packageType'])) return false;
     if (this.config.kind === 'quality' && (!this.documentLookup.hasReceipt(this.header['sourceDocument'] ?? '') || !this.header['inspector']?.trim() || this.items.some((item) => item.decision === 'pending'))) return false;
@@ -219,9 +217,7 @@ export class WarehouseOperationsComponent implements OnInit {
     this.header = {
       warehouse: this.warehouses[0] ?? '',
       documentDate: new Date().toISOString().slice(0, 10),
-      sourceLocation: 'محل دریافت',
       orderNumber: '',
-      operator: '',
       picker: '',
       packer: '',
       inspector: '',

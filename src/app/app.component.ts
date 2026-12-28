@@ -26,7 +26,6 @@ export class AppComponent {
     { prefix: '/warehouse-kardex', group: 'تامین کنندگان و انبار', title: 'کاردکس انبار' },
     { prefix: '/measurement-units', group: 'اطلاعات پایه', title: 'واحدهای شمارش' },
     { prefix: '/warehouse-locations', group: 'اطلاعات پایه', title: 'لوکیشن انبار' },
-    { prefix: '/warehouse/putaway', group: 'اجرای عملیات انبار', title: 'جانمایی کالا' },
     { prefix: '/warehouse/picking', group: 'اجرای عملیات انبار', title: 'برداشت کالا' },
     { prefix: '/warehouse/packing', group: 'اجرای عملیات انبار', title: 'بسته‌بندی و ارسال' },
     { prefix: '/warehouse/quality', group: 'اجرای عملیات انبار', title: 'کنترل کیفیت و قرنطینه' },
