@@ -1,21 +1,31 @@
-<div class="page-head">
-  <div>
-    <h2>داشبورد انبار</h2>
-    <p>وضعیت موجودی نسبت به نقطه سفارش و پرمصرف‌ترین کالاها.</p>
+<section class="crm-welcome">
+  <div class="crm-welcome-copy">
+    <span class="crm-eyebrow">نمای کلی سامانه</span>
+    <h2>داشبورد مدیریت انبار</h2>
+    <p>نمای لحظه‌ای از وضعیت موجودی، کالاهای نیازمند تأمین و الگوی مصرف انبار.</p>
+    <div class="crm-welcome-actions">
+      <a class="btn btn-primary" routerLink="/warehouse-receipt">ثبت رسید انبار</a>
+      <a class="btn btn-soft-primary" routerLink="/inventory/issue">ثبت حواله خروج</a>
+    </div>
   </div>
-  <button class="btn btn-ghost" type="button" (click)="reload()" [disabled]="loading">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+  <div class="crm-welcome-art" aria-hidden="true">
+    <div class="crm-art-orbit"></div>
+    <div class="crm-art-box crm-art-box-back"></div>
+    <div class="crm-art-box crm-art-box-front"><span>WMS</span></div>
+    <div class="crm-art-dot"></div>
+  </div>
+  <button class="crm-refresh" type="button" (click)="reload()" [disabled]="loading" aria-label="به‌روزرسانی داشبورد">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
       <polyline points="23 4 23 10 17 10" />
       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
     </svg>
-    به‌روزرسانی
   </button>
-</div>
+</section>
 
 @if (loading && !data) {
   <div class="card empty dash-loading"><span class="spinner"></span> در حال بارگذاری داشبورد…</div>
 } @else if (data) {
-  <section class="kpi-grid">
+  <section class="kpi-grid crm-kpi-grid" aria-label="شاخص‌های کلیدی انبار">
     <article class="card kpi kpi-warn">
       <div class="kpi-topline">
         <span class="kpi-icon">
@@ -66,7 +76,7 @@
     </article>
   </section>
 
-  <div class="dash-grid">
+  <div class="dash-grid crm-dashboard-grid">
     <section class="card panel">
       <header class="panel-head">
         <div>
