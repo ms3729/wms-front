@@ -594,7 +594,7 @@ a {
   align-content: center;
   z-index: 40;
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -606,11 +606,20 @@ a {
   max-height: calc(100dvh - 24px);
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: var(--surface-solid);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: var(--modal-pad);
   box-shadow: var(--shadow-lg);
+}
+
+.modal::-webkit-scrollbar,
+.overlay::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .modal.modal-md {
@@ -1307,7 +1316,8 @@ table td { color:#495057; font-size:12px; }
 .modal .form-header,.modal .modal-header,.modal .dialog-header,
 .overlay .form-header,.overlay .modal-header,.overlay .dialog-header {
   min-height:0;
-  padding:12px 18px;
+  padding:7px 14px;
+  min-height:0;
   background:#fff;
   color:var(--ink);
   border-bottom:1px solid var(--line);
@@ -1321,7 +1331,8 @@ table td { color:#495057; font-size:12px; }
   line-height:1.4;
 }
 .modal > h3 {
-  padding:12px 18px;
+  padding:7px 14px;
+  min-height:0;
   background:#fff;
   color:var(--ink);
   border-bottom:1px solid var(--line);
@@ -1368,4 +1379,55 @@ table td { color:#495057; font-size:12px; }
 .modal .dialog-header .icon-btn,
 .modal .section-heading .icon-btn {
   color: var(--accent-hover) !important;
+}
+
+
+/* Compact, consistent headers and scrollbar-free modal surfaces */
+.modal > .section-heading,
+.modal > .form-header,
+.modal > .modal-header,
+.modal > .dialog-header,
+.modal > .invoice-head {
+  min-height: 0;
+  padding: 7px 14px;
+  margin: calc(var(--modal-pad, 20px) * -1) calc(var(--modal-pad, 20px) * -1) 12px;
+  background: var(--accent-soft) !important;
+  color: var(--accent-hover) !important;
+  border-bottom: 1px solid rgba(37, 99, 235, .16) !important;
+}
+.modal > .section-heading h3,
+.modal > .form-header h3,
+.modal > .modal-header h3,
+.modal > .dialog-header h3,
+.modal > .invoice-head h3 {
+  margin: 0;
+  color: var(--accent-hover) !important;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.modal > .section-heading p,
+.modal > .form-header p,
+.modal > .modal-header p,
+.modal > .dialog-header p,
+.modal > .invoice-head p {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+.modal > .section-heading .step-number,
+.modal .section-heading .step-number {
+  display: none !important;
+}
+.modal {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal::-webkit-scrollbar { display: none; }
+.modal * { min-width: 0; }
+.modal .items-table,
+.modal .table-wrap,
+.modal .table-responsive,
+.modal .items-table-wrap {
+  max-width: 100%;
+  overflow-x: hidden;
 }
