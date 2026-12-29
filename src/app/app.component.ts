@@ -21,7 +21,6 @@ export class AppComponent {
     { prefix: '/product-tree', group: 'اطلاعات پایه', title: 'درختواره کالا' },
     { prefix: '/suppliers', group: 'تأمین‌کنندگان و انبار', title: 'مدیریت تأمین‌کنندگان' },
     { prefix: '/purchase-order', group: 'تامین کنندگان و انبار', title: 'سفارش خرید' },
-    { prefix: '/goods-exit-request', group: 'تامین کنندگان و انبار', title: 'درخواست خروج کالا' },
     { prefix: '/goods-warehouse-request', group: 'تامین کنندگان و انبار', title: 'درخواست کالا از انبار' },
     { prefix: '/warehouse-receipt', group: 'تامین کنندگان و انبار', title: 'رسید انبار' },
     { prefix: '/warehouse-kardex', group: 'تامین کنندگان و انبار', title: 'کاردکس انبار' },
