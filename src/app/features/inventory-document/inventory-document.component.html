@@ -174,14 +174,12 @@
     <div class="empty-items">برای این نوع سند، سابقه‌ای ثبت نشده است.</div>
   } @else {
     <div class="history-list">
+      <div class="history-grid-head"><span>شماره سند</span><span>مشخصات</span><span>تاریخ و اقلام</span><span>وضعیت</span><span>اقدامات</span></div>
       @for (document of pagedDocuments; track document.id) {
         <article class="history-row">
-          <div class="document-icon">{{ config.numberPrefix }}</div>
-          <div class="document-info">
-            <strong>{{ document.number }}</strong>
-            <span>{{ documentSummary(document) }}</span>
-            <small>{{ document.createdAt | date:'yyyy/MM/dd HH:mm' }} · {{ document.items.length }} قلم · مجموع {{ document.totalQuantity | number }}</small>
-          </div>
+          <strong class="mono">{{ document.number }}</strong>
+          <span>{{ documentSummary(document) }}</span>
+          <small>{{ document.createdAt | date:'yyyy/MM/dd HH:mm' }} · {{ document.items.length }} قلم · مجموع {{ document.totalQuantity | number }}</small>
           <span class="status-pill">ثبت محلی</span>
           <button class="remove-btn" type="button" (click)="deleteDocument(document)" aria-label="حذف سند">×</button>
         </article>
