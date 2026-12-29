@@ -260,7 +260,8 @@ export class WarehouseOperationsComponent implements OnInit {
     };
     this.records = [record, ...this.records];
     this.persistRecords();
-    this.resetForm();
+    this.closeForm();
+    this.listPage = 1;
     this.notify('عملیات در حافظه مرورگر ثبت شد؛ موجودی واقعی هنوز تغییر نمی‌کند.');
   }
 
