@@ -19,8 +19,8 @@
     <div class="empty"><span class="spinner"></span></div>
   } @else if (filteredUnits.length === 0) {
     <div class="empty">
-      <strong>واحدی تعریف نشده</strong>
-      اولین واحد شمارش را اضافه کنید.
+      <strong>{{ searchTerm ? 'نتیجه‌ای یافت نشد' : 'واحدی تعریف نشده' }}</strong>
+      {{ searchTerm ? 'عبارتی با این مشخصات پیدا نشد.' : 'اولین واحد شمارش را اضافه کنید.' }}
     </div>
   } @else {
     <div class="units-grid" role="table">
