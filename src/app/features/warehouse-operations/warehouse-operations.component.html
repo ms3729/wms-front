@@ -36,7 +36,7 @@
         @if (receiptSuggestions.length) {<div class="product-results">@for (number of receiptSuggestions; track number) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectReceipt(number)"><span class="mono">{{ number }}</span><b>انتخاب</b></button>}</div>}
       </div>
       <div class="field"><label>بازرس کنترل کیفیت *</label><input [(ngModel)]="header['inspector']" placeholder="نام بازرس" /></div>
-      <div class="field document-lookup"><label>شرکت تأمین‌کننده</label><input [(ngModel)]="header['supplier']" (ngModelChange)="onSupplierSearch($event)" (focus)="onSupplierSearch(header['supplier'] ?? '')" (blur)="closeDocumentSuggestions()" placeholder="جستجوی نام شرکت تأمین‌کننده" autocomplete="off" />
+      <div class="field document-lookup"><label>شرکت تأمین‌کننده</label><input [(ngModel)]="header['supplier']" (ngModelChange)="onSupplierSearch($event)" (focus)="onSupplierSearch(header['supplier'])" (blur)="closeDocumentSuggestions()" placeholder="جستجوی نام شرکت تأمین‌کننده" autocomplete="off" />
         @if (supplierSuggestions.length) {<div class="product-results">@for (supplier of supplierSuggestions; track supplier) {<button type="button" (mousedown)="$event.preventDefault()" (click)="selectSupplier(supplier)"><span>{{ supplier }}</span><b>انتخاب</b></button>}</div>}
       </div>
       <div class="field wide"><label>شرح کلی بازرسی</label><input [(ngModel)]="header['inspectionNote']" placeholder="شرح آزمون یا معیار کنترل" /></div>
