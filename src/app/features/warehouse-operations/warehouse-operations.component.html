@@ -9,7 +9,7 @@
 @if (showForm) {
 <div class="overlay" (click)="closeForm()">
 <section class="modal modal-xl operation-card no-print" (click)="$event.stopPropagation()">
-  <div class="section-heading"><div><h3>اطلاعات عملیات</h3><p>مشخصات سند و مسئول اجرا را وارد کنید.</p></div><span class="step-number">۱</span><button class="icon-btn" type="button" (click)="closeForm()" aria-label="بستن فرم">×</button></div>
+  <div class="section-heading"><div><h3>اطلاعات عملیات</h3><p>مشخصات سند و مسئول اجرا را وارد کنید.</p></div><button class="icon-btn" type="button" (click)="closeForm()" aria-label="بستن فرم">×</button></div>
   <div class="form-grid">
     <div class="field"><label>انبار *</label><select [(ngModel)]="header['warehouse']">@for (warehouse of warehouses; track warehouse) {<option [value]="warehouse">{{ warehouse }}</option>}</select></div>
     <div class="field"><label>تاریخ عملیات</label><input type="date" [(ngModel)]="header['documentDate']" /></div>
@@ -44,7 +44,7 @@
     }
   </div>
 
-    <div class="section-heading item-heading"><div><h3>اقلام عملیات</h3><p>کالاها را اضافه و مقادیر موردنیاز را تکمیل کنید.</p></div><span class="step-number">۲</span></div>
+    <div class="section-heading item-heading"><div><h3>اقلام عملیات</h3><p>کالاها را اضافه و مقادیر موردنیاز را تکمیل کنید.</p></div></div>
     <div class="product-picker">
       <div class="field product-search"><label>جستجوی کالا با کد یا نام</label><input [(ngModel)]="productQuery" (ngModelChange)="onProductQueryChange()" placeholder="کد یا نام کالا..." autocomplete="off" />
         @if (searchBusy) {<span class="search-hint">در حال جستجو...</span>}
