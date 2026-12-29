@@ -73,7 +73,9 @@ export class InventoryDocumentComponent implements OnInit {
   searchTimer: ReturnType<typeof setTimeout> | null = null;
   searchTerm = '';
   toast = '';
-  showForm = true;
+  showForm = false;
+  listPage = 1;
+  readonly pageSize = 8;
   adjustmentDirection: 'increase' | 'decrease' = 'increase';
   readonly sampleProducts = [
     { code: '02010101', name: 'فیلتر اصلی', unit: 'عدد' },
@@ -101,6 +103,16 @@ export class InventoryDocumentComponent implements OnInit {
         ...document.items.flatMap((item) => [item.productCode, item.productName]),
       ].some((value) => String(value).toLocaleLowerCase().includes(term)));
   }
+
+  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredDocuments.length / this.pageSize)); }
+  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
+  get pagedDocuments(): InventoryDocument[] { const start = (this.listPage - 1) * this.pageSize; return this.filteredDocuments.slice(start, start + this.pageSize); }
+  get listRangeEnd(): number { return Math.min(this.listPage * this.pageSize, this.filteredDocuments.length); }
+  onSearchChange(): void { this.listPage = 1; }
+  goToPage(page: number): void { if (page >= 1 && page <= this.totalPages) this.listPage = page; }
+
+  openForm(): void { this.resetForm(); this.showForm = true; }
+  closeForm(): void { this.showForm = false; this.resetForm(); }
 
   get totalItems(): number {
     return this.items.length;
@@ -191,7 +203,7 @@ export class InventoryDocumentComponent implements OnInit {
     };
     this.documents = [document, ...this.documents];
     this.persistDocuments();
-    this.resetForm();
+    this.closeForm();
     this.notify('سند در حافظه مرورگر ثبت شد. برای ثبت عملیاتی باید به API انبار متصل شود.');
   }
 
@@ -199,6 +211,7 @@ export class InventoryDocumentComponent implements OnInit {
     if (!window.confirm(`سند ${document.number} حذف شود؟`)) return;
     this.documents = this.documents.filter((item) => item.id !== document.id);
     this.persistDocuments();
+    this.listPage = Math.min(this.listPage, this.totalPages);
     this.notify('سند از فهرست محلی حذف شد.');
   }
 
