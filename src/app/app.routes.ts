@@ -35,13 +35,8 @@ export const routes: Routes = [
         (m) => m.PurchaseOrderComponent,
       ),
   },
-  {
-    path: 'goods-exit-request',
-    loadComponent: () =>
-      import('./features/goods-exit-request/goods-exit-request.component').then(
-        (m) => m.GoodsExitRequestComponent,
-      ),
-  },
+  // Keep old bookmarks working while using the confirmed inventory issue document.
+  { path: 'goods-exit-request', redirectTo: '/inventory/issue', pathMatch: 'full' },
   {
     path: 'goods-warehouse-request',
     loadComponent: () =>
