@@ -23,7 +23,7 @@ export interface Supplier {
 @Injectable({ providedIn: 'root' })
 export class SupplierManagementService {
   private readonly storageKey = 'wms-suppliers-v1';
-  private readonly activeNamesKey = 'wms-supplier-active-name-index-v1';
+  private readonly activeNamesKey = 'wms-supplier-name-index-v1';
 
   private readonly samples: Supplier[] = [
     { id: 1, code: 'SUP-0001', name: 'شرکت پخش بهران', type: 'company', nationalId: '', economicCode: '', contactPerson: '', phone: '', mobile: '', email: '', address: '', paymentTermDays: 30, status: 'active', notes: '' },
