@@ -19,6 +19,7 @@ export class AppComponent {
   private readonly pages = [
     { prefix: '/dashboard', group: 'نمای کلی', title: 'داشبورد انبار' },
     { prefix: '/product-tree', group: 'اطلاعات پایه', title: 'درختواره کالا' },
+    { prefix: '/suppliers', group: 'تأمین‌کنندگان و انبار', title: 'مدیریت تأمین‌کنندگان' },
     { prefix: '/purchase-order', group: 'تامین کنندگان و انبار', title: 'سفارش خرید' },
     { prefix: '/goods-warehouse-request', group: 'تامین کنندگان و انبار', title: 'درخواست کالا از انبار' },
     { prefix: '/warehouse-receipt', group: 'تامین کنندگان و انبار', title: 'رسید انبار' },

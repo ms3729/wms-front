@@ -1,0 +1,110 @@
+<div class="page-head">
+  <div>
+    <h2>مدیریت تأمین‌کنندگان</h2>
+    <p>اطلاعات پایه شرکت‌ها و اشخاص تأمین‌کننده، اطلاعات تماس و شرایط همکاری را مدیریت کنید.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="openNewSupplier()">＋ تأمین‌کننده جدید</button>
+</div>
+
+<section class="stats-grid">
+  <article class="stat-card"><span>کل تأمین‌کنندگان</span><strong>{{ suppliers.length }}</strong><small>ثبت‌شده در سامانه</small></article>
+  <article class="stat-card"><span>تأمین‌کنندگان فعال</span><strong>{{ activeCount }}</strong><small>قابل انتخاب در اسناد جدید</small></article>
+  <article class="stat-card"><span>غیرفعال</span><strong>{{ inactiveCount }}</strong><small>حفظ سوابق قبلی</small></article>
+</section>
+
+<section class="card supplier-card">
+  <div class="list-toolbar">
+    <div>
+      <h3>فهرست تأمین‌کنندگان</h3>
+      <p>{{ filteredSuppliers.length }} مورد مطابق فیلتر</p>
+    </div>
+    <div class="filters">
+      <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onFilterChange()" placeholder="جستجو نام، کد، شناسه، تلفن..." aria-label="جستجوی تأمین‌کننده" />
+      <select [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" aria-label="فیلتر وضعیت">
+        <option value="all">همه وضعیت‌ها</option>
+        <option value="active">فعال</option>
+        <option value="inactive">غیرفعال</option>
+      </select>
+    </div>
+  </div>
+
+  @if (filteredSuppliers.length) {
+    <div class="table-wrap">
+      <table class="supplier-table">
+        <thead><tr><th>کد</th><th>نام تأمین‌کننده</th><th>شناسه ملی</th><th>شخص رابط</th><th>تلفن / همراه</th><th>مهلت پرداخت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody>
+          @for (supplier of pagedSuppliers; track supplier.id) {
+            <tr>
+              <td class="code">{{ supplier.code }}</td>
+              <td><strong>{{ supplier.name }}</strong><small>{{ supplier.type === 'company' ? 'حقوقی' : 'حقیقی' }}</small></td>
+              <td>{{ supplier.nationalId || '—' }}</td>
+              <td>{{ supplier.contactPerson || '—' }}</td>
+              <td><span>{{ supplier.phone || '—' }}</span><small>{{ supplier.mobile }}</small></td>
+              <td>{{ supplier.paymentTermDays }} روز</td>
+              <td><span class="status" [class.active]="supplier.status === 'active'">{{ supplier.status === 'active' ? 'فعال' : 'غیرفعال' }}</span></td>
+              <td class="actions">
+                <button class="icon-btn" type="button" (click)="editSupplier(supplier)" title="ویرایش" aria-label="ویرایش">✎</button>
+                <button class="btn btn-ghost small" type="button" (click)="toggleStatus(supplier)">{{ supplier.status === 'active' ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (filteredSuppliers.length > pageSize) {
+      <footer class="pager">
+        <span class="pager-info">نمایش {{ (listPage - 1) * pageSize + 1 }} تا {{ listRangeEnd }} از {{ filteredSuppliers.length }} تأمین‌کننده</span>
+        <div class="pager-nav">
+          <button type="button" class="pager-btn" [disabled]="listPage <= 1" (click)="goToPage(listPage - 1)">قبلی</button>
+          @for (page of pageNumbers; track page) { <button type="button" class="pager-btn" [class.active]="listPage === page" (click)="goToPage(page)">{{ page }}</button> }
+          <button type="button" class="pager-btn" [disabled]="listPage >= totalPages" (click)="goToPage(listPage + 1)">بعدی</button>
+        </div>
+      </footer>
+    }
+  } @else {
+    <div class="empty-state">تأمین‌کننده‌ای با این مشخصات پیدا نشد.</div>
+  }
+</section>
+
+@if (formOpen) {
+  <div class="overlay" (click)="closeForm()">
+    <section class="modal supplier-modal" (click)="$event.stopPropagation()">
+      <header class="form-header">
+        <div><h3>{{ currentSupplier ? 'ویرایش تأمین‌کننده' : 'ثبت تأمین‌کننده جدید' }}</h3><p>فیلدهای ستاره‌دار الزامی هستند.</p></div>
+        <button class="icon-btn" type="button" (click)="closeForm()" aria-label="بستن">×</button>
+      </header>
+      <form [formGroup]="supplierForm" (ngSubmit)="saveSupplier()" class="form-body">
+        <h4>اطلاعات شناسایی</h4>
+        <div class="form-grid">
+          <div class="field"><label>کد تأمین‌کننده</label><input formControlName="code" /></div>
+          <div class="field"><label>نوع تأمین‌کننده</label><select formControlName="type"><option value="company">شخص حقوقی</option><option value="individual">شخص حقیقی</option></select></div>
+          <div class="field wide"><label>نام / عنوان تأمین‌کننده *</label><input formControlName="name" placeholder="نام کامل شرکت یا شخص" /></div>
+          <div class="field"><label>شناسه ملی</label><input formControlName="nationalId" inputmode="numeric" /></div>
+          <div class="field"><label>کد اقتصادی</label><input formControlName="economicCode" inputmode="numeric" /></div>
+        </div>
+
+        <h4>اطلاعات تماس</h4>
+        <div class="form-grid">
+          <div class="field"><label>شخص رابط</label><input formControlName="contactPerson" /></div>
+          <div class="field"><label>تلفن ثابت</label><input formControlName="phone" inputmode="tel" /></div>
+          <div class="field"><label>شماره همراه</label><input formControlName="mobile" inputmode="tel" /></div>
+          <div class="field"><label>ایمیل</label><input formControlName="email" type="email" /></div>
+          <div class="field wide"><label>نشانی</label><textarea formControlName="address" rows="2"></textarea></div>
+        </div>
+
+        <h4>شرایط همکاری</h4>
+        <div class="form-grid">
+          <div class="field"><label>مهلت پرداخت (روز)</label><input type="number" min="0" max="365" formControlName="paymentTermDays" /></div>
+          <div class="field wide"><label>توضیحات</label><textarea formControlName="notes" rows="2"></textarea></div>
+        </div>
+        @if (supplierForm.invalid && supplierForm.touched) { <p class="validation">نام تأمین‌کننده و مقادیر معتبر فیلدها را بررسی کنید.</p> }
+        <footer class="form-actions">
+          <button class="btn btn-ghost" type="button" (click)="closeForm()">انصراف</button>
+          <button class="btn btn-primary" type="submit">{{ currentSupplier ? 'ذخیره تغییرات' : 'ثبت تأمین‌کننده' }}</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (toast) { <div class="toast">{{ toast }}</div> }

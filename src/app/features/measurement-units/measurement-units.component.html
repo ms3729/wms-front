@@ -10,16 +10,17 @@
   <div class="list-header">
     <div class="list-header-left">
       <h3>لیست واحدهای شمارش</h3>
-      <span class="count">{{ units.length }} واحد</span>
+      <span class="count">{{ filteredUnits.length }} واحد</span>
     </div>
+    <div class="search-box"><input type="search" class="search-input" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="جستجو بر اساس کد یا نام واحد..." /></div>
   </div>
 
   @if (loading) {
     <div class="empty"><span class="spinner"></span></div>
-  } @else if (units.length === 0) {
+  } @else if (filteredUnits.length === 0) {
     <div class="empty">
-      <strong>واحدی تعریف نشده</strong>
-      اولین واحد شمارش را اضافه کنید.
+      <strong>{{ searchTerm ? 'نتیجه‌ای یافت نشد' : 'واحدی تعریف نشده' }}</strong>
+      {{ searchTerm ? 'عبارتی با این مشخصات پیدا نشد.' : 'اولین واحد شمارش را اضافه کنید.' }}
     </div>
   } @else {
     <div class="units-grid" role="table">
@@ -28,7 +29,7 @@
         <span>نام</span>
         <span>اقدامات</span>
       </div>
-      @for (unit of units; track unit.code) {
+      @for (unit of pagedUnits; track unit.code) {
         <div class="grid-row" role="row">
           <span class="mono" data-label="کد">{{ unit.code }}</span>
           <span data-label="نام">{{ unit.name }}</span>
@@ -51,6 +52,16 @@
         </div>
       }
     </div>
+    @if (filteredUnits.length > pageSize) {
+      <footer class="pager list-pager">
+        <span class="pager-info">نمایش {{ (listPage - 1) * pageSize + 1 }} تا {{ listRangeEnd }} از {{ filteredUnits.length }} واحد</span>
+        <div class="pager-nav">
+          <button type="button" class="pager-btn" [disabled]="listPage <= 1" (click)="goToPage(listPage - 1)">قبلی</button>
+          @for (page of pageNumbers; track page) { <button type="button" class="pager-btn" [class.active]="listPage === page" (click)="goToPage(page)">{{ page }}</button> }
+          <button type="button" class="pager-btn" [disabled]="listPage >= totalPages" (click)="goToPage(listPage + 1)">بعدی</button>
+        </div>
+      </footer>
+    }
   }
 </section>
 
