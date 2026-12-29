@@ -84,7 +84,12 @@
 
 <section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="جستجو در سوابق، شماره، انبار یا مسئول..." /></div>
   @if (!filteredRecords.length) {<div class="empty-items">سابقه‌ای برای این عملیات ثبت نشده است.</div>} @else {
-    @for (record of pagedRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
+    <div class="history-grid">
+      <div class="history-grid-head"><span>شماره سند</span><span>انبار</span><span>تاریخ</span><span>اقلام</span><span>وضعیت</span><span>اقدامات</span></div>
+      @for (record of pagedRecords; track record.id) {
+        <div class="history-row"><strong class="mono">{{ record.number }}</strong><span>{{ record.header['warehouse'] }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small><span>{{ record.items.length }} قلم</span><span>{{ record.status }}</span><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>
+      }
+    </div>
   }
   @if (filteredRecords.length > pageSize) {
     <footer class="pager">
