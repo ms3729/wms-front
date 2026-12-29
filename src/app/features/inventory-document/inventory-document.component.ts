@@ -89,6 +89,8 @@ export class InventoryDocumentComponent implements OnInit {
       const kind = data['kind'] as InventoryDocumentKind;
       this.config = this.configs[kind] ?? this.configs.issue;
       this.resetForm();
+      this.searchTerm = '';
+      this.listPage = 1;
     });
     this.loadWarehouses();
     this.loadDocuments();
