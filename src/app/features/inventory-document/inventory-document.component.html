@@ -5,18 +5,20 @@
   </div>
   <div class="head-actions">
     <span class="local-badge">حالت نمایشی · ذخیره در مرورگر</span>
-    <button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'بستن فرم' : 'ثبت سند جدید' }}</button>
+    <button class="btn btn-primary" type="button" (click)="openForm()">ثبت سند جدید</button>
   </div>
 </div>
 
 @if (showForm) {
-  <section class="card document-form">
+  <div class="overlay" (click)="closeForm()">
+  <section class="modal modal-xl document-form" (click)="$event.stopPropagation()">
     <div class="section-heading">
       <div>
         <h3>مشخصات سند</h3>
         <p>اطلاعات سند و مسئولیت‌های مرتبط را وارد کنید.</p>
       </div>
       <span class="step-number">۱</span>
+      <button class="icon-btn" type="button" (click)="closeForm()" aria-label="بستن فرم">×</button>
     </div>
 
     <div class="form-grid">
@@ -160,30 +162,39 @@
       </div>
     </div>
   </section>
+  </div>
 }
 
 <section class="card history-card">
   <div class="history-header">
     <div><h3>سوابق {{ config.title }}</h3><p>اسناد ثبت‌شده در همین مرورگر</p></div>
-    <input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در اسناد..." />
+    <input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="جستجو در اسناد، شماره، کالا یا مسئول..." />
   </div>
   @if (!filteredDocuments.length) {
     <div class="empty-items">برای این نوع سند، سابقه‌ای ثبت نشده است.</div>
   } @else {
     <div class="history-list">
-      @for (document of filteredDocuments; track document.id) {
+      <div class="history-grid-head"><span>شماره سند</span><span>مشخصات</span><span>تاریخ و اقلام</span><span>وضعیت</span><span>اقدامات</span></div>
+      @for (document of pagedDocuments; track document.id) {
         <article class="history-row">
-          <div class="document-icon">{{ config.numberPrefix }}</div>
-          <div class="document-info">
-            <strong>{{ document.number }}</strong>
-            <span>{{ documentSummary(document) }}</span>
-            <small>{{ document.createdAt | date:'yyyy/MM/dd HH:mm' }} · {{ document.items.length }} قلم · مجموع {{ document.totalQuantity | number }}</small>
-          </div>
+          <strong class="mono">{{ document.number }}</strong>
+          <span>{{ documentSummary(document) }}</span>
+          <small>{{ document.createdAt | date:'yyyy/MM/dd HH:mm' }} · {{ document.items.length }} قلم · مجموع {{ document.totalQuantity | number }}</small>
           <span class="status-pill">ثبت محلی</span>
           <button class="remove-btn" type="button" (click)="deleteDocument(document)" aria-label="حذف سند">×</button>
         </article>
       }
     </div>
+    @if (filteredDocuments.length > pageSize) {
+      <footer class="pager">
+        <span class="pager-info">نمایش {{ (listPage - 1) * pageSize + 1 }} تا {{ listRangeEnd }} از {{ filteredDocuments.length }} سند</span>
+        <div class="pager-nav">
+          <button type="button" class="pager-btn" [disabled]="listPage <= 1" (click)="goToPage(listPage - 1)">قبلی</button>
+          @for (page of pageNumbers; track page) { <button type="button" class="pager-btn" [class.active]="listPage === page" (click)="goToPage(page)">{{ page }}</button> }
+          <button type="button" class="pager-btn" [disabled]="listPage >= totalPages" (click)="goToPage(listPage + 1)">بعدی</button>
+        </div>
+      </footer>
+    }
   }
 </section>
 

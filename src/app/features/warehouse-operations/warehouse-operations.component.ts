@@ -71,7 +71,9 @@ export class WarehouseOperationsComponent implements OnInit {
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   searchTerm = '';
   toast = '';
-  showForm = true;
+  showForm = false;
+  listPage = 1;
+  readonly pageSize = 8;
   orderSuggestions: string[] = [];
   receiptSuggestions: string[] = [];
   supplierSuggestions: string[] = [];
@@ -90,6 +92,8 @@ export class WarehouseOperationsComponent implements OnInit {
       const kind = data['kind'] as OperationKind;
       this.config = this.configs[kind] ?? this.configs.picking;
       this.resetForm();
+      this.searchTerm = '';
+      this.listPage = 1;
     });
   }
 
@@ -164,6 +168,15 @@ export class WarehouseOperationsComponent implements OnInit {
       this.supplierSuggestions = [];
     }, 150);
   }
+
+  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredRecords.length / this.pageSize)); }
+  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
+  get pagedRecords(): OperationRecord[] { const start = (this.listPage - 1) * this.pageSize; return this.filteredRecords.slice(start, start + this.pageSize); }
+  get listRangeEnd(): number { return Math.min(this.listPage * this.pageSize, this.filteredRecords.length); }
+  onSearchChange(): void { this.listPage = 1; }
+  goToPage(page: number): void { if (page >= 1 && page <= this.totalPages) this.listPage = page; }
+  openForm(): void { this.resetForm(); this.showForm = true; }
+  closeForm(): void { this.showForm = false; this.resetForm(); }
 
   get totalQuantity(): number {
     return this.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
@@ -249,7 +262,8 @@ export class WarehouseOperationsComponent implements OnInit {
     };
     this.records = [record, ...this.records];
     this.persistRecords();
-    this.resetForm();
+    this.closeForm();
+    this.listPage = 1;
     this.notify('عملیات در حافظه مرورگر ثبت شد؛ موجودی واقعی هنوز تغییر نمی‌کند.');
   }
 
@@ -257,6 +271,7 @@ export class WarehouseOperationsComponent implements OnInit {
     if (!window.confirm(`سند ${record.number} حذف شود؟`)) return;
     this.records = this.records.filter((item) => item.id !== record.id);
     this.persistRecords();
+    this.listPage = Math.min(this.listPage, this.totalPages);
   }
 
   qualityStatusLabel(): string {

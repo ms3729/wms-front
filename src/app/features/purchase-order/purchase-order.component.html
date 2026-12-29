@@ -131,6 +131,7 @@
         <input
           type="search"
           [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
           [ngModelOptions]="{standalone: true}"
           placeholder="جستجو بر اساس شماره، تاریخ یا نام کالا"
           class="search-input"
@@ -151,9 +152,9 @@
           <span>اقلام</span>
           <span>اقدامات</span>
         </div>
-        @for (order of filteredOrders; track order.id; let i = $index) {
+        @for (order of pagedOrders; track order.id; let i = $index) {
           <div class="grid-row" role="row" [class.active-row]="currentOrder?.id === order.id">
-            <span class="row-num" data-label="ردیف">{{ i + 1 }}</span>
+            <span class="row-num" data-label="ردیف">{{ (listPage - 1) * pageSize + i + 1 }}</span>
             <span class="mono order-num" data-label="شماره سفارش">{{ order.orderNumber }}</span>
             <span data-label="تاریخ">{{ order.orderDate }}</span>
             <span data-label="تعداد کالا">{{ order.items.length }}</span>
@@ -202,6 +203,16 @@
           </div>
         }
       </div>
+      @if (filteredOrders.length > pageSize) {
+        <footer class="pager list-pager">
+          <span class="pager-info">نمایش {{ (listPage - 1) * pageSize + 1 }} تا {{ listRangeEnd }} از {{ filteredOrders.length }} سفارش</span>
+          <div class="pager-nav">
+            <button type="button" class="pager-btn" [disabled]="listPage <= 1" (click)="goToPage(listPage - 1)">قبلی</button>
+            @for (page of pageNumbers; track page) { <button type="button" class="pager-btn" [class.active]="listPage === page" (click)="goToPage(page)">{{ page }}</button> }
+            <button type="button" class="pager-btn" [disabled]="listPage >= totalPages" (click)="goToPage(listPage + 1)">بعدی</button>
+          </div>
+        </footer>
+      }
     }
   </section>
 </div>

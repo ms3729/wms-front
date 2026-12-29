@@ -56,3 +56,11 @@
 .variance-negative { color: var(--rose); font-weight: 800; }
 
 .items-row.stocktake-row { grid-template-columns: 44px 120px minmax(150px, 1.2fr) 100px 120px 90px 90px 130px minmax(130px, 1fr) 36px; }
+
+/* Standard modal and searchable grid presentation */
+.modal-xl { width: min(1120px, calc(100vw - 32px)); max-height: calc(100vh - 36px); overflow: auto; }
+.history-grid-head, .history-row { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(180px, 1.8fr) minmax(150px, 1.2fr) minmax(90px, .7fr) 64px; gap: 12px; align-items: center; padding: 11px 14px; }
+.history-grid-head { color: var(--ink-soft); background: var(--surface-2); font-size: 12px; font-weight: 700; }
+.history-row { border-top: 1px solid var(--line); font-size: 12px; }
+.history-row:hover { background: var(--surface-2); }
+@media (max-width: 760px) { .history-grid-head { display: none; } .history-row { grid-template-columns: 1fr; gap: 7px; } }

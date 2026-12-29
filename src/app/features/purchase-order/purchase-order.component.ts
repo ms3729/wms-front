@@ -71,6 +71,8 @@ export class PurchaseOrderComponent {
   formOpen = false;
   codeHits: CodingSearchHit[] = [];
   searchingCode = false;
+  listPage = 1;
+  readonly pageSize = 8;
 
   readonly orderForm: FormGroup = this.fb.group({
     orderNumber: ['', [Validators.required, Validators.pattern('^[A-Za-z0-9-]+$')]],
@@ -91,6 +93,13 @@ export class PurchaseOrderComponent {
       ),
     );
   }
+
+  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredOrders.length / this.pageSize)); }
+  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
+  get pagedOrders(): PurchaseOrder[] { const start = (this.listPage - 1) * this.pageSize; return this.filteredOrders.slice(start, start + this.pageSize); }
+  get listRangeEnd(): number { return Math.min(this.listPage * this.pageSize, this.filteredOrders.length); }
+  onSearchChange(): void { this.listPage = 1; }
+  goToPage(page: number): void { if (page >= 1 && page <= this.totalPages) this.listPage = page; }
 
   onCodeInput(): void {
     if (this.codeTimer) clearTimeout(this.codeTimer);
@@ -192,6 +201,7 @@ export class PurchaseOrderComponent {
         items: this.currentItems.map((item) => ({ ...item })),
       };
       this.orders = [newOrder, ...this.orders];
+      this.listPage = 1;
       this.documentLookup.registerOrder(newOrder.orderNumber, newOrder.items);
       this.notify(`سفارش ${newOrder.orderNumber} ثبت شد و در لیست درخواست‌های کالا نمایش داده می‌شود.`);
     }
@@ -246,6 +256,7 @@ export class PurchaseOrderComponent {
     if (!confirm('آیا از حذف این سفارش مطمئن هستید؟')) return;
     const removed = this.orders.find((order) => order.id === id);
     this.orders = this.orders.filter((order) => order.id !== id);
+    this.listPage = Math.min(this.listPage, this.totalPages);
     if (removed) this.documentLookup.removeOrder(removed.orderNumber);
     if (this.currentOrder?.id === id) this.closeForm();
     this.notify('سفارش حذف شد.');

@@ -41,3 +41,10 @@
 .toast { position:fixed; z-index:100; bottom:22px; left:22px; max-width:min(440px,calc(100vw - 44px)); padding:12px 16px; border-radius:10px; background:var(--sidebar-bg); color:#fff; box-shadow:var(--shadow-lg); font-size:12px; }
 @media(max-width:800px) { .list-toolbar { align-items:stretch; flex-direction:column; } .filters { width:100%; } }
 @media(max-width:620px) { .stats-grid { grid-template-columns:1fr; } .form-grid { grid-template-columns:1fr; } .wide { grid-column:auto; } .filters { flex-direction:column; } .filters select { width:100%; } .form-actions { flex-direction:column; } .form-actions .btn { width:100%; } .form-body { padding:15px; } }
+
+.pager { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 16px; border-top:1px solid var(--line); }
+.pager-info { color:var(--ink-soft); font-size:12px; }
+.pager-nav { display:flex; flex-wrap:wrap; gap:6px; }
+.pager-btn { min-width:32px; height:32px; padding:0 10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); color:var(--ink-soft); font-size:12px; }
+.pager-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.pager-btn:disabled { opacity:.45; cursor:not-allowed; }

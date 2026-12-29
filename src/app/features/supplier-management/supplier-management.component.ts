@@ -20,6 +20,8 @@ export class SupplierManagementComponent {
   formOpen = false;
   currentSupplier: Supplier | null = null;
   toast: string | null = null;
+  listPage = 1;
+  readonly pageSize = 8;
 
   readonly supplierForm = this.fb.group({
     code: [{ value: '', disabled: true }],
@@ -47,6 +49,13 @@ export class SupplierManagementComponent {
       return matchesStatus && matchesTerm;
     });
   }
+
+  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredSuppliers.length / this.pageSize)); }
+  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
+  get pagedSuppliers(): Supplier[] { const start = (this.listPage - 1) * this.pageSize; return this.filteredSuppliers.slice(start, start + this.pageSize); }
+  get listRangeEnd(): number { return Math.min(this.listPage * this.pageSize, this.filteredSuppliers.length); }
+  onFilterChange(): void { this.listPage = 1; }
+  goToPage(page: number): void { if (page >= 1 && page <= this.totalPages) this.listPage = page; }
 
   get activeCount(): number { return this.suppliers.filter((item) => item.status === 'active').length; }
   get inactiveCount(): number { return this.suppliers.length - this.activeCount; }
@@ -99,6 +108,7 @@ export class SupplierManagementComponent {
     try {
       this.supplierService.save(supplier);
       this.suppliers = this.supplierService.getAll();
+      this.listPage = 1;
       this.notify(this.currentSupplier ? 'اطلاعات تأمین‌کننده به‌روزرسانی شد.' : 'تأمین‌کننده جدید ثبت شد.');
       this.closeForm();
     } catch (error) {
@@ -110,6 +120,7 @@ export class SupplierManagementComponent {
     const nextStatus: SupplierStatus = supplier.status === 'active' ? 'inactive' : 'active';
     this.supplierService.setStatus(supplier.id, nextStatus);
     this.suppliers = this.supplierService.getAll();
+    this.listPage = Math.min(this.listPage, this.totalPages);
     this.notify(nextStatus === 'active' ? 'تأمین‌کننده فعال شد.' : 'تأمین‌کننده غیرفعال شد.');
   }
 
