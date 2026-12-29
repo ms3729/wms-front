@@ -1214,34 +1214,34 @@ table th{background:#f4f8f9}
 
 /* Velzon Material visual system — shared by every feature and form */
 :root {
-  --bg: #f3f3f9;
-  --bg-deep: #e9ebf4;
+  --bg: #f3f5f8;
+  --bg-deep: #e8edf4;
   --surface: #ffffff;
   --surface-solid: #ffffff;
-  --surface-2: #f8f9fc;
-  --surface-3: #eef0f6;
-  --ink: #343a40;
-  --ink-soft: #74788d;
-  --line: rgba(52,58,64,.10);
-  --line-strong: rgba(52,58,64,.18);
-  --accent: #405189;
-  --accent-hover: #364574;
-  --accent-soft: rgba(64,81,137,.10);
-  --accent-glow: rgba(64,81,137,.20);
-  --cyan: #299cdb;
-  --emerald: #0ab39c;
-  --emerald-soft: rgba(10,179,156,.10);
-  --amber: #f7b84b;
-  --amber-soft: rgba(247,184,75,.14);
-  --rose: #f06548;
-  --rose-soft: rgba(240,101,72,.10);
-  --sidebar-bg: #405189;
-  --sidebar-ink: #ffffff;
-  --sidebar-muted: rgba(255,255,255,.68);
-  --sidebar-line: rgba(255,255,255,.10);
-  --sidebar-hover: rgba(255,255,255,.08);
-  --sidebar-active: rgba(255,255,255,.14);
-  --gradient-accent: linear-gradient(135deg,#5569a7 0%,#405189 100%);
+  --surface-2: #f7f8fb;
+  --surface-3: #eef1f6;
+  --ink: #0f172a;
+  --ink-soft: #64748b;
+  --line: rgba(15,23,42,.08);
+  --line-strong: rgba(15,23,42,.14);
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37,99,235,.10);
+  --accent-glow: rgba(37,99,235,.28);
+  --cyan: #0891b2;
+  --emerald: #059669;
+  --emerald-soft: rgba(5,150,105,.10);
+  --amber: #d97706;
+  --amber-soft: rgba(217,119,6,.12);
+  --rose: #e11d48;
+  --rose-soft: rgba(225,29,72,.08);
+  --sidebar-bg: #0b1220;
+  --sidebar-ink: #e2e8f0;
+  --sidebar-muted: #94a3b8;
+  --sidebar-line: rgba(148,163,184,.12);
+  --sidebar-hover: rgba(255,255,255,.06);
+  --sidebar-active: rgba(37,99,235,.22);
+  --gradient-accent: linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);
   --radius: 6px;
   --radius-sm: 5px;
   --radius-xs: 4px;
@@ -1275,31 +1275,31 @@ body { background:var(--bg); color:var(--ink); font-size:13px; }
 input:not([type=checkbox]):not([type=radio]):not([type=range]),
 select,textarea {
   min-height:38px;
-  border:1px solid #d9dce5;
+  border:1px solid var(--line-strong);
   border-radius:4px;
   padding:8px 10px;
   background:#fff;
-  color:#343a40;
+  color:var(--ink);
   font:inherit;
   font-size:12.5px;
 }
 .field textarea,textarea { min-height:76px; }
 .field input:focus,.field select:focus,.field textarea:focus,
 input:focus,select:focus,textarea:focus {
-  border-color:#aab5d3!important;
-  box-shadow:0 0 0 3px rgba(64,81,137,.10)!important;
+  border-color:var(--accent)!important;
+  box-shadow:0 0 0 3px var(--accent-soft)!important;
   outline:0;
 }
-.field input:disabled,.field select:disabled,textarea:disabled { background:#f3f3f9; color:#74788d; }
+.field input:disabled,.field select:disabled,textarea:disabled { background:#f3f5f8; color:#64748b; }
 table { border-color:var(--line); }
-table th { background:#f3f6f9; color:#5f6b7a; font-size:11.5px; font-weight:700; }
+table th { background:var(--surface-2); color:#5f6b7a; font-size:11.5px; font-weight:700; }
 table td { color:#495057; font-size:12px; }
-.overlay { background:rgba(33,37,41,.52); backdrop-filter:blur(3px); }
+.overlay { background:rgba(11,18,32,.48); backdrop-filter:blur(3px); }
 .modal {
   --modal-pad:20px;
-  border:1px solid rgba(52,58,64,.12);
+  border:1px solid rgba(15,23,42,.12);
   border-radius:6px;
-  box-shadow:0 16px 40px rgba(33,37,41,.20);
+  box-shadow:0 16px 40px rgba(15,23,42,.20);
 }
 .modal.modal-md { width:min(760px,100%); }
 .modal.modal-lg { width:min(960px,100%); }
@@ -1333,4 +1333,39 @@ table td { color:#495057; font-size:12px; }
 @media(max-width:640px) {
   .content { padding:16px 12px 22px; }
   .modal { --modal-pad:16px; }
+}
+
+
+/* Explicit modal title/header theme: retain the original WMS blue palette */
+.modal > h3,
+.modal > .form-header,
+.modal > .modal-header,
+.modal > .dialog-header,
+.modal > .section-heading,
+.modal header.form-header,
+.modal header.modal-header,
+.modal header.dialog-header {
+  background: var(--accent-soft) !important;
+  color: var(--accent-hover) !important;
+  border-bottom: 1px solid rgba(37, 99, 235, .16) !important;
+}
+.modal .form-header h3,
+.modal .modal-header h3,
+.modal .dialog-header h3,
+.modal .section-heading h3,
+.modal > h3,
+.modal header.form-header h3 {
+  color: var(--accent-hover) !important;
+}
+.modal .form-header p,
+.modal .modal-header p,
+.modal .dialog-header p,
+.modal .section-heading p {
+  color: var(--ink-soft) !important;
+}
+.modal .form-header .icon-btn,
+.modal .modal-header .icon-btn,
+.modal .dialog-header .icon-btn,
+.modal .section-heading .icon-btn {
+  color: var(--accent-hover) !important;
 }
