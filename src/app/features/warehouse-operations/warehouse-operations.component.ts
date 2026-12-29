@@ -92,6 +92,8 @@ export class WarehouseOperationsComponent implements OnInit {
       const kind = data['kind'] as OperationKind;
       this.config = this.configs[kind] ?? this.configs.picking;
       this.resetForm();
+      this.searchTerm = '';
+      this.listPage = 1;
     });
   }
 
