@@ -2,13 +2,14 @@
   <div><h2>{{ config.title }}</h2><p>{{ config.description }}</p></div>
   <div class="head-actions">
     <span class="local-badge">نسخه نمایشی · ذخیره در مرورگر</span>
-    <button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'بستن فرم' : 'ثبت عملیات جدید' }}</button>
+    <button class="btn btn-primary" type="button" (click)="openForm()">ثبت عملیات جدید</button>
   </div>
 </div>
 
 @if (showForm) {
-<section class="card operation-card no-print">
-  <div class="section-heading"><div><h3>اطلاعات عملیات</h3><p>مشخصات سند و مسئول اجرا را وارد کنید.</p></div><span class="step-number">۱</span></div>
+<div class="overlay" (click)="closeForm()">
+<section class="modal modal-xl operation-card no-print" (click)="$event.stopPropagation()">
+  <div class="section-heading"><div><h3>اطلاعات عملیات</h3><p>مشخصات سند و مسئول اجرا را وارد کنید.</p></div><span class="step-number">۱</span><button class="icon-btn" type="button" (click)="closeForm()" aria-label="بستن فرم">×</button></div>
   <div class="form-grid">
     <div class="field"><label>انبار *</label><select [(ngModel)]="header['warehouse']">@for (warehouse of warehouses; track warehouse) {<option [value]="warehouse">{{ warehouse }}</option>}</select></div>
     <div class="field"><label>تاریخ عملیات</label><input type="date" [(ngModel)]="header['documentDate']" /></div>
@@ -78,11 +79,22 @@
 
   <div class="form-footer"><p>ثبت این فرم در نسخه فعلی نمایشی است و به‌تنهایی موجودی قابل‌استفاده را تغییر نمی‌دهد.</p><div><button class="btn btn-ghost" type="button" (click)="resetForm()">پاک کردن</button><button class="btn btn-primary" type="button" [disabled]="!canSubmit" (click)="saveOperation()">{{ config.action }}</button></div></div>
 </section>
+</div>
 }
 
-<section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" placeholder="جستجو در سوابق..." /></div>
+<section class="card history-card no-print"><div class="history-header"><div><h3>سوابق {{ config.title }}</h3><p>عملیات ثبت‌شده در مرورگر</p></div><input type="search" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="جستجو در سوابق، شماره، انبار یا مسئول..." /></div>
   @if (!filteredRecords.length) {<div class="empty-items">سابقه‌ای برای این عملیات ثبت نشده است.</div>} @else {
-    @for (record of filteredRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
+    @for (record of pagedRecords; track record.id) {<div class="history-row"><div class="document-icon">{{ config.prefix }}</div><div class="document-info"><strong>{{ record.number }}</strong><span>{{ record.header['warehouse'] }} · {{ record.items.length }} قلم · {{ record.status }}</span><small>{{ record.createdAt | date:'yyyy/MM/dd HH:mm' }}</small></div><button class="remove-btn" type="button" (click)="deleteRecord(record)">×</button></div>}
+  }
+  @if (filteredRecords.length > pageSize) {
+    <footer class="pager">
+      <span class="pager-info">نمایش {{ (listPage - 1) * pageSize + 1 }} تا {{ listRangeEnd }} از {{ filteredRecords.length }} سند</span>
+      <div class="pager-nav">
+        <button type="button" class="pager-btn" [disabled]="listPage <= 1" (click)="goToPage(listPage - 1)">قبلی</button>
+        @for (page of pageNumbers; track page) { <button type="button" class="pager-btn" [class.active]="listPage === page" (click)="goToPage(page)">{{ page }}</button> }
+        <button type="button" class="pager-btn" [disabled]="listPage >= totalPages" (click)="goToPage(listPage + 1)">بعدی</button>
+      </div>
+    </footer>
   }
 </section>
 
