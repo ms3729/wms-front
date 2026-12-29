@@ -21,6 +21,20 @@ export class MeasurementUnitsComponent implements OnInit {
   editorOpen = false;
   editing: MeasurementUnit | null = null;
   pendingDelete: MeasurementUnit | null = null;
+  searchTerm = '';
+  listPage = 1;
+  readonly pageSize = 8;
+
+  get filteredUnits(): MeasurementUnit[] {
+    const term = this.searchTerm.trim().toLocaleLowerCase();
+    return this.units.filter((unit) => !term || unit.code.toLocaleLowerCase().includes(term) || unit.name.toLocaleLowerCase().includes(term));
+  }
+  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredUnits.length / this.pageSize)); }
+  get pageNumbers(): number[] { return Array.from({ length: this.totalPages }, (_, index) => index + 1); }
+  get pagedUnits(): MeasurementUnit[] { const start = (this.listPage - 1) * this.pageSize; return this.filteredUnits.slice(start, start + this.pageSize); }
+  get listRangeEnd(): number { return Math.min(this.listPage * this.pageSize, this.filteredUnits.length); }
+  onSearchChange(): void { this.listPage = 1; }
+  goToPage(page: number): void { if (page >= 1 && page <= this.totalPages) this.listPage = page; }
 
   readonly form = this.fb.nonNullable.group({
     code: ['', [Validators.required, Validators.maxLength(32)]],
@@ -90,6 +104,7 @@ export class MeasurementUnitsComponent implements OnInit {
     this.loading = true;
     this.service.getAll().subscribe((units) => {
       this.units = units;
+      this.listPage = Math.min(this.listPage, this.totalPages);
       this.loading = false;
     });
   }
