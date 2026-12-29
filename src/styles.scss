@@ -1431,3 +1431,13 @@ table td { color:#495057; font-size:12px; }
   max-width: 100%;
   overflow-x: hidden;
 }
+
+
+/* Remove inner spacing from modal form headers as requested */
+.form-header,
+.modal .form-header,
+.overlay .form-header,
+.modal > .form-header {
+  padding: 0;
+  margin: 0px;
+}
