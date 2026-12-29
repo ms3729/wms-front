@@ -1,12 +1,12 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MeasurementUnit } from '../../core/models/coding.models';
 import { MeasurementUnitMockService } from '../../core/services/measurement-unit.mock.service';
 
 @Component({
   selector: 'app-measurement-units',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [FormsModule, ReactiveFormsModule],
   templateUrl: './measurement-units.component.html',
   styleUrl: './measurement-units.component.scss',
 })
